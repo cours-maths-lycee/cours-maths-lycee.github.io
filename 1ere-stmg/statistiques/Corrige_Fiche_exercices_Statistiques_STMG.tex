@@ -1,0 +1,1330 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\iflycee@unecolonne
+\lycee@unecolonnetrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.8pt,arc=2pt,
+  left=6pt,right=6pt,top=8pt,bottom=5pt,
+  before skip=9pt,after skip=4pt,
+  coltitle=white,fonttitle=\bfseries\small,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+\newcounter{exo}
+\newtcolorbox{exercice}[1][]{exercice corrige,
+  phantom={\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+\geometry{top=1.8cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+\renewcommand{\lycee@pied}{\thepage}
+
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  before skip=8pt,after skip=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+
+\newcommand{\entetefiche}[2]{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.92\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.4pt,arc=3pt,halign=center,top=6pt,bottom=6pt]
+      {\large\bfseries\color{coulPart} CORRIGÉ --- FICHE D'EXERCICES}\\[3pt]
+      {\normalsize\bfseries #1}\\[2pt]
+      {\normalsize #2}
+    \end{tcolorbox}
+  \end{center}}
+
+\newcounter{partie}
+\newcommand{\partie}[1]{%
+  \stepcounter{partie}%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}\Roman{partie} --- #1\signet{1}{\Roman{partie} --- #1}
+  \end{tcolorbox}}
+\newcommand{\partiesansnum}[1]{%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}#1\signet{1}{#1}
+  \end{tcolorbox}}
+
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=3pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\newlist{expr}{enumerate}{1}
+\setlist[expr]{label={\Alph*\ $=$},leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\res}[1]{{\color{coulRep}#1}}
+\newcommand{\rem}[1]{\par\smallskip{\small\itshape\color{black!60}$\rightarrow$ #1}}
+\newenvironment{calculs}{\par\smallskip\noindent$\displaystyle\begin{aligned}[t]}%
+  {\end{aligned}$\par\smallskip}
+\newcommand{\justif}[1]{\quad\text{\small\itshape\color{black!60}#1}}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.6\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.37\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+
+\setlength{\parskip}{2pt}
+
+\makeatother
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\entete{Chapitre 8 --- Pourcentages et statistiques --- corrigé}{1\textsuperscript{re} STMG}
+\let\casligne\cas
+\renewcommand{\cas}[1]{\casligne{#1}\par\nopagebreak}
+\let\partieligne\partie
+\renewcommand{\partie}[1]{\besoinplace{16\baselineskip}\partieligne{#1}}
+\BeforeBeginEnvironment{exo}{\besoinplace{10\baselineskip}}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{5pt}
+
+\begin{document}
+
+\entetefiche{Chapitre 8 --- Pourcentages et statistiques}{Première STMG}
+
+\partie{Proportions}
+
+\begin{exo}[Effectif, proportion, effectif total]
+\cas{a)}
+\explique{Population de référence : les $250$ salariés ; sous-population : les
+vendeurs.}{on repère les deux populations}
+\begin{calculs}
+n &= p\times N &&\justif{on cherche un effectif}\\
+n &= 0{,}36\times 250 &&\justif{$36\,\%=0{,}36$}\\
+n &= 90 &&
+\end{calculs}
+\explique{La chaîne compte \res{$90$ vendeurs}.}{on conclut par une phrase}
+\cas{b)}
+\explique{Population de référence : les $90$ vendeurs ; sous-population : les $27$
+responsables de rayon.}{la population de référence a changé}
+\begin{calculs}
+p &= \dfrac{n}{N} &&\justif{on cherche une proportion}\\
+p &= \dfrac{27}{90} &&\\
+p &= 0{,}3 &&\justif{$27=0{,}3\times 90$}\\
+p &= 30\,\% &&
+\end{calculs}
+\explique{\res{$30\,\%$} des vendeurs sont responsables de rayon.}{on conclut par une phrase}
+\cas{c)}
+\begin{calculs}
+N &= \dfrac{n}{p} &&\justif{c'est l'effectif total qu'on cherche}\\
+N &= \dfrac{84}{0{,}35} &&\\
+N &= \dfrac{8\,400}{35} &&\justif{on multiplie en haut et en bas par $100$}\\
+N &= 240 &&
+\end{calculs}
+\explique{Cette chaîne compte \res{$240$ salariés}.}{vérification : $0{,}35\times 240=84$}
+\end{exo}
+
+\begin{exo}[Calculs rapides]
+\cas{a)}
+\begin{calculs}
+30\,\%\text{ de }70 &= 0{,}3\times 70 &&\justif{prendre $30\,\%$, c'est multiplier par $0{,}3$}\\
+30\,\%\text{ de }70 &= \res{21} &&\\
+15\,\%\text{ de }240 &= 0{,}15\times 240 &&\\
+15\,\%\text{ de }240 &= \res{36} &&\justif{$10\,\%$ vaut $24$, $5\,\%$ vaut $12$}
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+p &= \dfrac{180}{600} &&\justif{les membres, divisés par l'effectif}\\
+p &= \dfrac{3}{10} &&\justif{on simplifie par $60$}\\
+p &= 30\,\% &&
+\end{calculs}
+\explique{\res{$30\,\%$} des élèves font partie de la maison des lycéens.}{on conclut par
+une phrase}
+\cas{c)}
+\begin{calculs}
+p &= \dfrac{1}{5} &&\justif{proportion de clients qui ont la carte}\\
+p &= 20\,\% &&\justif{$\frac{1}{5}=0{,}2$}\\
+1-p &= 80\,\% &&\justif{les autres clients : $100\,\%-20\,\%$}
+\end{calculs}
+\explique{\res{$80\,\%$} des clients n'ont pas la carte de fidélité.}{on conclut par une phrase}
+\cas{d)}
+\explique{Le montant $N$ des charges est inconnu ; le loyer en est la part
+$p=0{,}24$.}{on cherche l'effectif total}
+\begin{calculs}
+N &= \dfrac{n}{p} &&\justif{propriété 1}\\
+N &= \dfrac{360}{0{,}24} &&\\
+N &= \dfrac{36\,000}{24} &&\justif{on multiplie en haut et en bas par $100$}\\
+N &= 1\,500 &&
+\end{calculs}
+\explique{Les charges mensuelles s'élèvent à \res{$1\,500$~€}.}{vérification :
+$0{,}24\times 1\,500=360$}
+\end{exo}
+
+\begin{exo}[Proportion d'une proportion]
+\cas{a)}
+\explique{Les mineurs sont une partie des moins de $30$ ans, eux-mêmes une partie des
+visiteurs.}{populations emboîtées}
+\begin{calculs}
+p &= p_1\times p_2 &&\justif{propriété 2}\\
+p &= 0{,}2\times 0{,}7 &&\justif{$20\,\%$ de $70\,\%$}\\
+p &= 0{,}14 &&\\
+p &= 14\,\% &&
+\end{calculs}
+\explique{\res{$14\,\%$} des visiteurs sont mineurs.}{et non $70\,\%-20\,\%$}
+\cas{b)}
+\begin{calculs}
+p &= 0{,}75\times 0{,}4 &&\justif{$75\,\%$ de $40\,\%$ de la journée}\\
+p &= 0{,}3 &&\\
+p &= 30\,\% &&\\
+\text{durée} &= 0{,}3\times 8 &&\justif{$30\,\%$ de $8$~h}\\
+\text{durée} &= 2{,}4 &&
+\end{calculs}
+\explique{Elle passe \res{$30\,\%$} de sa journée chez des clients, soit $2{,}4$~h,
+c'est-à-dire \res{$2$~h~$24$~min}.}{$0{,}4$~h $=0{,}4\times 60=24$~min}
+\end{exo}
+
+\begin{exo}[Lire un diagramme circulaire]
+\cas{a)}
+\begin{calculs}
+p &= 100\,\%-(35\,\%+25\,\%+15\,\%+5\,\%) &&\justif{les parts font $100\,\%$ en tout}\\
+p &= 100\,\%-80\,\% &&\\
+p &= \res{20\,\%} &&
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+p &= 35\,\%+5\,\% &&\justif{bus ou train : on ajoute les deux parts}\\
+p &= \res{40\,\%} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+n &= 0{,}15\times 800 &&\justif{$15\,\%$ des $800$ élèves}\\
+n &= 120 &&
+\end{calculs}
+\explique{\res{$120$ élèves} viennent à vélo.}{on conclut par une phrase}
+\cas{d)}
+\begin{calculs}
+p &= 0{,}4\times 0{,}15 &&\justif{$40\,\%$ des $15\,\%$ de cyclistes}\\
+p &= 0{,}06 &&\\
+p &= 6\,\% &&
+\end{calculs}
+\explique{\res{$6\,\%$} des élèves viennent en vélo électrique.}{vérification : $0{,}4\times
+120=48$ élèves, et $\frac{48}{800}=0{,}06$}
+\end{exo}
+
+\partie{Coefficient multiplicateur}
+
+\begin{exo}[Pourcentage et coefficient multiplicateur]
+\cas{1)}
+\explique{Hausse de $a\,\%$ : $C_m=1+\frac{a}{100}$ ; baisse de $a\,\%$ :
+$C_m=1-\frac{a}{100}$.}{propriété 3}
+\begin{calculs}
+\text{a)}\quad C_m &= 1+0{,}04 &&\justif{hausse de $4\,\%$}\\
+C_m &= \res{1{,}04} &&\\
+\text{b)}\quad C_m &= 1+0{,}25 &&\justif{hausse de $25\,\%$}\\
+C_m &= \res{1{,}25} &&\\
+\text{c)}\quad C_m &= 1-0{,}15 &&\justif{baisse de $15\,\%$}\\
+C_m &= \res{0{,}85} &&\\
+\text{d)}\quad C_m &= 1-0{,}02 &&\justif{baisse de $2\,\%$}\\
+C_m &= \res{0{,}98} &&
+\end{calculs}
+\cas{2)}
+\explique{On écrit $C_m$ sous la forme $1+\dots$ (hausse) ou $1-\dots$ (baisse).}{plus
+grand ou plus petit que $1$}
+\begin{calculs}
+\text{a)}\quad 1{,}07 &= 1+0{,}07 &&\justif{\res{hausse de $7\,\%$}}\\
+\text{b)}\quad 0{,}88 &= 1-0{,}12 &&\justif{\res{baisse de $12\,\%$}}\\
+\text{c)}\quad 1{,}5 &= 1+0{,}5 &&\justif{\res{hausse de $50\,\%$}}\\
+\text{d)}\quad 0{,}35 &= 1-0{,}65 &&\justif{\res{baisse de $65\,\%$}}
+\end{calculs}
+\rem{Erreur fréquente : lire $0{,}35$ comme une baisse de $35\,\%$. On garde $35\,\%$ du
+prix, on en retire donc $65\,\%$.}
+\end{exo}
+
+\begin{exo}[Valeur finale]
+\cas{a)}
+\begin{calculs}
+V_f &= V_i\times C_m &&\justif{la valeur finale est cherchée}\\
+V_f &= 120\times 0{,}65 &&\justif{soldé à $35\,\%$, donc $C_m=1-0{,}35$}\\
+V_f &= 78 &&
+\end{calculs}
+\explique{Le manteau coûte \res{$78$~€}.}{on conclut par une phrase}
+\cas{b)}
+\begin{calculs}
+V_f &= V_i\times C_m &&\\
+V_f &= 350\times 1{,}2 &&\justif{hausse de $20\,\%$, donc $C_m=1+0{,}2$}\\
+V_f &= 420 &&
+\end{calculs}
+\explique{L'abonnement coûte \res{$420$~€}.}{on conclut par une phrase}
+\cas{c)}
+\begin{calculs}
+V_f &= V_i\times C_m &&\\
+V_f &= 480\times 0{,}85 &&\justif{baisse de $15\,\%$, donc $C_m=1-0{,}15$}\\
+V_f &= 408 &&
+\end{calculs}
+\explique{La tablette coûte \res{$408$~€}.}{on conclut par une phrase}
+\end{exo}
+
+\begin{exo}[Valeur initiale]
+\cas{a)}
+\explique{Février est la valeur initiale : $V_i\times 0{,}92=1\,104$, donc on divise par
+$0{,}92$. Le bon calcul est \res{$1\,104\div 0{,}92$}.}{baisse de $8\,\%$, donc $C_m=0{,}92$}
+\begin{calculs}
+V_i &= \dfrac{V_f}{C_m} &&\justif{la valeur initiale est cherchée}\\
+V_i &= \dfrac{1\,104}{0{,}92} &&\\
+V_i &= \dfrac{110\,400}{92} &&\justif{on multiplie en haut et en bas par $100$}\\
+V_i &= 1\,200 &&
+\end{calculs}
+\explique{En février, le cinéma a accueilli \res{$1\,200$ spectateurs}.}{vérification :
+$1\,200\times 0{,}92=1\,104$}
+\rem{Erreur fréquente : calculer $1\,104\times 1{,}08$. Les $8\,\%$ portent sur février,
+pas sur mars.}
+\cas{b)}
+\begin{calculs}
+V_i &= \dfrac{V_f}{C_m} &&\\
+V_i &= \dfrac{34{,}5}{1{,}15} &&\justif{hausse de $15\,\%$, donc $C_m=1+0{,}15$}\\
+V_i &= \dfrac{3\,450}{115} &&\justif{on multiplie en haut et en bas par $100$}\\
+V_i &= 30 &&
+\end{calculs}
+\explique{L'abonnement coûtait \res{$30$~€}.}{vérification : $30\times 1{,}15=34{,}5$}
+\cas{c)}
+\begin{calculs}
+V_i &= \dfrac{V_f}{C_m} &&\\
+V_i &= \dfrac{53}{1{,}06} &&\justif{hausse de $6\,\%$, donc $C_m=1+0{,}06$}\\
+V_i &= \dfrac{5\,300}{106} &&\justif{on multiplie en haut et en bas par $100$}\\
+V_i &= 50 &&
+\end{calculs}
+\explique{Le club comptait \res{$50$ membres}.}{vérification : $50\times 1{,}06=53$}
+\end{exo}
+
+\partie{Taux d'évolution}
+
+\begin{exo}[Calculer un taux d'évolution]
+\cas{a)}
+\begin{calculs}
+t &= \dfrac{V_f-V_i}{V_i} &&\justif{$V_i=160$ et $V_f=136$}\\
+t &= \dfrac{136-160}{160} &&\\
+t &= \dfrac{-24}{160} &&\\
+t &= -0{,}15 &&\justif{$24=0{,}15\times 160$}\\
+t &= -15\,\% &&
+\end{calculs}
+\explique{Le prix baisse de \res{$15\,\%$}.}{$t$ négatif : une baisse}
+\cas{b)}
+\begin{calculs}
+t &= \dfrac{V_f-V_i}{V_i} &&\\
+t &= \dfrac{1\,650-1\,500}{1\,500} &&\\
+t &= \dfrac{150}{1\,500} &&\\
+t &= 0{,}1 &&\\
+t &= 10\,\% &&
+\end{calculs}
+\explique{Le chiffre d'affaires augmente de \res{$10\,\%$}.}{$t$ positif : une hausse}
+\cas{c)}
+\begin{calculs}
+t &= \dfrac{V_f-V_i}{V_i} &&\\
+t &= \dfrac{2\,900-2\,500}{2\,500} &&\\
+t &= \dfrac{400}{2\,500} &&\\
+t &= \dfrac{16}{100} &&\justif{on divise en haut et en bas par $25$}\\
+t &= 16\,\% &&
+\end{calculs}
+\explique{Le nombre de visiteurs augmente de \res{$16\,\%$}.}{on conclut par une phrase}
+\end{exo}
+
+\begin{exo}[Taux et coefficient]
+\explique{On passe de l'un à l'autre par $C_m=1+t$ et $t=C_m-1$.}{propriété 4}
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{|c|c|c|}
+\hline
+Évolution & Taux $t$ & Coefficient $C_m$\\\hline
+hausse de $7\,\%$ & $0{,}07$ & $1{,}07$\\\hline
+baisse de $30\,\%$ & $-0{,}3$ & $0{,}7$\\\hline
+hausse de $18\,\%$ & $0{,}18$ & $1{,}18$\\\hline
+baisse de $5\,\%$ & $-0{,}05$ & $0{,}95$\\\hline
+baisse de $40\,\%$ & $-0{,}4$ & $0{,}6$\\\hline
+hausse de $200\,\%$ & $2$ & $3$\\\hline
+\end{tabular}
+\end{center}
+\rem{Dernière ligne : $t=2=200\,\%$, et $C_m=1+2=3$ : la valeur est multipliée par $3$
+(elle triple).}
+\end{exo}
+
+\begin{exo}[Concours de mini-entreprises]
+\cas{1)}
+\begin{calculs}
+p_1 &= \dfrac{200}{250} &&\justif{il y a deux ans : qualifiées sur inscrites}\\
+p_1 &= 0{,}8 &&\\
+p_1 &= 80\,\% &&\\
+p_2 &= \dfrac{272}{320} &&\justif{l'an dernier}\\
+p_2 &= 0{,}85 &&\justif{$0{,}85\times 320=272$}\\
+p_2 &= 85\,\% &&
+\end{calculs}
+\explique{\res{$80\,\%$} des mini-entreprises se sont qualifiées il y a deux ans,
+\res{$85\,\%$} l'an dernier.}{on conclut par une phrase}
+\cas{2)}
+\begin{calculs}
+t &= \dfrac{V_f-V_i}{V_i} &&\justif{$V_i=250$ et $V_f=320$}\\
+t &= \dfrac{320-250}{250} &&\\
+t &= \dfrac{70}{250} &&\\
+t &= \dfrac{28}{100} &&\justif{on multiplie en haut et en bas par $0{,}4$}\\
+t &= 28\,\% &&
+\end{calculs}
+\explique{Le nombre d'inscrites augmente de \res{$28\,\%$}.}{on conclut par une phrase}
+\cas{3)}
+\begin{calculs}
+t &= \dfrac{0{,}85-0{,}8}{0{,}8} &&\justif{$V_i=0{,}8$ et $V_f=0{,}85$}\\
+t &= \dfrac{0{,}05}{0{,}8} &&\\
+t &= \dfrac{5}{80} &&\justif{on multiplie en haut et en bas par $100$}\\
+t &= 0{,}0625 &&\\
+t &= 6{,}25\,\% &&
+\end{calculs}
+\explique{La proportion de qualifiées augmente de \res{$6{,}25\,\%$}. Elle gagne $5$ points
+(de $80\,\%$ à $85\,\%$), mais on divise ce gain par la valeur de départ, $80\,\%$ : le
+taux n'est donc pas $5\,\%$.}{$5$ points de pourcentage $\neq$ $5\,\%$}
+\end{exo}
+
+\partie{Évolutions successives}
+
+\begin{exo}[Évolution globale]
+\cas{a)}
+\begin{calculs}
+C_m &= C_{m1}\times C_{m2} &&\justif{propriété 5}\\
+C_m &= 1{,}2\times 0{,}75 &&\justif{$C_{m1}=1+0{,}2$ et $C_{m2}=1-0{,}25$}\\
+C_m &= 0{,}9 &&\\
+C_m &= 1-0{,}1 &&\justif{on écrit $C_m$ sous la forme $1-\dots$}
+\end{calculs}
+\explique{Le prix baisse globalement de \res{$10\,\%$}.}{et non de $5\,\%$}
+\cas{b)}
+\begin{calculs}
+C_m &= 0{,}7\times 0{,}9 &&\justif{$C_{m1}=1-0{,}3$ et $C_{m2}=1-0{,}1$}\\
+C_m &= 0{,}63 &&\\
+C_m &= 1-0{,}37 &&
+\end{calculs}
+\explique{La valeur baisse globalement de \res{$37\,\%$}.}{et non de $40\,\%$}
+\cas{c)}
+\begin{calculs}
+C_m &= 1{,}1\times 1{,}1 &&\justif{$C_{m1}=C_{m2}=1+0{,}1$}\\
+C_m &= 1{,}21 &&\\
+C_m &= 1+0{,}21 &&
+\end{calculs}
+\explique{Le loyer augmente globalement de \res{$21\,\%$}.}{et non de $20\,\%$}
+\cas{d)}
+\begin{calculs}
+C_m &= 0{,}96^{5} &&\justif{cinq fois le coefficient $1-0{,}04$}\\
+C_m &\approx 0{,}815 &&\justif{valeur donnée}\\
+C_m &\approx 1-0{,}185 &&
+\end{calculs}
+\explique{Le prix baisse globalement d'environ \res{$18{,}5\,\%$}.}{$0{,}185=18{,}5\,\%$}
+\end{exo}
+
+\begin{exo}[Vrai ou faux]
+\cas{a)}
+\begin{calculs}
+C_m &= 1{,}1\times 0{,}9 &&\justif{hausse puis baisse de $10\,\%$}\\
+C_m &= 0{,}99 &&\\
+C_m &= 1-0{,}01 &&
+\end{calculs}
+\explique{Le prix baisse globalement de $1\,\%$ : l'affirmation est
+\res{fausse}.}{il faudrait $C_m=1$}
+\cas{b)}
+\begin{calculs}
+C_m &= 1{,}05^{3} &&\justif{trois hausses de $5\,\%$}\\
+C_m &\approx 1{,}158 &&\justif{valeur donnée}\\
+C_m &\approx 1+0{,}158 &&
+\end{calculs}
+\explique{La hausse globale est d'environ $15{,}8\,\%$, et non $15\,\%$ : l'affirmation est
+\res{fausse}.}{les pourcentages ne s'ajoutent pas}
+\cas{c)}
+\begin{calculs}
+C_m &= 0{,}8\times 1{,}25 &&\justif{baisse de $20\,\%$, puis hausse de $25\,\%$}\\
+C_m &= 1 &&
+\end{calculs}
+\explique{Le prix revient à sa valeur de départ : l'affirmation est \res{vraie}.}{$C_m=1$ :
+aucune évolution}
+\end{exo}
+
+\begin{exo}[Loyer d'un local commercial]
+\cas{1)}
+\begin{calculs}
+u_1 &= u_0\times C_m &&\justif{hausse de $2\,\%$, donc $C_m=1+0{,}02$}\\
+u_1 &= 4\,000\times 1{,}02 &&\\
+u_1 &= \res{4\,080} &&
+\end{calculs}
+\cas{2)}
+\explique{Chaque année, le loyer est multiplié par $1{,}02$, donc $u_{n+1}=1{,}02\,u_n$. La
+suite $(u_n)$ est donc \res{géométrique de raison $q=1{,}02$}.}{hausse de $2\,\%$ par an}
+\explique{Son premier terme est $u_0=4\,000$, donc \res{$u_n=4\,000\times 1{,}02^{n}$}.}{$u_n=u_0\times
+q^{n}$ (chapitre 4)}
+\cas{3)}
+\begin{calculs}
+C_m &= 1{,}02^{10} &&\justif{dix hausses de $2\,\%$}\\
+C_m &\approx 1{,}219 &&\justif{valeur donnée}\\
+C_m &\approx 1+0{,}219 &&
+\end{calculs}
+\explique{En $10$ ans, le loyer augmente d'environ \res{$21{,}9\,\%$}.}{et non de $20\,\%$}
+\begin{calculs}
+u_{10} &= 4\,000\times 1{,}02^{10} &&\justif{formule de la question 2}\\
+u_{10} &\approx 4\,000\times 1{,}219 &&\\
+u_{10} &\approx \res{4\,876} &&
+\end{calculs}
+\cas{4)}
+\begin{calculs}
+u_{25} &= 4\,000\times 1{,}02^{25} &&\justif{formule de la question 2}\\
+u_{25} &\approx 4\,000\times 1{,}641 &&\justif{valeur donnée}\\
+u_{25} &\approx 6\,564 &&
+\end{calculs}
+\explique{Dans $25$ ans, le loyer sera d'environ $6\,564$~€, moins que $7\,000$~€ :
+\res{la clause est respectée}.}{on compare au plafond du bail}
+\end{exo}
+
+\begin{exo}[Taux manquant]
+\cas{1)}
+\begin{calculs}
+C_m &= 1{,}08\times 1{,}12 &&\justif{hausses de $8\,\%$ puis de $12\,\%$}\\
+C_m &= \res{1{,}2096} &&
+\end{calculs}
+\cas{2)}
+\explique{On cherche le coefficient $C_{m3}$ tel que $1{,}2096\times C_{m3}=1{,}3$ (hausse
+de $30\,\%$ en trois ans).}{propriété 5}
+\begin{calculs}
+C_{m3} &= \dfrac{1{,}3}{1{,}2096} &&\justif{on divise par $1{,}2096$}\\
+C_{m3} &\approx 1{,}075 &&\justif{valeur donnée}\\
+C_{m3} &\approx 1+0{,}075 &&
+\end{calculs}
+\explique{Le chiffre d'affaires doit augmenter d'environ \res{$7{,}5\,\%$} la troisième
+année.}{et non de $30\,\%-8\,\%-12\,\%=10\,\%$}
+\cas{3)}
+\begin{calculs}
+V_f &= 500\,000\times 1{,}3 &&\justif{hausse globale de $30\,\%$}\\
+V_f &= 650\,000 &&
+\end{calculs}
+\explique{Le chiffre d'affaires sera de \res{$650\,000$~€}.}{on conclut par une phrase}
+\end{exo}
+
+\partie{Évolution réciproque}
+
+\begin{exo}[Calculer une évolution réciproque]
+\explique{Le coefficient réciproque est $C'_m=\dfrac{1}{C_m}$.}{propriété 6}
+\cas{a)}
+\begin{calculs}
+C'_m &= \dfrac{1}{0{,}5} &&\justif{baisse de $50\,\%$, donc $C_m=0{,}5$}\\
+C'_m &= 2 &&\\
+C'_m &= 1+1 &&\justif{$1=100\,\%$}
+\end{calculs}
+\explique{Il faut une \res{hausse de $100\,\%$} (doubler).}{on conclut par une phrase}
+\cas{b)}
+\begin{calculs}
+C'_m &= \dfrac{1}{1{,}25} &&\justif{hausse de $25\,\%$}\\
+C'_m &= 0{,}8 &&\justif{$0{,}8\times 1{,}25=1$}\\
+C'_m &= 1-0{,}2 &&
+\end{calculs}
+\explique{Il faut une \res{baisse de $20\,\%$}.}{on conclut par une phrase}
+\cas{c)}
+\begin{calculs}
+C'_m &= \dfrac{1}{0{,}6} &&\justif{baisse de $40\,\%$}\\
+C'_m &\approx 1{,}667 &&\justif{valeur donnée}\\
+C'_m &\approx 1+0{,}667 &&
+\end{calculs}
+\explique{Il faut une \res{hausse d'environ $66{,}7\,\%$}.}{on conclut par une phrase}
+\cas{d)}
+\begin{calculs}
+C'_m &= \dfrac{1}{1{,}05} &&\justif{hausse de $5\,\%$}\\
+C'_m &\approx 0{,}952 &&\justif{valeur donnée}\\
+C'_m &\approx 1-0{,}048 &&
+\end{calculs}
+\explique{Il faut une \res{baisse d'environ $4{,}8\,\%$}.}{on conclut par une phrase}
+\end{exo}
+
+\begin{exo}[Retour au prix de départ]
+\cas{1)}
+\begin{calculs}
+C'_m &= \dfrac{1}{0{,}8} &&\justif{baisse de $20\,\%$, donc $C_m=0{,}8$}\\
+C'_m &= 1{,}25 &&\\
+C'_m &= 1+0{,}25 &&
+\end{calculs}
+\explique{Il faut augmenter le prix de \res{$25\,\%$}.}{et non de $20\,\%$}
+\cas{2)}
+\begin{calculs}
+V_i &= V_f\times C'_m &&\justif{on applique l'évolution réciproque}\\
+V_i &= 960\times 1{,}25 &&\\
+V_i &= 1\,200 &&
+\end{calculs}
+\explique{Le canapé coûtait \res{$1\,200$~€}.}{vérification : $1\,200\times 0{,}8=960$}
+\end{exo}
+
+\begin{exo}[Soldes dans un magasin]
+\cas{1)}
+\begin{calculs}
+\text{prix soldé} &= 200\times 0{,}7 &&\justif{baisse de $30\,\%$}\\
+\text{prix soldé} &= 140 &&\\
+\text{prix après} &= 140\times 1{,}3 &&\justif{hausse de $30\,\%$}\\
+\text{prix après} &= 182 &&
+\end{calculs}
+\explique{La veste coûte \res{$140$~€} soldée, puis \res{$182$~€} après les soldes.}{elle
+ne revient pas à $200$~€}
+\cas{2)}
+\begin{calculs}
+C_m &= 0{,}7\times 1{,}3 &&\justif{évolutions successives (partie IV)}\\
+C_m &= 0{,}91 &&\\
+C_m &= 1-0{,}09 &&
+\end{calculs}
+\explique{Le prix baisse globalement de \res{$9\,\%$}.}{vérification : $\frac{182-200}{200}=-0{,}09$}
+\cas{3)}
+\begin{calculs}
+C'_m &= \dfrac{1}{0{,}7} &&\justif{réciproque de la baisse de $30\,\%$}\\
+C'_m &\approx 1{,}429 &&\justif{valeur donnée}\\
+C'_m &\approx 1+0{,}429 &&
+\end{calculs}
+\explique{Il aurait fallu une \res{hausse d'environ $42{,}9\,\%$}.}{on conclut par une phrase}
+\end{exo}
+
+\partie{Indicateurs d'une série, diagramme en boîte}
+
+\begin{exo}[Indicateurs d'une série]
+\cas{a)}
+\begin{calculs}
+\overline{x} &= \dfrac{28+32+25+35+30+27+33+31+29+30}{10} &&\justif{$N=10$}\\
+\overline{x} &= \dfrac{300}{10} &&\\
+\overline{x} &= \res{30} &&
+\end{calculs}
+\explique{Série rangée : $25$ ; $27$ ; $28$ ; $29$ ; $30$ ; $30$ ; $31$ ; $32$ ; $33$ ;
+$35$.}{on range d'abord}
+\begin{calculs}
+\text{étendue} &= 35-25 &&\justif{plus grande $-$ plus petite}\\
+\text{étendue} &= \res{10} &&
+\end{calculs}
+\explique{$N=10$ est pair : la médiane est la moyenne des $5^{\text{e}}$ et
+$6^{\text{e}}$ valeurs, $30$ et $30$, donc $Me=\res{30}$.}{deux valeurs du milieu}
+\explique{$\dfrac{10}{4}=2{,}5$, arrondi à $3$, donc $Q_1=\res{28}$.}{rang $\dfrac{N}{4}$}
+\explique{$\dfrac{3\times 10}{4}=7{,}5$, arrondi à $8$, donc $Q_3=\res{32}$.}{rang $\dfrac{3N}{4}$}
+\cas{b)}
+\begin{calculs}
+\overline{x} &= \dfrac{6\times 3+9\times 4+9\times 5+6\times 6}{30} &&\justif{moyenne pondérée}\\
+\overline{x} &= \dfrac{135}{30} &&\\
+\overline{x} &= \res{4{,}5} &&
+\end{calculs}
+\explique{Effectifs cumulés : $6$ ; $15$ ; $24$ ; $30$.}{ils donnent les rangs}
+\explique{$N=30$ : la $15^{\text{e}}$ valeur vaut $4$ et la $16^{\text{e}}$ vaut $5$, donc
+$Me=\dfrac{4+5}{2}=\res{4{,}5}$.}{moyenne des deux valeurs du milieu}
+\explique{$\dfrac{30}{4}=7{,}5$, arrondi à $8$ : la $8^{\text{e}}$ valeur vaut $4$, donc
+$Q_1=\res{4}$.}{rangs $7$ à $15$}
+\explique{$\dfrac{3\times 30}{4}=22{,}5$, arrondi à $23$ : la $23^{\text{e}}$ valeur vaut $5$,
+donc $Q_3=\res{5}$.}{rangs $16$ à $24$}
+\end{exo}
+
+\begin{exo}[Moyennes]
+\cas{a)}
+\begin{calculs}
+\overline{x} &= \dfrac{2\times 9+1\times 15}{2+1} &&\justif{on divise par la somme des coefficients}\\
+\overline{x} &= \dfrac{33}{3} &&\\
+\overline{x} &= \res{11} &&
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+\dfrac{12+8+15+9+x}{5} &= 11 &&\justif{la moyenne vaut $11$}\\
+\dfrac{44+x}{5} &= 11 &&\\
+44+x &= 55 &&\justif{on multiplie par $5$}\\
+x &= 11 &&\justif{on retire $44$}
+\end{calculs}
+\explique{\res{$x=11$}.}{vérification : $\frac{12+8+15+9+11}{5}=\frac{55}{5}=11$}
+\cas{c)}
+\explique{On note $x$ la note cherchée ; la somme des coefficients vaut $1+1+1+2=5$.}{$x$
+compte deux fois}
+\begin{calculs}
+\dfrac{11+14+12+2x}{5} &= 14 &&\\
+\dfrac{37+2x}{5} &= 14 &&\\
+37+2x &= 70 &&\justif{on multiplie par $5$}\\
+2x &= 33 &&\justif{on retire $37$}\\
+x &= 16{,}5 &&\justif{on divise par $2$}
+\end{calculs}
+\explique{Il doit avoir \res{$16{,}5$} au devoir de coefficient $2$.}{on conclut par une phrase}
+\end{exo}
+
+\begin{exo}[Diagramme en boîte]
+\cas{1)}
+\begin{center}
+\begin{tikzpicture}[x=0.35cm,y=1cm]
+  \draw[->] (6,0) -- (32,0);
+  \foreach \v in {6,8,...,30} {\draw (\v,0.08) -- (\v,-0.08) node[below,font=\scriptsize]{$\v$};}
+  \draw[thick] (8,0.6) -- (15,0.6);
+  \draw[thick,fill=coulDef!15] (15,0.3) rectangle (22,0.9);
+  \draw[thick] (18,0.3) -- (18,0.9);
+  \draw[thick] (22,0.6) -- (30,0.6);
+  \draw[thick] (8,0.45) -- (8,0.75) (30,0.45) -- (30,0.75);
+  \node[font=\scriptsize,above] at (15,0.9) {$Q_1$};
+  \node[font=\scriptsize,above] at (18,0.9) {$Me$};
+  \node[font=\scriptsize,above] at (22,0.9) {$Q_3$};
+\end{tikzpicture}
+\end{center}
+\cas{2)}
+\begin{calculs}
+\text{étendue} &= 30-8 &&\justif{maximum $-$ minimum}\\
+\text{étendue} &= \res{22} &&\\
+Q_3-Q_1 &= 22-15 &&\justif{écart interquartile}\\
+Q_3-Q_1 &= \res{7} &&
+\end{calculs}
+\cas{3)}
+\explique{$22$~min, c'est $Q_3$ : \res{au moins $75\,\%$} des appels attendent $22$~min au
+plus.}{définition de $Q_3$}
+\cas{4)}
+\explique{$18$~min, c'est la médiane : au moins la moitié des valeurs lui sont supérieures
+ou égales.}{la médiane partage la série en deux}
+\begin{calculs}
+n &= 0{,}5\times 160 &&\justif{la moitié des $160$ appels}\\
+n &= 80 &&
+\end{calculs}
+\explique{\res{Au moins $80$ appels} attendent $18$~min ou plus.}{on conclut par une phrase}
+\end{exo}
+
+\begin{exo}[Deux boulangeries]
+\cas{1)}
+\explique{La \res{boulangerie A} a une masse moyenne de $250$~g, exactement la masse
+visée.}{B : $2$~g de trop en moyenne}
+\cas{2)}
+\explique{La \res{boulangerie B} a les masses les moins dispersées : son écart type, $2$~g,
+est plus petit que celui de A, $8$~g.}{plus l'écart type est petit, plus les valeurs sont
+regroupées}
+\cas{3)}
+\explique{Toutes les masses baissent de $2$~g : la moyenne baisse aussi de $2$~g et devient
+\res{$250$~g}. Les écarts à la moyenne ne changent pas : l'écart type reste
+\res{$2$~g}.}{on décale toute la série}
+\rem{Après réglage, la boulangerie B est à la fois bien centrée et régulière.}
+\cas{4)}
+\begin{calculs}
+p &= \dfrac{252-250}{250} &&\justif{l'écart, divisé par la masse visée}\\
+p &= \dfrac{2}{250} &&\\
+p &= \dfrac{0{,}8}{100} &&\justif{on multiplie en haut et en bas par $0{,}4$}\\
+p &= 0{,}8\,\% &&
+\end{calculs}
+\explique{La moyenne de B dépassait la masse visée de \res{$0{,}8\,\%$}.}{on conclut par une
+phrase}
+\end{exo}
+
+\partie{Nuage de points, point moyen}
+
+\begin{exo}[Nuage de points et point moyen]
+\cas{1)}
+\explique{On place les cinq points $(x_i\,;y_i)$ avec les unités demandées.}{figure
+ci-dessous}
+\cas{2)}
+\begin{calculs}
+\overline{x} &= \dfrac{10+20+30+40+50}{5} &&\justif{moyenne des dépenses}\\
+\overline{x} &= \dfrac{150}{5} &&\\
+\overline{x} &= 30 &&\\
+\overline{y} &= \dfrac{1{,}1+1{,}9+3{,}2+3{,}9+4{,}9}{5} &&\justif{moyenne des ventes}\\
+\overline{y} &= \dfrac{15}{5} &&\\
+\overline{y} &= 3 &&
+\end{calculs}
+\explique{Le point moyen est \res{$G(30\,;3)$}, placé en rouge.}{on conclut par une phrase}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[x=0.1cm,y=1cm,xmin=0,xmax=58,ymin=0,ymax=5.6,
+  axis lines=left,axis line style={-{Stealth[length=2mm]}},
+  xtick={0,10,20,30,40,50},ytick={0,1,2,3,4,5},
+  grid=major,major grid style={grille},
+  tick label style={font=\scriptsize},label style={font=\footnotesize},
+  xlabel={publicité (dizaines d'euros)},ylabel={ventes (milliers d'euros)},
+  every axis x label/.style={at={(axis description cs:1,0)},anchor=north east,yshift=-14pt},
+  every axis y label/.style={at={(axis description cs:0,1)},anchor=south west},
+  clip=false]
+\addplot[only marks,mark=x,mark size=2.5pt,coulCourbe,thick] coordinates {
+  (10,1.1) (20,1.9) (30,3.2) (40,3.9) (50,4.9)};
+\addplot[only marks,mark=+,mark size=3.5pt,red,thick] coordinates {(30,3)};
+\node[red,font=\footnotesize,below right] at (axis cs:30,3) {$G$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\end{exo}
+
+\begin{exo}[Un ajustement affine est-il adapté ?]
+\cas{1)}
+\explique{Un ajustement affine est adapté au nuage des \res{distances de réaction} : ses
+points sont presque alignés. Ceux des distances de freinage forment une courbe qui monte
+de plus en plus vite : une droite ne passerait pas près d'eux.}{on regarde si les points
+sont presque alignés}
+\cas{2)}
+\begin{calculs}
+\overline{x} &= \dfrac{30+50+70+90+110+130}{6} &&\justif{moyenne des vitesses}\\
+\overline{x} &= \dfrac{480}{6} &&\\
+\overline{x} &= 80 &&\\
+\overline{y} &= \dfrac{8+14+19+25+31+35}{6} &&\justif{moyenne des distances}\\
+\overline{y} &= \dfrac{132}{6} &&\\
+\overline{y} &= 22 &&
+\end{calculs}
+\explique{Le point moyen est \res{$G(80\,;22)$}.}{on conclut par une phrase}
+\cas{3)}
+\begin{calculs}
+C_m &= \dfrac{45}{5} &&\justif{valeur finale divisée par valeur initiale}\\
+C_m &= 9 &&
+\end{calculs}
+\explique{Quand la vitesse est multipliée par $3$, la distance de freinage est
+\res{multipliée par $9$}.}{$9=3\times 3$ : ce n'est pas une situation affine}
+\end{exo}
+
+\begin{exo}[Valeur manquante]
+\explique{$\overline{y}=44$, donc la somme des cinq consommations vaut $5\times 44=220$.}{la
+moyenne fois l'effectif}
+\begin{calculs}
+52+48+45+y_4+37 &= 220 &&\\
+182+y_4 &= 220 &&\\
+y_4 &= 38 &&\justif{on retire $182$}
+\end{calculs}
+\explique{La consommation de l'année $4$ est \res{$y_4=38$~MWh}.}{vérification :
+$\frac{1+2+3+4+5}{5}=3$, l'abscisse de $G$}
+\end{exo}
+
+\partie{Ajustement affine, droite de Mayer}
+
+\begin{exo}[Droite de Mayer]
+\cas{1)}
+\begin{calculs}
+\overline{x} &= \dfrac{2+3+4+5+6+7}{6} &&\\
+\overline{x} &= \dfrac{27}{6} &&\\
+\overline{x} &= 4{,}5 &&\\
+\overline{y} &= \dfrac{30+34+41+45+49+56}{6} &&\\
+\overline{y} &= \dfrac{255}{6} &&\\
+\overline{y} &= 42{,}5 &&
+\end{calculs}
+\explique{\res{$G(4{,}5\,;42{,}5)$}.}{on conclut par une phrase}
+\cas{2)}
+\begin{calculs}
+x_{G_1} &= \dfrac{2+3+4}{3} &&\justif{premier groupe : trois points}\\
+x_{G_1} &= 3 &&\\
+y_{G_1} &= \dfrac{30+34+41}{3} &&\\
+y_{G_1} &= 35 &&\\
+x_{G_2} &= \dfrac{5+6+7}{3} &&\justif{second groupe}\\
+x_{G_2} &= 6 &&\\
+y_{G_2} &= \dfrac{45+49+56}{3} &&\\
+y_{G_2} &= 50 &&
+\end{calculs}
+\explique{\res{$G_1(3\,;35)$ et $G_2(6\,;50)$}.}{on conclut par une phrase}
+\cas{3)}
+\begin{calculs}
+a &= \dfrac{y_{G_2}-y_{G_1}}{x_{G_2}-x_{G_1}} &&\justif{coefficient directeur}\\
+a &= \dfrac{50-35}{6-3} &&\\
+a &= \dfrac{15}{3} &&\\
+a &= 5 &&
+\end{calculs}
+\begin{calculs}
+5\times 3+b &= 35 &&\justif{$G_1$ vérifie $y=5x+b$}\\
+15+b &= 35 &&\\
+b &= 20 &&
+\end{calculs}
+\explique{La droite de Mayer a pour équation \res{$y=5x+20$}.}{on conclut par une phrase}
+\begin{calculs}
+5\times 4{,}5+20 &= 42{,}5 &&\justif{on remplace $x$ par $\overline{x}=4{,}5$}
+\end{calculs}
+\explique{On trouve $\overline{y}=42{,}5$, donc \res{$G$ appartient à $(G_1G_2)$}.}{propriété 7}
+\cas{4)}
+\begin{calculs}
+y &= 5x+20 &&\\
+y &= 5\times 8+20 &&\justif{on remplace $x$ par $8$}\\
+y &= 60 &&
+\end{calculs}
+\explique{Pour $8$~h d'ouverture, la recette serait d'environ $60$ dizaines d'euros, soit
+\res{$600$~€}. $8$~h est au-delà des relevés (de $2$ à $7$~h) : c'est une
+\res{extrapolation}.}{elle reste proche des relevés, donc assez fiable}
+\end{exo}
+
+\begin{exo}[Commandes en ligne]
+\cas{1)}
+\begin{calculs}
+\overline{x} &= \dfrac{0+1+2+3+4+5}{6} &&\\
+\overline{x} &= \dfrac{15}{6} &&\\
+\overline{x} &= 2{,}5 &&\\
+\overline{y} &= \dfrac{30+42+51+66+75+90}{6} &&\\
+\overline{y} &= \dfrac{354}{6} &&\\
+\overline{y} &= 59 &&
+\end{calculs}
+\explique{$G(2{,}5\,;59)$.}{point moyen}
+\begin{calculs}
+12\times 2{,}5+29 &= 59 &&\justif{on remplace $x$ par $2{,}5$ dans l'équation de $(D)$}
+\end{calculs}
+\explique{On trouve $\overline{y}=59$, donc \res{$G$ appartient à $(D)$}.}{on conclut par une phrase}
+\cas{2)}
+\explique{Pour tracer $(D)$, on calcule deux points : pour $x=0$, $y=29$ ; pour $x=5$,
+$y=12\times 5+29=89$. On trace la droite qui passe par $(0\,;29)$ et $(5\,;89)$ ; elle
+passe aussi par $G$.}{deux points suffisent, $G$ sert de vérification}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[x=1cm,y=0.05cm,xmin=0,xmax=6.5,ymin=0,ymax=105,
+  axis lines=left,axis line style={-{Stealth[length=2mm]}},
+  xtick={0,1,2,3,4,5,6},ytick={0,20,40,60,80,100},
+  grid=major,major grid style={grille},
+  tick label style={font=\scriptsize},label style={font=\footnotesize},
+  xlabel={rang},ylabel={commandes (centaines)},
+  every axis x label/.style={at={(axis description cs:1,0)},anchor=north east,yshift=-14pt},
+  every axis y label/.style={at={(axis description cs:0,1)},anchor=south west},
+  clip=false]
+\addplot[coulProp,thick,domain=0:6.2,samples=2] {12*x+29};
+\addplot[only marks,mark=x,mark size=2.5pt,coulCourbe,thick] coordinates {
+  (0,30) (1,42) (2,51) (3,66) (4,75) (5,90)};
+\addplot[only marks,mark=+,mark size=3.5pt,red,thick] coordinates {(2.5,59)};
+\node[red,font=\footnotesize,below right] at (axis cs:2.5,59) {$G$};
+\node[coulProp,font=\footnotesize,above left] at (axis cs:6,101) {$(D)$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\cas{3)}
+\begin{calculs}
+y &= 12x+29 &&\\
+y &= 12\times 8+29 &&\justif{on remplace $x$ par $8$}\\
+y &= 125 &&
+\end{calculs}
+\explique{Au rang $8$, on estime à $125$ centaines, soit \res{$12\,500$ commandes}.}{l'unité
+est la centaine}
+\cas{4)}
+\begin{calculs}
+y_{10} &= 12\times 10+29 &&\justif{rang $10$}\\
+y_{10} &= 149 &&\\
+y_{11} &= 12\times 11+29 &&\justif{rang $11$}\\
+y_{11} &= 161 &&
+\end{calculs}
+\explique{$15\,000$ commandes, c'est $150$ centaines. Au rang $10$, on reste en dessous
+($149$) ; au rang $11$, on dépasse ($161$) : le nombre de commandes dépassera $15\,000$ à
+partir du \res{rang $11$}.}{l'estimation augmente de $12$ par rang}
+\end{exo}
+
+\begin{exo}[Autopartage]
+\cas{1)}
+\begin{calculs}
+\overline{x} &= \dfrac{1+2+3+4+5+6+7+8}{8} &&\\
+\overline{x} &= \dfrac{36}{8} &&\\
+\overline{x} &= 4{,}5 &&\\
+\overline{y} &= \dfrac{12+15+17+20+23+27+30+32}{8} &&\\
+\overline{y} &= \dfrac{176}{8} &&\\
+\overline{y} &= 22 &&
+\end{calculs}
+\explique{\res{$G(4{,}5\,;22)$}.}{on conclut par une phrase}
+\cas{2)}
+\begin{calculs}
+x_{G_1} &= \dfrac{1+2+3+4}{4} &&\justif{les quatre premiers mois}\\
+x_{G_1} &= 2{,}5 &&\\
+y_{G_1} &= \dfrac{12+15+17+20}{4} &&\\
+y_{G_1} &= 16 &&\\
+x_{G_2} &= \dfrac{5+6+7+8}{4} &&\justif{les quatre derniers}\\
+x_{G_2} &= 6{,}5 &&\\
+y_{G_2} &= \dfrac{23+27+30+32}{4} &&\\
+y_{G_2} &= 28 &&
+\end{calculs}
+\begin{calculs}
+a &= \dfrac{28-16}{6{,}5-2{,}5} &&\justif{coefficient directeur de $(G_1G_2)$}\\
+a &= \dfrac{12}{4} &&\\
+a &= 3 &&
+\end{calculs}
+\begin{calculs}
+3\times 2{,}5+b &= 16 &&\justif{$G_1$ vérifie $y=3x+b$}\\
+7{,}5+b &= 16 &&\\
+b &= 8{,}5 &&
+\end{calculs}
+\explique{La droite de Mayer a pour équation \res{$y=3x+8{,}5$}.}{vérification avec $G$ :
+$3\times 4{,}5+8{,}5=22$}
+\cas{3)}
+\begin{calculs}
+y &= 3\times 12+8{,}5 &&\justif{on remplace $x$ par $12$}\\
+y &= 44{,}5 &&
+\end{calculs}
+\explique{Au mois $12$, on estime le service à environ \res{$4\,450$ abonnés}.}{$44{,}5$
+centaines}
+\cas{4)}
+\begin{calculs}
+y_{13} &= 3\times 13+8{,}5 &&\justif{mois $13$}\\
+y_{13} &= 47{,}5 &&\\
+y_{14} &= 3\times 14+8{,}5 &&\justif{mois $14$}\\
+y_{14} &= 50{,}5 &&
+\end{calculs}
+\explique{$5\,000$ abonnés, c'est $50$ centaines. Au mois $13$, on reste en dessous ; au mois
+$14$, on dépasse : le service dépassera $5\,000$ abonnés à partir du \res{mois
+$14$}.}{l'estimation augmente de $3$ par mois}
+\end{exo}
+
+\partie{Droite des moindres carrés, interpoler et extrapoler}
+
+\begin{exo}[Coût de production]
+\cas{1)}
+\explique{$350$ affiches, ce sont $3{,}5$ centaines : $x=3{,}5$.}{l'unité de $x$}
+\begin{calculs}
+y &= 3{,}85\times 3{,}5+100 &&\justif{on remplace $x$ par $3{,}5$}\\
+y &= 13{,}475+100 &&\\
+y &= 113{,}475 &&
+\end{calculs}
+\explique{Le coût serait d'environ $113{,}475$ centaines d'euros, soit
+\res{$11\,347{,}50$~€}. $3{,}5$ est entre $0$ et $10$ : c'est une
+\res{interpolation}.}{on conclut par une phrase}
+\cas{2)}
+\explique{$11\,925$~€, ce sont $119{,}25$ centaines d'euros : on cherche $x$ tel que
+$y=119{,}25$.}{l'inconnue est le nombre d'affiches}
+\begin{calculs}
+3{,}85x+100 &= 119{,}25 &&\justif{on remplace $y$ par $119{,}25$}\\
+3{,}85x &= 19{,}25 &&\justif{on retire $100$}\\
+x &= \dfrac{19{,}25}{3{,}85} &&\justif{on divise par $3{,}85$}\\
+x &= 5 &&\justif{$3{,}85\times 5=19{,}25$}
+\end{calculs}
+\explique{On peut commander environ \res{$500$ affiches}.}{$5$ centaines}
+\cas{3)}
+\begin{calculs}
+y &= 3{,}85\times 60+100 &&\justif{$6\,000$ affiches : $x=60$}\\
+y &= 231+100 &&\\
+y &= 331 &&
+\end{calculs}
+\explique{L'ajustement donne $33\,100$~€, alors que l'imprimerie annonce $31\,370$~€ :
+l'écart dépasse $1\,700$~€. Loin des relevés (au-delà de $1\,000$ affiches), le coût n'est
+plus affine (une grosse commande revient moins cher par affiche) : cette
+\res{extrapolation n'est pas fiable}.}{on critique le modèle}
+\end{exo}
+
+\begin{exo}[Mayer ou moindres carrés]
+\cas{1)}
+\begin{calculs}
+x_{G_1} &= \dfrac{100+150+200}{3} &&\justif{premier groupe : trois points}\\
+x_{G_1} &= 150 &&\\
+y_{G_1} &= \dfrac{17+25+33}{3} &&\\
+y_{G_1} &= 25 &&\\
+x_{G_2} &= \dfrac{250+300+350}{3} &&\justif{second groupe}\\
+x_{G_2} &= 300 &&\\
+y_{G_2} &= \dfrac{41+48+58}{3} &&\\
+y_{G_2} &= 49 &&
+\end{calculs}
+\begin{calculs}
+a &= \dfrac{49-25}{300-150} &&\justif{coefficient directeur de $(G_1G_2)$}\\
+a &= \dfrac{24}{150} &&\\
+a &= 0{,}16 &&\\
+0{,}16\times 150+b &= 25 &&\justif{$G_1$ vérifie $y=0{,}16x+b$}\\
+24+b &= 25 &&\\
+b &= 1 &&
+\end{calculs}
+\explique{La droite de Mayer a pour équation \res{$y=0{,}16x+1$}.}{on conclut par une phrase}
+\cas{2)}
+\begin{calculs}
+y_{\text{Mayer}} &= 0{,}16\times 220+1 &&\justif{droite de Mayer}\\
+y_{\text{Mayer}} &= 36{,}2 &&\\
+y_{\text{mc}} &= 0{,}161\times 220+0{,}7 &&\justif{droite des moindres carrés}\\
+y_{\text{mc}} &= 35{,}42+0{,}7 &&\\
+y_{\text{mc}} &= 36{,}12 &&
+\end{calculs}
+\explique{Les deux droites donnent environ \res{$36$ réservations} : les estimations sont
+\res{très proches}.}{les deux droites passent par $G$ et ont presque la même pente}
+\end{exo}
+
+\begin{exo}[Ventes de vélos électriques]
+\cas{1)}
+\begin{calculs}
+t &= \dfrac{219-120}{120} &&\justif{$V_i=120$ et $V_f=219$}\\
+t &= \dfrac{99}{120} &&\\
+t &= 0{,}825 &&\\
+t &= 82{,}5\,\% &&
+\end{calculs}
+\explique{Les ventes augmentent de \res{$82{,}5\,\%$}.}{partie III}
+\cas{2)}
+\begin{calculs}
+\overline{x} &= \dfrac{0+1+2+3+4+5}{6} &&\\
+\overline{x} &= \res{2{,}5} &&\\
+\overline{y} &= \dfrac{120+138+160+175+198+219}{6} &&\\
+\overline{y} &= \dfrac{1\,010}{6} &&\\
+\overline{y} &\approx 168{,}3 &&\justif{$6\times 168=1\,008$, il reste $2$, et $\frac{2}{6}\approx 0{,}3$}
+\end{calculs}
+\explique{On trouve bien \res{$\overline{y}\approx 168{,}3$}.}{on conclut par une phrase}
+\cas{3)}
+\begin{calculs}
+y &= 19{,}7\times 7+119 &&\justif{on remplace $x$ par $7$}\\
+y &= 137{,}9+119 &&\\
+y &= 256{,}9 &&
+\end{calculs}
+\explique{L'ajustement prévoit environ \res{$257$ vélos} au rang $7$.}{extrapolation}
+\cas{4)}
+\begin{calculs}
+V_f &= 219\times 1{,}12^{2} &&\justif{deux hausses de $12\,\%$, du rang $5$ au rang $7$}\\
+V_f &= 219\times 1{,}2544 &&\justif{valeur donnée}\\
+V_f &\approx 274{,}7 &&
+\end{calculs}
+\explique{Avec une hausse de $12\,\%$ par an, on prévoit environ \res{$275$ vélos}, soit
+environ $18$ de plus qu'avec l'ajustement affine.}{deux modèles, deux prévisions}
+\rem{Une hausse en pourcentage fait croître de plus en plus vite (suite géométrique) ;
+l'ajustement affine ajoute la même quantité chaque année (environ $20$ vélos).}
+\end{exo}
+
+\partiesansnum{Exercices type épreuve anticipée}
+
+\begin{exo}[QCM]
+\cas{1.}
+\explique{$\frac{40-50}{50}=-0{,}2$ : remise de $20\,\%$, réponse \res{b)}.}{taux d'évolution}
+\cas{2.}
+\explique{Hausse de $30\,\%$, donc $C_m=1+0{,}3=1{,}3$ : réponse \res{c)}.}{coefficient multiplicateur}
+\cas{3.}
+\explique{$1{,}2\times 0{,}9=1{,}08$ : hausse de $8\,\%$, réponse \res{b)}.}{on multiplie les
+coefficients}
+\cas{4.}
+\explique{$N=\frac{450}{0{,}15}=\frac{45\,000}{15}=3\,000$ : réponse \res{c)}.}{effectif total
+$N=\frac{n}{p}$}
+\cas{5.}
+\explique{Valeur initiale $\times\,0{,}96=480$, donc on divise par $0{,}96$ : réponse
+\res{b)}.}{baisse de $4\,\%$, donc $C_m=0{,}96$}
+\cas{6.}
+\explique{$\frac{1}{0{,}8}=1{,}25$ : hausse de $25\,\%$, réponse \res{b)}.}{évolution réciproque}
+\cas{7.}
+\explique{$\frac{1\times 8+2\times 14}{3}=\frac{36}{3}=12$ : réponse \res{b)}.}{moyenne pondérée}
+\cas{8.}
+\explique{Effectifs cumulés $4$ ; $11$ ; $17$ ; $20$ : les $10^{\text{e}}$ et
+$11^{\text{e}}$ valeurs valent $2$, donc $Me=2$, réponse \res{a)}.}{$N=20$ est pair}
+\end{exo}
+
+\begin{exo}[Vrai ou faux ?]
+\cas{1.}
+\begin{calculs}
+C_m &= 1{,}5\times 0{,}5 &&\justif{hausse de $50\,\%$, puis baisse de $50\,\%$}\\
+C_m &= 0{,}75 &&\\
+C_m &= 1-0{,}25 &&
+\end{calculs}
+\explique{Baisse de $25\,\%$ : l'affirmation est \res{vraie}.}{on multiplie les coefficients}
+\cas{2.}
+\explique{Par définition de $Q_3$, au moins $75\,\%$ des valeurs sont inférieures ou égales
+à $Q_3=15$ : l'affirmation est \res{vraie}.}{définition de $Q_3$}
+\cas{3.}
+\begin{calculs}
+\overline{x} &= \dfrac{1+3+5}{3} &&\\
+\overline{x} &= 3 &&\\
+\overline{y} &= \dfrac{5+9+10}{3} &&\\
+\overline{y} &= 8 &&
+\end{calculs}
+\explique{Le point moyen est $G(3\,;8)$, et non $(3\,;9)$ : l'affirmation est
+\res{fausse}.}{$9$ est la valeur du milieu, pas la moyenne}
+\cas{4.}
+\begin{calculs}
+2\times 4+3 &= 11 &&\justif{on remplace $x$ par $4$}
+\end{calculs}
+\explique{On trouve $11$, l'ordonnée de $G$ : l'affirmation est \res{vraie}.}{$G$ vérifie
+l'équation}
+\end{exo}
+
+\begin{exo}[Une salle de sport]
+\cas{1)}
+\begin{calculs}
+t &= \dfrac{11-4}{4} &&\justif{$V_i=4$ et $V_f=11$}\\
+t &= \dfrac{7}{4} &&\\
+t &= 1{,}75 &&\\
+t &= 175\,\% &&
+\end{calculs}
+\explique{Le nombre d'abonnés augmente de \res{$175\,\%$}.}{il fait presque le triple}
+\cas{2)}
+\begin{calculs}
+\overline{x} &= \dfrac{0+1+2+3+4}{5} &&\\
+\overline{x} &= 2 &&\\
+\overline{y} &= \dfrac{4+5+7+8+11}{5} &&\\
+\overline{y} &= \dfrac{35}{5} &&\\
+\overline{y} &= 7 &&
+\end{calculs}
+\explique{\res{$G(2\,;7)$}.}{on conclut par une phrase}
+\cas{3)}
+\begin{calculs}
+1{,}7\times 2+3{,}6 &= 3{,}4+3{,}6 &&\justif{on remplace $x$ par $2$}\\
+1{,}7\times 2+3{,}6 &= 7 &&
+\end{calculs}
+\explique{On trouve $\overline{y}=7$, donc \res{$G$ appartient à la droite}.}{on conclut par
+une phrase}
+\cas{4)}
+\begin{calculs}
+y &= 1{,}7\times 6+3{,}6 &&\justif{on remplace $x$ par $6$}\\
+y &= 10{,}2+3{,}6 &&\\
+y &= 13{,}8 &&
+\end{calculs}
+\explique{Au rang $6$, on estime environ \res{$1\,380$ abonnés}.}{$13{,}8$ centaines}
+\cas{5)}
+\begin{calculs}
+V_f &= 300\times 1{,}1^{2} &&\justif{deux hausses de $10\,\%$ (rangs $1$ et $2$)}\\
+V_f &= 300\times 1{,}21 &&\\
+V_f &= 363 &&
+\end{calculs}
+\explique{Au rang $2$, l'abonnement coûte \res{$363$~€}.}{vérification : $330$~€ au rang
+$1$, puis $330\times 1{,}1=363$}
+\end{exo}
+
+\end{document}

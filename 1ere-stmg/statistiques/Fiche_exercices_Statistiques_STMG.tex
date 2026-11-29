@@ -1,0 +1,842 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.0}
+\documentclass[a4paper,10pt]{article}
+\makeatletter
+\newif\iflycee@niveaux
+\lycee@niveauxtrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.6cm}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\footnotesize Page \thepage{} / \pageref{LastPage}}
+
+\newcommand{\titrefiche}[2]{%
+  \begin{center}
+    \Large\textbf{#1}\\[2pt]
+    \large\textbf{#2}\\[2pt]
+  \end{center}
+  \vspace{0.10cm}}
+
+\setlength{\columnseprule}{0.4pt}
+\setlength{\columnsep}{15pt}
+\renewcommand{\columnseprulecolor}{\color{black!45}}
+\setlength{\multicolsep}{2pt}
+
+\newcounter{partiefiche}
+\renewcommand{\thepartiefiche}{\Roman{partiefiche}}
+\newif\ifapresbandeau
+\newcommand{\lycee@bandeau}[1]{%
+  \par\penalty-600
+  \vspace{0.08cm}%
+  \noindent\colorbox{coulPart}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \color{white}\bfseries\raggedright\strut#1\strut}}%
+  \nopagebreak\par\nopagebreak
+  \vspace{0.06cm}\nopagebreak
+  \apresbandeautrue}
+\newcommand{\partiefiche}[1]{%
+  \refstepcounter{partiefiche}%
+  \lycee@bandeau{\signet{1}{\thepartiefiche{} --- #1}\thepartiefiche{} --- #1}}
+\newcommand{\partiefichesansnum}[1]{\lycee@bandeau{\signet{1}{#1}#1}}
+
+\newcounter{exo}
+\newlength{\espaceexo}\setlength{\espaceexo}{7pt}
+\newlength{\espacetitre}\setlength{\espacetitre}{2pt}
+\newcommand{\exo}[1][\relax]{%
+  \par
+  \ifapresbandeau\apresbandeaufalse\else\penalty-150\addvspace{\espaceexo}\fi
+  \refstepcounter{exo}%
+  \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+  \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+  \ifx\relax#1\relax\else\textbf{ : #1}\fi
+  \par\nopagebreak\vspace{\espacetitre}\nopagebreak
+  \ignorespaces}
+
+\setlist[enumerate]{nosep,leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[itemize]{nosep,leftmargin=*,topsep=2pt}
+\newcommand{\choix}[3]{\par\hspace*{1em}%
+  \makebox[0.3\linewidth][l]{a) #1}\makebox[0.3\linewidth][l]{b) #2}c) #3}
+\newcommand{\deux}[2]{\par\hspace*{0.6em}%
+  \makebox[0.48\linewidth][l]{#1}#2}
+\newcommand{\trois}[3]{\par\hspace*{0.6em}%
+  \makebox[0.32\linewidth][l]{#1}\makebox[0.32\linewidth][l]{#2}#3}
+
+  \renewcommand{\exo}[1][\relax]{%
+    \ifapresbandeau\apresbandeaufalse\else\par\penalty-150\fi
+    \refstepcounter{exo}%
+    \vspace{0.05cm}%
+    \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+    \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+    \ifx\relax#1\relax\else\textbf{ : #1}\fi%
+    \par\nopagebreak
+    \ignorespaces}
+  \newcommand{\rappel}[1]{%
+    \par\vspace{0.06cm}\nopagebreak
+    \noindent\fcolorbox{black!35}{black!5}{%
+      \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+        \small\textbf{Rappel.} #1}}%
+    \par\vspace{0.06cm}\nopagebreak}
+  \setlist[enumerate]{nosep,leftmargin=*}
+  \setlist[itemize]{nosep,leftmargin=*}
+  \setlength{\multicolsep}{3pt plus 1pt minus 1pt}
+  \setlength{\premulticols}{10pt}
+  \setlength{\postmulticols}{10pt}
+  \newlist{expr}{enumerate}{1}
+  \setlist[expr]{label={\Alph*\ $=$},nosep,leftmargin=*,itemsep=0pt}
+
+\renewenvironment{center}{\par\addvspace{3pt}\centering}{\par\addvspace{3pt}}
+\formulesserrees
+\AtBeginDocument{\formulesserrees}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\setlength{\parskip}{0pt}
+
+\RequirePackage{ragged2e}
+\setlength{\RaggedRightRightskip}{0pt plus 1fil}
+\AtBeginDocument{\RaggedRight\binoppenalty=10000 \relpenalty=10000 }
+\g@addto@macro\@parboxrestore{\RaggedRight}
+\makeatother
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\newcommand{\qcm}[4]{\par\hspace*{0.6em}\makebox[0.48\linewidth][l]{a) #1}b) #2
+  \par\hspace*{0.6em}\makebox[0.48\linewidth][l]{c) #3}d) #4}
+\newcommand{\qcmligne}[4]{\par\hspace*{0.6em}\makebox[0.24\linewidth][l]{a) #1}%
+  \makebox[0.24\linewidth][l]{b) #2}\makebox[0.24\linewidth][l]{c) #3}d) #4}
+
+\begin{document}
+
+\titrefiche{1\textsuperscript{re} STMG --- Pourcentages et statistiques}{Fiche d'exercices du chapitre}
+
+\begin{multicols}{2}\raggedcolumns
+
+\partiefiche{Proportions}
+
+\exo[Effectif, proportion, effectif total]
+Une chaîne de magasins compte $250$ salariés, dont $36\,\%$ de vendeurs.
+\begin{enumerate}[label=\alph*)]
+  \item Combien la chaîne compte-t-elle de vendeurs ?
+  \item Parmi les vendeurs, $27$ sont responsables de rayon. Quelle est leur
+        proportion parmi les vendeurs ?
+  \item Une autre chaîne compte $84$ vendeurs, soit $35\,\%$ de ses salariés.
+        Combien a-t-elle de salariés ?
+\end{enumerate}
+
+\exo[Calculs rapides]
+\begin{enumerate}[label=\alph*)]
+  \item Calculer $30\,\%$ de $70$, puis $15\,\%$ de $240$.
+  \item Dans un lycée de $600$ élèves, $180$ font partie de la maison des
+        lycéens. Quel pourcentage des élèves cela représente-t-il ?
+  \item Un cinquième des clients d'une boutique ont la carte de fidélité. Quel
+        pourcentage des clients ne l'ont pas ?
+  \item Le loyer d'une boutique, $360$~€, représente $24\,\%$ de ses charges
+        mensuelles. Quel est le montant de ces charges ?
+\end{enumerate}
+
+\exo[Proportion d'une proportion]
+\begin{enumerate}[label=\alph*)]
+  \item Dans un salon de l'étudiant, $70\,\%$ des visiteurs ont moins de $30$ ans, et
+        $20\,\%$ d'entre eux sont mineurs. Quelle est la proportion de mineurs parmi
+        les visiteurs ?
+  \item Une commerciale passe $40\,\%$ de sa journée de $8$~h en rendez-vous, et
+        $75\,\%$ de ce temps chez des clients. Quelle part de sa journée passe-t-elle
+        chez des clients ? Combien de temps cela fait-il ?
+\end{enumerate}
+
+\exo[Lire un diagramme circulaire]
+\begin{minipage}[t]{0.5\linewidth}\raggedright\vspace{0pt}
+Le diagramme donne la répartition des $800$ élèves d'un lycée selon leur moyen de
+transport.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\centering\vspace{0pt}
+\begin{tikzpicture}[scale=0.85]
+  \draw[fill=coulDef!35] (0,0) -- (90:1.3) arc (90:-36:1.3) -- cycle;
+  \draw[fill=coulDef!10] (0,0) -- (-36:1.3) arc (-36:-126:1.3) -- cycle;
+  \draw[fill=coulProp!30] (0,0) -- (-126:1.3) arc (-126:-180:1.3) -- cycle;
+  \draw[fill=white] (0,0) -- (180:1.3) arc (180:108:1.3) -- cycle;
+  \draw[fill=coulExo!30] (0,0) -- (108:1.3) arc (108:90:1.3) -- cycle;
+  \node[font=\scriptsize] at (27:0.8) {bus 35\,\%};
+  \node[font=\scriptsize] at (-81:0.8) {voiture 25\,\%};
+  \node[font=\scriptsize,align=center] at (-152:0.95) {vélo\\15\,\%};
+  \node[font=\scriptsize] at (146:0.72) {marche};
+  \node[font=\scriptsize,above] at (99:1.3) {train 5\,\%};
+\end{tikzpicture}
+\end{minipage}
+\begin{enumerate}[label=\alph*)]
+  \item Quel pourcentage des élèves vient à pied ?
+  \item Quel pourcentage des élèves vient en bus ou en train ?
+  \item Combien d'élèves viennent à vélo ?
+  \item $40\,\%$ des cyclistes ont un vélo électrique. Quelle proportion des élèves
+        du lycée vient en vélo électrique ?
+\end{enumerate}
+
+\partiefiche{Coefficient multiplicateur}
+
+\exo[Pourcentage et coefficient multiplicateur]
+\begin{enumerate}[label=\arabic*)]
+  \item Donner le coefficient multiplicateur de chaque évolution.
+  \begin{enumerate}[label=\alph*)]
+    \item hausse de $4\,\%$ \qquad b)~hausse de $25\,\%$
+    \setcounter{enumii}{2}
+    \item baisse de $15\,\%$ \qquad d)~baisse de $2\,\%$
+  \end{enumerate}
+  \item Quelle évolution traduit chaque coefficient multiplicateur ?
+  \begin{enumerate}[label=\alph*)]
+    \item $1{,}07$ \qquad b)~$0{,}88$ \qquad c)~$1{,}5$ \qquad d)~$0{,}35$
+  \end{enumerate}
+\end{enumerate}
+
+\exo[Valeur finale]
+Pour chaque article, écrire le calcul qui donne le nouveau prix, puis le calculer.
+\begin{enumerate}[label=\alph*)]
+  \item Un manteau à $120$~€ est soldé à $35\,\%$.
+  \item Un abonnement annuel à $350$~€ augmente de $20\,\%$.
+  \item Une tablette à $480$~€ baisse de $15\,\%$.
+\end{enumerate}
+
+\exo[Valeur initiale]
+\begin{enumerate}[label=\alph*)]
+  \item Un cinéma a accueilli $1\,104$ spectateurs en mars, soit $8\,\%$ de moins
+        qu'en février. Parmi les calculs $1\,104\times 0{,}92$ ;
+        $1\,104\div 0{,}92$ ; $1\,104\times 1{,}08$ ; $1\,104\div 1{,}08$, lequel
+        donne le nombre de spectateurs en février ? Le calculer.
+  \item Après une hausse de $15\,\%$, un abonnement de streaming coûte $34{,}50$~€.
+        Quel était son prix avant la hausse ?
+  \item Après une hausse de $6\,\%$, un club de théâtre compte $53$ membres.
+        Combien en comptait-il avant ?
+\end{enumerate}
+
+\partiefiche{Taux d'évolution}
+
+\exo[Calculer un taux d'évolution]
+Pour chaque grandeur, calculer le taux d'évolution, en pourcentage.
+\begin{enumerate}[label=\alph*)]
+  \item Le prix d'une trottinette passe de $160$~€ à $136$~€.
+  \item Le chiffre d'affaires d'une boutique passe de $1\,500$~k€ à $1\,650$~k€.
+  \item Un musée passe de $2\,500$ à $2\,900$ visiteurs par mois.
+\end{enumerate}
+
+\exo[Taux et coefficient]
+Recopier et compléter le tableau.
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|c|c|c|}
+\hline
+Évolution & Taux $t$ & Coefficient $C_m$\\\hline
+hausse de $7\,\%$ & & \\\hline
+baisse de $30\,\%$ & & \\\hline
+ & & $1{,}18$\\\hline
+ & & $0{,}95$\\\hline
+ & $-0{,}4$ & \\\hline
+ & $2$ & \\\hline
+\end{tabular}
+\end{center}
+
+\exo[Concours de mini-entreprises]
+Il y a deux ans, $250$ mini-entreprises de lycéens se sont inscrites à un concours, et
+$200$ se sont qualifiées pour la finale. L'an dernier, $320$ se sont inscrites, et
+$272$ se sont qualifiées.
+\begin{enumerate}[label=\arabic*)]
+  \item Calculer la proportion de mini-entreprises qualifiées chaque année.
+  \item Calculer le taux d'évolution du nombre d'inscrites.
+  \item Calculer le taux d'évolution de la proportion de qualifiées. Écrire une
+        phrase qui explique pourquoi ce n'est pas $5\,\%$.
+\end{enumerate}
+
+\partiefiche{Évolutions successives}
+
+\exo[Évolution globale]
+Pour chaque cas, calculer l'évolution globale, en pourcentage.
+\begin{enumerate}[label=\alph*)]
+  \item Un prix augmente de $20\,\%$, puis baisse de $25\,\%$.
+  \item La valeur d'une voiture baisse de $30\,\%$ la première année, puis de
+        $10\,\%$ la deuxième.
+  \item Un loyer augmente de $10\,\%$ deux années de suite.
+  \item Le prix d'un ordinateur baisse de $4\,\%$ par an pendant cinq ans. On donne
+        $0{,}96^{5}\approx 0{,}815$.
+\end{enumerate}
+
+\exo[Vrai ou faux]
+Dire si chaque affirmation est vraie ou fausse, en justifiant par un calcul.
+\begin{enumerate}[label=\alph*)]
+  \item Une hausse de $10\,\%$ suivie d'une baisse de $10\,\%$ ramène un prix à sa
+        valeur de départ.
+  \item Trois hausses successives de $5\,\%$ font une hausse de $15\,\%$ (on donne
+        $1{,}05^{3}\approx 1{,}158$).
+  \item Une baisse de $20\,\%$ suivie d'une hausse de $25\,\%$ ramène un prix à sa
+        valeur de départ.
+\end{enumerate}
+
+\exo[Loyer d'un local commercial]
+Le loyer annuel d'un local commercial est de $4\,000$~€ la première année. Il
+augmente ensuite de $2\,\%$ par an. On note $u_n$ le loyer, en euros, de l'année
+$n+1$ ; ainsi $u_0=4\,000$.
+\begin{enumerate}[label=\arabic*)]
+  \item Calculer $u_1$.
+  \item Justifier que $(u_n)$ est une suite géométrique ; donner sa raison, puis $u_n$
+        en fonction de $n$.
+  \item On donne $1{,}02^{10}\approx 1{,}219$. Calculer l'évolution globale du loyer
+        en $10$ ans, puis $u_{10}$.
+  \item Le bail prévoit que le loyer ne dépassera pas $7\,000$~€ dans $25$ ans. On
+        donne $1{,}02^{25}\approx 1{,}641$. Cette clause est-elle respectée ?
+\end{enumerate}
+
+\exo[Taux manquant]
+Le chiffre d'affaires d'une entreprise augmente de $8\,\%$ la première année, puis de
+$12\,\%$ la deuxième. L'objectif est une hausse de $30\,\%$ en trois ans.
+\begin{enumerate}[label=\arabic*)]
+  \item Calculer le coefficient multiplicateur global des deux premières années.
+  \item On donne $1{,}3\div 1{,}2096\approx 1{,}075$. De quel pourcentage le chiffre
+        d'affaires doit-il augmenter la troisième année ?
+  \item Le chiffre d'affaires était de $500\,000$~€ au départ. Quel sera-t-il à la
+        fin de la troisième année si l'objectif est atteint ?
+\end{enumerate}
+
+\partiefiche{Évolution réciproque}
+
+\exo[Calculer une évolution réciproque]
+Pour chaque évolution, quelle évolution ramène la valeur à son point de départ ? On
+donne $\dfrac{1}{0{,}6}\approx 1{,}667$ et $\dfrac{1}{1{,}05}\approx 0{,}952$.
+\begin{enumerate}[label=\alph*)]
+  \item baisse de $50\,\%$ \qquad b)~hausse de $25\,\%$
+  \setcounter{enumi}{2}
+  \item baisse de $40\,\%$ \qquad d)~hausse de $5\,\%$
+\end{enumerate}
+
+\exo[Retour au prix de départ]
+Après une baisse de $20\,\%$, un canapé coûte $960$~€.
+\begin{enumerate}[label=\arabic*)]
+  \item De quel pourcentage faut-il augmenter ce prix pour revenir au prix de départ ?
+  \item Quel était le prix de départ ?
+\end{enumerate}
+
+\exo[Soldes dans un magasin]
+Pendant les soldes, un magasin baisse ses prix de $30\,\%$. Après les soldes, il les
+augmente de $30\,\%$.
+\begin{enumerate}[label=\arabic*)]
+  \item Une veste coûte $200$~€ avant les soldes. Calculer son prix soldé, puis son
+        prix après les soldes.
+  \item Calculer l'évolution globale du prix.
+  \item On donne $\dfrac{1}{0{,}7}\approx 1{,}429$. De quel pourcentage aurait-il fallu
+        augmenter les prix soldés pour revenir aux prix de départ ?
+\end{enumerate}
+
+\partiefiche{Indicateurs d'une série, diagramme en boîte}
+
+\exo[Indicateurs d'une série]
+\begin{enumerate}[label=\alph*)]
+  \item Nombre de clients d'un café chaque midi pendant $10$ jours :
+        \begin{center}
+        $28$ ; $32$ ; $25$ ; $35$ ; $30$ ; $27$ ; $33$ ; $31$ ; $29$ ; $30$
+        \end{center}
+        Calculer la moyenne, l'étendue, la médiane, $Q_1$ et $Q_3$.
+  \item Nombre d'articles achetés par $30$ clients d'une boutique :
+        \begin{center}
+        \renewcommand{\arraystretch}{1.5}
+        \begin{tabular}{|l|*{4}{c|}}
+        \hline
+        Articles & $3$ & $4$ & $5$ & $6$\\\hline
+        Effectif & $6$ & $9$ & $9$ & $6$\\\hline
+        \end{tabular}
+        \end{center}
+        Calculer la moyenne, la médiane, $Q_1$ et $Q_3$.
+\end{enumerate}
+
+\exo[Moyennes]
+\begin{enumerate}[label=\alph*)]
+  \item Un élève a $9$ à un devoir de coefficient $2$ et $15$ à un devoir de
+        coefficient $1$. Calculer sa moyenne.
+  \item La série $12$ ; $8$ ; $15$ ; $9$ ; $x$ a pour moyenne $11$. Calculer $x$.
+  \item Un élève a $11$, $14$ et $12$ (coefficient $1$). Quelle note doit-il avoir
+        au devoir suivant, de coefficient $2$, pour avoir $14$ de moyenne ?
+\end{enumerate}
+
+\exo[Diagramme en boîte]
+Un service client a mesuré le temps d'attente, en minutes, de $160$ appels.
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Min. & $Q_1$ & $Me$ & $Q_3$ & Max.\\\hline
+$8$ & $15$ & $18$ & $22$ & $30$\\\hline
+\end{tabular}
+\end{center}
+\begin{enumerate}[label=\arabic*)]
+  \item Tracer le diagramme en boîte de cette série.
+  \item Calculer l'étendue et l'écart interquartile.
+  \item Quelle proportion au moins des appels attend $22$~min au plus ?
+  \item Combien d'appels au moins attendent $18$~min ou plus ?
+\end{enumerate}
+
+\exo[Deux boulangeries]
+Deux boulangeries pèsent $50$ de leurs baguettes, dont la masse visée est $250$~g.
+Un tableur donne :
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|l|c|c|}
+\hline
+ & Boulangerie A & Boulangerie B\\\hline
+Moyenne (g) & $250$ & $252$\\\hline
+Écart type (g) & $8$ & $2$\\\hline
+\end{tabular}
+\end{center}
+\begin{enumerate}[label=\arabic*)]
+  \item Quelle boulangerie a la masse moyenne la plus proche de $250$~g ? Répondre par
+        une phrase.
+  \item Quelle boulangerie a les masses les moins dispersées ? Répondre par une phrase
+        qui emploie le mot « écart type ».
+  \item La boulangerie B règle sa machine : toutes ses baguettes pèsent $2$~g de
+        moins. Que deviennent sa moyenne et son écart type ?
+  \item Avant le réglage, de quel pourcentage de la masse visée la moyenne de B
+        dépassait-elle $250$~g ?
+\end{enumerate}
+
+\partiefiche{Nuage de points, point moyen}
+
+\exo[Nuage de points et point moyen]
+Une boutique note ses dépenses de publicité $x_i$, en dizaines d'euros, et ses ventes
+$y_i$, en milliers d'euros, sur cinq mois.
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|l|*{5}{c|}}
+\hline
+$x_i$ & $10$ & $20$ & $30$ & $40$ & $50$\\\hline
+$y_i$ & $1{,}1$ & $1{,}9$ & $3{,}2$ & $3{,}9$ & $4{,}9$\\\hline
+\end{tabular}
+\end{center}
+\begin{enumerate}[label=\arabic*)]
+  \item Représenter le nuage de points ($1$~cm pour $10$ en abscisse, $1$~cm pour
+        $1$ en ordonnée).
+  \item Calculer les coordonnées du point moyen $G$, puis le placer.
+\end{enumerate}
+
+\exo[Un ajustement affine est-il adapté ?]
+On a relevé, pour une voiture, la distance parcourue pendant le temps de réaction du
+conducteur (croix $\times$) et la distance de freinage (croix $+$), selon la vitesse.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[x=0.055cm,y=0.04cm,xmin=0,xmax=145,ymin=0,ymax=100,
+  axis lines=left,axis line style={-{Stealth[length=2mm]}},
+  xtick={0,20,...,140},ytick={0,20,...,100},
+  minor xtick={10,30,...,130},minor ytick={10,30,...,90},
+  grid=both,major grid style={grille},minor grid style={grille},
+  tick label style={font=\scriptsize},label style={font=\footnotesize},
+  xlabel={vitesse (km/h)},ylabel={distance (m)},
+  every axis x label/.style={at={(axis description cs:1,0)},anchor=north east,yshift=-14pt},
+  every axis y label/.style={at={(axis description cs:0,1)},anchor=south west},
+  clip=false]
+\addplot[only marks,mark=x,mark size=2.5pt,coulCourbe,thick] coordinates {
+  (30,8) (50,14) (70,19) (90,25) (110,31) (130,35)};
+\addplot[only marks,mark=+,mark size=3pt,red,thick] coordinates {
+  (30,5) (50,14) (70,27) (90,45) (110,67) (130,94)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}[label=\arabic*)]
+  \item Pour lequel des deux nuages un ajustement affine est-il adapté ? Justifier
+        par une phrase.
+  \item Les distances de réaction sont $8$ ; $14$ ; $19$ ; $25$ ; $31$ ; $35$~m pour
+        $30$ ; $50$ ; $70$ ; $90$ ; $110$ ; $130$~km/h. Calculer les coordonnées du
+        point moyen de ce nuage.
+  \item La distance de freinage est de $5$~m à $30$~km/h et de $45$~m à $90$~km/h.
+        Par combien est-elle multipliée quand la vitesse est multipliée par $3$ ?
+\end{enumerate}
+
+\exo[Valeur manquante]
+Après l'isolation d'un gymnase, la commune relève sa consommation de chauffage, en
+MWh.
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|l|*{5}{c|}}
+\hline
+Rang de l'année $x_i$ & $1$ & $2$ & $3$ & $4$ & $5$\\\hline
+Consommation $y_i$ & $52$ & $48$ & $45$ & $y_4$ & $37$\\\hline
+\end{tabular}
+\end{center}
+Le point moyen du nuage est $G(3\,;44)$. Calculer $y_4$.
+
+\partiefiche{Ajustement affine, droite de Mayer}
+
+\exo[Droite de Mayer]
+Un food-truck note, sur six jours, sa durée d'ouverture et sa recette.
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|l|*{6}{c|}}
+\hline
+Durée $x_i$ (h) & $2$ & $3$ & $4$ & $5$ & $6$ & $7$\\\hline
+Recette $y_i$ (dizaines d'€) & $30$ & $34$ & $41$ & $45$ & $49$ & $56$\\\hline
+\end{tabular}
+\end{center}
+\begin{enumerate}[label=\arabic*)]
+  \item Calculer les coordonnées du point moyen $G$.
+  \item Calculer les coordonnées des points moyens $G_1$ des trois premiers points et
+        $G_2$ des trois derniers.
+  \item Déterminer l'équation réduite de la droite de Mayer $(G_1G_2)$, puis vérifier
+        que $G$ lui appartient.
+  \item Estimer la recette d'une journée de $8$~h d'ouverture. Est-ce une
+        interpolation ou une extrapolation ?
+\end{enumerate}
+
+\exo[Commandes en ligne]
+Le tableau donne le nombre de commandes en ligne d'une enseigne, en centaines par
+mois.
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|l|*{6}{c|}}
+\hline
+Rang de l'année $x_i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$\\\hline
+Commandes $y_i$ & $30$ & $42$ & $51$ & $66$ & $75$ & $90$\\\hline
+\end{tabular}
+\end{center}
+On admet que la droite $(D)$ d'équation $y=12x+29$ réalise un bon ajustement du nuage.
+\begin{enumerate}[label=\arabic*)]
+  \item Calculer les coordonnées du point moyen $G$, puis vérifier que $G$ appartient
+        à $(D)$.
+  \item Représenter le nuage ($1$~cm pour une année, $1$~cm pour $20$ centaines),
+        puis tracer $(D)$ en précisant les points utilisés.
+  \item Estimer le nombre de commandes pour le rang $8$.
+  \item Calculer le nombre de commandes estimé aux rangs $10$ et $11$. À partir de
+        quel rang dépassera-t-il $15\,000$ ?
+\end{enumerate}
+
+\exo[Autopartage]
+Un service d'autopartage de voitures a relevé son nombre d'abonnés, en centaines,
+depuis son ouverture.
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|*{8}{c|}}
+\hline
+Mois $x_i$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$\\\hline
+Abonnés $y_i$ & $12$ & $15$ & $17$ & $20$ & $23$ & $27$ & $30$ & $32$\\\hline
+\end{tabular}
+\end{center}
+\begin{enumerate}[label=\arabic*)]
+  \item Calculer les coordonnées du point moyen $G$ du nuage.
+  \item Déterminer l'équation de la droite de Mayer (premier groupe : les quatre
+        premiers mois).
+  \item Estimer le nombre d'abonnés au mois $12$.
+  \item Calculer le nombre d'abonnés estimé aux mois $13$ et $14$. À partir de quel
+        mois le service dépassera-t-il $5\,000$ abonnés ?
+\end{enumerate}
+
+\partiefiche{Droite des moindres carrés, interpoler et extrapoler}
+
+\exo[Coût de production]
+Une imprimerie relève le coût $y$, en centaines d'euros, de commandes de $x$ centaines
+d'affiches.
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|*{6}{c|}}
+\hline
+$x_i$ & $0$ & $2$ & $4$ & $6$ & $8$ & $10$\\\hline
+$y_i$ & $100$ & $107{,}8$ & $115{,}4$ & $123{,}2$ & $130{,}9$ & $138{,}5$\\\hline
+\end{tabular}
+\end{center}
+Un tableur donne la droite des moindres carrés : $y=3{,}85x+100$.
+\begin{enumerate}[label=\arabic*)]
+  \item Estimer le coût de $350$ affiches. Est-ce une interpolation ou une
+        extrapolation ?
+  \item Estimer le nombre d'affiches qu'on peut commander pour $11\,925$~€.
+  \item Estimer le coût de $6\,000$ affiches. L'imprimerie annonce $31\,370$~€ :
+        que peut-on en conclure ?
+\end{enumerate}
+
+\exo[Mayer ou moindres carrés]
+Une agence de voyages relève, selon son budget de publicité $x$, en euros, le nombre
+$y$ de réservations de la semaine.
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|*{6}{c|}}
+\hline
+$x_i$ (€) & $100$ & $150$ & $200$ & $250$ & $300$ & $350$\\\hline
+$y_i$ & $17$ & $25$ & $33$ & $41$ & $48$ & $58$\\\hline
+\end{tabular}
+\end{center}
+\begin{enumerate}[label=\arabic*)]
+  \item Déterminer l'équation de la droite de Mayer.
+  \item Un tableur donne la droite des moindres carrés : $y=0{,}161x+0{,}7$. Estimer,
+        avec chaque droite, le nombre de réservations pour un budget de $220$~€. Les
+        deux estimations sont-elles proches ?
+\end{enumerate}
+
+\exo[Ventes de vélos électriques]
+Un magasin de cycles a vendu les vélos à assistance électrique suivants :
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|*{6}{c|}}
+\hline
+Rang $x_i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$\\\hline
+Ventes $y_i$ & $120$ & $138$ & $160$ & $175$ & $198$ & $219$\\\hline
+\end{tabular}
+\end{center}
+\begin{enumerate}[label=\arabic*)]
+  \item Calculer le taux d'évolution des ventes entre les rangs $0$ et $5$.
+  \item Calculer $\overline{x}$, puis vérifier que $\overline{y}$ vaut environ $168{,}3$.
+  \item Un tableur donne la droite des moindres carrés : $y=19{,}7x+119$. Estimer
+        les ventes au rang $7$.
+  \item Le gérant prévoit plutôt une hausse de $12\,\%$ par an à partir du rang $5$.
+        On donne $1{,}12^{2}=1{,}2544$. Estimer alors les ventes au rang $7$, et
+        comparer.
+\end{enumerate}
+
+\partiefichesansnum{Exercices type épreuve anticipée}
+
+\exo[QCM]
+Pour chaque question, une seule réponse est exacte.
+\begin{enumerate}[label=\arabic*.]
+  \item Un objet coûtait $50$~€. Après une remise, il coûte $40$~€. La remise est de :
+        \qcmligne{$10\,\%$}{$20\,\%$}{$25\,\%$}{$80\,\%$}
+  \item Pour augmenter un prix de $30\,\%$ en une seule opération, on le multiplie par :
+        \qcmligne{$0{,}3$}{$0{,}7$}{$1{,}3$}{$1{,}03$}
+  \item Un prix augmente de $20\,\%$ puis diminue de $10\,\%$. Au total, il :
+        \qcm{augmente de $10\,\%$}{augmente de $8\,\%$}{baisse de $2\,\%$}{augmente
+        de $12\,\%$}
+  \item Une commande de $450$~€ représente $15\,\%$ du budget d'une association. Ce
+        budget est de :
+        \qcmligne{$67{,}50$~€}{$517{,}50$~€}{$3\,000$~€}{$6\,750$~€}
+  \item Après une baisse de $4\,\%$, une boutique compte $480$ clients par semaine.
+        Avant la baisse, elle en comptait :
+        \qcmligne{$480\times 0{,}96$}{$480\div 0{,}96$}{$480\times 1{,}04$}{$480\div 1{,}04$}
+  \item Un prix baisse de $20\,\%$. Pour revenir au prix de départ, il faut une hausse
+        de :
+        \qcmligne{$20\,\%$}{$25\,\%$}{$80\,\%$}{$120\,\%$}
+  \item Une élève a $8$ à un devoir de coefficient $1$ et $14$ à un devoir de
+        coefficient $2$. Sa moyenne est :
+        \qcmligne{$11$}{$12$}{$13$}{$10$}
+  \item Voici le nombre d'articles achetés par $20$ clients : $1$ article pour $4$
+        clients, $2$ pour $7$ clients, $3$ pour $6$ clients, $4$ pour $3$ clients. La
+        médiane est :
+        \qcmligne{$2$}{$2{,}5$}{$3$}{$7$}
+\end{enumerate}
+
+\exo[Vrai ou faux ?]
+Pour chaque affirmation, dire si elle est vraie ou fausse, en justifiant.
+\begin{enumerate}[label=\arabic*.]
+  \item \emph{Une hausse de $50\,\%$ suivie d'une baisse de $50\,\%$ fait une baisse de
+        $25\,\%$.}
+  \item \emph{Pour une série de minimum $4$, $Q_1=10$, $Me=12$, $Q_3=15$ et maximum $20$,
+        au moins $75\,\%$ des valeurs sont inférieures ou égales à $15$.}
+  \item \emph{Le nuage des points $(1\,;5)$, $(3\,;9)$ et $(5\,;10)$ a pour point moyen
+        $G(3\,;9)$.}
+  \item \emph{La droite d'équation $y=2x+3$ passe par le point moyen $G(4\,;11)$.}
+\end{enumerate}
+
+\exo[Une salle de sport]
+Une salle de sport a relevé son nombre d'abonnés, en centaines.
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|l|*{5}{c|}}
+\hline
+Rang de l'année $x_i$ & $0$ & $1$ & $2$ & $3$ & $4$\\\hline
+Abonnés $y_i$ & $4$ & $5$ & $7$ & $8$ & $11$\\\hline
+\end{tabular}
+\end{center}
+\begin{enumerate}[label=\arabic*)]
+  \item Calculer le taux d'évolution du nombre d'abonnés entre les rangs $0$ et $4$.
+  \item Calculer les coordonnées du point moyen $G$ du nuage.
+  \item On admet que la droite d'équation $y=1{,}7x+3{,}6$ réalise un bon ajustement
+        du nuage. Vérifier que $G$ lui appartient.
+  \item Estimer le nombre d'abonnés au rang $6$.
+  \item L'abonnement coûte $300$~€ par an et augmente de $10\,\%$ par an. Calculer son
+        prix au rang $2$.
+\end{enumerate}
+
+\end{multicols}
+
+\end{document}
