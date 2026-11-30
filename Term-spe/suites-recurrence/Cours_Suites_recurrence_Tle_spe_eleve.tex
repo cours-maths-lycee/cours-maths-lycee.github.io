@@ -1,0 +1,931 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.4}
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\ifeleve
+\elevefalse
+\elevetrue
+
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\newcommand{\res}[1]{#1}
+\geometry{top=2cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage{tkz-tab}
+
+\newcounter{partiecours}
+\renewcommand{\thepartiecours}{\Roman{partiecours}}
+\newcommand{\partiecours}[1]{%
+  \refstepcounter{partiecours}%
+  \Needspace*{8\baselineskip}%
+  \bigskip
+  \noindent\begin{tcolorbox}[enhanced,colback=coulPart,colframe=coulPart,
+      boxrule=0pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+      before skip=6pt,after skip=10pt]
+    \color{white}\bfseries\large \thepartiecours{} --- #1%
+    \signet[partie-\arabic{partiecours}]{1}{\thepartiecours{} --- #1}
+  \end{tcolorbox}%
+  \addcontentsline{toc}{section}{\thepartiecours{} --- #1}%
+}
+
+\newtcolorbox{boitecours}[3][]{%
+  enhanced,breakable,
+  colback=white,colframe=#2,coltitle=white,
+  fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=#2,arc=2pt,boxrule=0pt},
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  title={#3},#1}
+
+\newcounter{methode}
+\newenvironment{definitionbox}[1][Définition]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulDef}{#1}}{\end{boitecours}}
+\newenvironment{proprietebox}[1][Propriété]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulProp}{#1}}{\end{boitecours}}
+\newenvironment{methodebox}[1][Méthode]{\stepcounter{methode}%
+  \begin{boitecours}[phantom={\signet[methode-\arabic{methode}]{2}{#1}}]{coulMeth}{#1}}%
+  {\end{boitecours}}
+
+\newcommand{\etape}[1]{\par\smallskip\textbf{\color{coulMeth}#1}\par\nobreak\smallskip}
+\newcommand{\enonce}[1]{\emph{#1}\par\smallskip}
+\newcommand{\reponse}[1]{\par\smallskip
+  {\footnotesize\itshape\color{black!55}Réponses : #1}}
+\newcommand{\demo}[1]{\textbf{\color{coulMeth}Démonstration.} #1}
+\newcommand{\afaire}[1]{%
+  \par\smallskip
+  \noindent{\small\color{coulExo}$\blacktriangleright$\ \textbf{À faire :}
+    fiche d'exercices du chapitre, #1.}\par\smallskip}
+
+\newenvironment{calculs}{\setlength{\jot}{5pt}\@fleqntrue\@mathmargin\retraitcalculs
+  \setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}%
+  \setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}%
+  \csname alignat*\endcsname{2}}%
+  {\csname endalignat*\endcsname}
+\newcommand{\rem}[1]{\text{\small\itshape\color{black!60}#1}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.57\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.40\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\calc}[1]{\par\smallskip\textbf{\color{coulExo}#1}\par\nobreak}
+
+\newtcolorbox{remarquebox}[1][Remarque]{%
+  enhanced,breakable,colback=white,colframe=coulRem,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulRem}#1}\par\smallskip}}
+
+\newtcolorbox{exemplebox}[1][Exemple]{%
+  enhanced,breakable,colback=white,colframe=coulEx,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulEx}#1}\par\smallskip}}
+
+\pgfplotsset{
+  repere/.style={
+    axis lines=middle,
+    axis line style={-{Stealth[length=2.4mm]},thick},
+    every axis x label/.style={at={(ticklabel* cs:1.0)},anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1.0)},anchor=south},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    major grid style={grille},
+    minor tick num=0,
+    tick align=inside,
+    clip mode=individual,
+  },
+}
+\tikzset{
+  courbe/.style={coulCourbe,line width=1.1pt,smooth},
+  courbeB/.style={coulCourbeB,line width=1.1pt,smooth},
+  courbeC/.style={coulCourbeC,line width=1.1pt,smooth},
+}
+
+\newlist{etapes}{enumerate}{1}
+\setlist[etapes]{label=\textbf{\arabic*.},leftmargin=*,itemsep=1pt,topsep=2pt}
+
+\newlist{expressions}{enumerate}{1}
+\setlist[expressions]{label={\Alph*\ $=$},leftmargin=*,itemsep=3pt,topsep=3pt}
+
+\newcounter{exo}
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\newtcolorbox{exercice}[1][]{%
+  enhanced,breakable,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt},
+  phantom={\signet{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+  \RequirePackage{comment}
+  \excludecomment{correction}
+  \renewcommand{\reponse}[1]{}
+  \newcommand{\autableau}{\hfill{\footnotesize\itshape\color{black!45}(au tableau)}}
+  \newcommand{\etapeexemples}{%
+    \par\smallskip\textbf{\color{coulMeth}Exemples}\autableau\par\nobreak\smallskip}
+  \newcommand{\etapetableau}[1]{%
+    \par\smallskip\textbf{\color{coulMeth}#1}\autableau\par\nobreak\smallskip}
+  \newtcolorbox{exempletableau}[1][Exemple]{%
+    enhanced,breakable,colback=white,colframe=coulEx,
+    boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+    left=8pt,right=6pt,top=4pt,bottom=4pt,
+    before skip=5pt,after skip=5pt,
+    before upper={\textbf{\color{coulEx}#1}\autableau\par\smallskip}}
+
+\RequirePackage{comment}
+\excludecomment{correctionavj}
+
+\newcommand{\coursEntete}{}
+\newcommand{\coursNiveau}{}
+\newcommand{\coursTitre}{}
+\newcommand{\coursSurTitre}{}
+\newcommand{\coursSousTitre}{}
+
+\newcommand{\enteteCours}[1]{\renewcommand{\coursEntete}{#1}}
+\newcommand{\chapitrecours}[2]{\enteteCours{Chapitre #1 --- #2}}
+\newcommand{\niveaucours}[1]{\renewcommand{\coursNiveau}{#1}}
+\newcommand{\titrecours}[3][]{%
+  \renewcommand{\coursTitre}{#2}%
+  \renewcommand{\coursSurTitre}{#1}%
+  \renewcommand{\coursSousTitre}{#3}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{coulPart}\textbf{\coursEntete}}
+\fancyhead[R]{\footnotesize\color{coulPart}\textbf{\coursNiveau}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}
+
+\setlength{\parskip}{2pt}
+
+\newcommand{\lycee@mentioneleve}{\\[2pt]{\small\itshape Version élève}}
+\AtBeginDocument{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.72\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.6pt,arc=3pt,halign=center,top=10pt,bottom=10pt]
+      \ifx\coursSurTitre\empty
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[4pt]
+      \else
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[3pt]
+        {\Large\bfseries\color{coulPart} \coursSurTitre}\\[5pt]
+      \fi
+      {\normalsize \coursSousTitre}%
+      \lycee@mentioneleve
+    \end{tcolorbox}
+  \end{center}%
+}
+
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+
+\usetikzlibrary{decorations.text}
+\definecolor{lycee@metal}{HTML}{1F4E79}
+\definecolor{lycee@manche}{HTML}{8A5A2B}
+\definecolor{lycee@etincelle}{HTML}{F28C28}
+\newcommand{\lycee@pluriel}[2]{#1 #2\ifnum#1>1 s\fi}
+\newcommand{\lycee@sceau}{%
+  \edef\lycee@bas{\lycee@pluriel{\lyceerelectures}{relecture} et
+    \lycee@pluriel{\lyceerodages}{rodage}}%
+  \begin{tikzpicture}[line join=round]
+    \fill[coulPart!10,draw=coulPart,line width=.8pt] (0:2.2)
+      \foreach \i in {1,...,71}{ -- (\i*5:{isodd(\i)?2.1:2.2}) } -- cycle;
+    \draw[coulPart,line width=1.2pt] (0,0) circle (1.93);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.85);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.2);
+    \path[decorate,decoration={text along path,text align=center,
+        text={|\fontsize{9.5}{11}\selectfont\bfseries\color{coulPart}|TEST{\'E} AVEC MES {\'E}L{\`E}VES}}]
+      (180:1.45) arc (180:0:1.45);
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8.5}{10}\noexpand\selectfont\noexpand\color{coulPart}|\lycee@bas}}]
+      (195:1.68) arc (195:345:1.68);
+    \begin{scope}[x=.25mm,y=-.25mm]
+      \begin{scope}[shift={(-32,-40)}]%
+        \fill[lycee@metal] (23,31) rectangle (41,49);
+        \draw[lycee@etincelle,line width=.5pt,line cap=round]
+          (20,30)--(15,27) (19,34)--(14,35) (44,30)--(49,27) (45,34)--(50,35);
+        \fill[lycee@manche,rounded corners=.3mm] (38,24.6) rectangle (60,27.6);
+        \fill[lycee@metal,rounded corners=.4mm] (25,20) rectangle (39,31);
+        \fill[lycee@etincelle,rounded corners=.2mm] (25,20) rectangle (28,31);
+      \end{scope}
+    \end{scope}
+    \ifdefined\lyceesceauplusieurs\def\lycee@annee{Ann{\'e}es~:}\else
+      \def\lycee@annee{Ann{\'e}e}\fi
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8}{10}\noexpand\selectfont\noexpand\color{coulPart}|%
+          \unexpanded\expandafter{\lycee@annee} \unexpanded\expandafter{\lyceesceauannees}}}]
+      (95:1.08) arc (95:445:1.08);
+  \end{tikzpicture}}
+\AtEndDocument{\ifdefined\lyceesceauannees
+  \par\besoinplace{5cm}\vspace{1.5em}%
+  \begin{center}\lycee@sceau\end{center}\fi}
+\makeatother
+
+\chapitrecours{1}{Suites et récurrence}
+\niveaucours{T\textsuperscript{le} spécialité}
+\titrecours{SUITES ET RÉCURRENCE}{Cours --- Terminale spécialité}
+
+\begin{document}
+
+\partiecours{Suites arithmétiques et géométriques (rappels de 1\textsuperscript{re})}
+
+\begin{definitionbox}[Rappel 1 --- Suite arithmétique, suite géométrique]
+Revenons sur les suites arithmétiques et géométriques étudiées en 1\textsuperscript{re}.
+
+\smallskip
+\textbf{Les suites arithmétiques :}\\
+Exemple de suite arithmétique : $u_{0}=3$ et, pour tout $n\in\N$, $u_{n+1}=u_{n}+5$.\\
+Alors $u_{1}=3+5=8$, puis $u_{2}=8+5=13$…\\
+La suite \og avance de $5$ en $5$\fg{}, et on a $u_{n}=3+5n$.
+\begin{itemize}
+  \item $(u_{n})$ est \textbf{arithmétique} s'il existe un nombre réel $r$ (la
+        \textbf{raison}) tel que, pour tout $n\in\N$, $u_{n+1}=u_{n}+r$. Cette relation
+        est la \textbf{relation de récurrence} : elle fait passer d'un terme au suivant,
+        de $u_{n}$ à $u_{n+1}$.
+  \item Pour tout $n\in\N$, on a $u_{n}=u_{0}+n\,r$, et plus généralement
+        $u_{n}=u_{p}+(n-p)\,r$. C'est le \textbf{terme général} : il donne $u_{n}$
+        directement, en remplaçant $n$ par sa valeur.
+  \item Pour montrer que $(u_{n})$ est arithmétique, on calcule $u_{n+1}-u_{n}$ : si on
+        trouve un nombre constant (qui ne dépend pas de $n$), elle est arithmétique.
+\end{itemize}
+
+\medskip
+\textbf{Les suites géométriques :}\\
+Exemple de suite géométrique : $v_{0}=2$ et, pour tout $n\in\N$, $v_{n+1}=3\,v_{n}$.\\
+Alors $v_{1}=3\times 2=6$, puis $v_{2}=3\times 6=18$…\\
+Chaque terme est \og multiplié par $3$\fg{}, et on a $v_{n}=2\times 3^{n}$.
+\begin{itemize}
+  \item $(v_{n})$ est \textbf{géométrique} s'il existe un nombre réel $q$ (la
+        \textbf{raison}) tel que, pour tout $n\in\N$, $v_{n+1}=q\times v_{n}$ : c'est sa
+        \textbf{relation de récurrence}.
+  \item Pour tout $n\in\N$, on a $v_{n}=v_{0}\times q^{n}$, et plus généralement
+        $v_{n}=v_{p}\times q^{\,n-p}$ : c'est le \textbf{terme général}.
+  \item Pour montrer que $(v_{n})$ est géométrique, on écrit $v_{n+1}$ sous la forme
+        $q\times v_{n}$, avec $q$ constant (ou, si les termes ne sont pas nuls, on calcule
+        $\frac{v_{n+1}}{v_{n}}$ et on trouve un nombre constant).
+\end{itemize}
+
+\medskip
+Pour montrer qu'une suite \textbf{n'est pas} arithmétique (ou géométrique), un
+\textbf{contre-exemple} suffit : deux écarts (ou deux quotients) différents entre des
+termes qui se suivent.
+\end{definitionbox}
+
+\begin{methodebox}[Méthode 1 --- Montrer qu'une suite est (ou n'est pas) arithmétique ou géométrique]
+\etapeexemples
+Pour chacune des suites $(u_{n})$, $(v_{n})$, $(w_{n})$ ci-dessous, dire si elle est
+arithmétique, géométrique, ou ni l'une ni l'autre.
+\begin{questions}[label=\alph*)]
+  \item $(u_{n})$ définie pour tout $n\in\N$ par $u_{n}=4n-7$.
+  \item $(v_{n})$ définie pour tout $n\in\N$ par $v_{n}=5\times 3^{n+1}$.
+  \item $(w_{n})$ définie par $w_{0}=1$ et, pour tout $n\in\N$,
+        $w_{n+1}=2w_{n}+3$.
+\end{questions}
+
+\etape{À vous de jouer}
+Pour chacune des suites $(a_{n})$, $(b_{n})$, $(c_{n})$ ci-dessous, dire si elle est
+arithmétique, géométrique, ou ni l'une ni l'autre.
+\begin{questions}[label=\alph*)]
+  \item $(a_{n})$ définie pour tout $n\in\N$ par $a_{n}=-3n+8$.
+  \item $(b_{n})$ définie pour tout $n\in\N$ par $b_{n}=2\times 5^{n+1}$.
+  \item $(c_{n})$ définie par $c_{0}=2$ et, pour tout $n\in\N$,
+        $c_{n+1}=3c_{n}-1$.
+\end{questions}
+
+\end{methodebox}
+
+\begin{methodebox}[Méthode 2 --- Modéliser une situation par une suite arithmétique ou géométrique]
+\etapeexemples
+Une association de covoiturage compte $400$ membres en 2026. On compare deux modèles
+pour l'année $2026+n$ : selon le modèle A, elle gagne $30$ membres par an ($a_{n}$
+membres) ; selon le modèle B, le nombre de membres augmente de $6\,\%$ par an ($b_{n}$
+membres). Ainsi $a_{0}=b_{0}=400$.
+\begin{questions}[label=\alph*)]
+  \item Exprimer $a_{n+1}$ en fonction de $a_{n}$, et $b_{n+1}$ en fonction de $b_{n}$ ;
+        en déduire la nature de chaque suite.
+  \item Exprimer $a_{n}$ et $b_{n}$ en fonction de $n$.
+  \item Selon chaque modèle, combien l'association aura-t-elle de membres en 2036 ?
+\end{questions}
+
+\etape{À vous de jouer}
+Une médiathèque a prêté $2\,000$ livres numériques en 2026. On compare deux modèles pour
+l'année $2026+n$ : selon le modèle A, les prêts augmentent de $150$ par an ($a_{n}$
+prêts) ; selon le modèle B, ils augmentent de $5\,\%$ par an ($b_{n}$ prêts). Ainsi
+$a_{0}=b_{0}=2\,000$.
+\begin{questions}[label=\alph*)]
+  \item Exprimer $a_{n+1}$ en fonction de $a_{n}$, et $b_{n+1}$ en fonction de $b_{n}$ ;
+        en déduire la nature de chaque suite.
+  \item Exprimer $a_{n}$ et $b_{n}$ en fonction de $n$.
+  \item Selon chaque modèle, combien de livres numériques seront prêtés en 2036 ?
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 1 à 5}
+
+\partiecours{Suites auxiliaires}
+
+\begin{definitionbox}[Définition 1 --- Suite auxiliaire]
+Une suite $(u_{n})$ n'est souvent ni arithmétique ni géométrique. L'énoncé introduit
+alors une seconde suite, dite \textbf{suite auxiliaire} $(v_{n})$, construite à partir
+de $(u_{n})$ (par exemple $v_{n}=u_{n}-24$ ou $v_{n}=\frac{1}{u_{n}}$). La suite
+auxiliaire est arithmétique ou géométrique : on obtient $v_{n}$ en fonction de $n$, puis
+on revient à $u_{n}$.
+\end{definitionbox}
+
+\afaire{exercices 6 et 7 (calcul avec des quotients, avant les méthodes)}
+
+\begin{methodebox}[Méthode 3 --- Utiliser une suite auxiliaire géométrique]
+\etapeexemples
+Soit la suite $(u_{n})$ définie par $u_{0}=10$ et, pour tout $n\in\N$,
+$u_{n+1}=0{,}75\,u_{n}+6$. Soit la suite $(v_{n})$ définie pour tout $n\in\N$
+par $v_{n}=u_{n}-24$.
+\begin{questions}[label=\alph*)]
+  \item Démontrer que la suite $(v_{n})$ est géométrique ; préciser sa raison et son
+        premier terme.
+  \item Exprimer $v_{n}$, puis $u_{n}$, en fonction de $n$.
+\end{questions}
+
+\etape{À vous de jouer}
+Soit la suite $(a_{n})$ définie par $a_{0}=1$ et, pour tout $n\in\N$,
+$a_{n+1}=0{,}4\,a_{n}+3$. Soit la suite $(b_{n})$ définie pour tout $n\in\N$
+par $b_{n}=a_{n}-5$.
+\begin{questions}[label=\alph*)]
+  \item Démontrer que la suite $(b_{n})$ est géométrique ; préciser sa raison et son
+        premier terme.
+  \item Exprimer $b_{n}$, puis $a_{n}$, en fonction de $n$.
+\end{questions}
+
+\end{methodebox}
+
+\begin{methodebox}[Méthode 4 --- Utiliser une suite auxiliaire définie par un quotient]
+\etapeexemples
+Soit la suite $(u_{n})$ définie par $u_{0}=1$ et, pour tout $n\in\N$,
+$u_{n+1}=\dfrac{u_{n}}{1+2u_{n}}$. On admet que $u_{n}>0$ pour tout $n\in\N$.
+Soit la suite $(v_{n})$ définie pour tout $n\in\N$ par $v_{n}=\dfrac{1}{u_{n}}$.
+\begin{questions}[label=\alph*)]
+  \item Démontrer que la suite $(v_{n})$ est arithmétique ; préciser sa raison et son
+        premier terme.
+  \item Exprimer $v_{n}$, puis $u_{n}$, en fonction de $n$.
+\end{questions}
+
+\etape{À vous de jouer}
+Soit la suite $(a_{n})$ définie par $a_{0}=\dfrac{1}{2}$ et, pour tout $n\in\N$, $a_{n+1}=\dfrac{a_{n}}{1+3a_{n}}$. On admet que $a_{n}>0$ pour tout $n\in\N$. Soit la suite $(b_{n})$ définie pour tout $n\in\N$ par
+$b_{n}=\dfrac{1}{a_{n}}$.
+\begin{questions}[label=\alph*)]
+  \item Démontrer que la suite $(b_{n})$ est arithmétique ; préciser sa raison et son
+        premier terme.
+  \item Exprimer $b_{n}$, puis $a_{n}$, en fonction de $n$.
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 8 à 11}
+
+\partiecours{Suites définies par une fonction}
+
+\begin{definitionbox}[Définition 2 --- Deux façons de définir une suite par une fonction]
+Soit $f$ une fonction. On peut utiliser cette fonction pour définir une suite de deux
+façons :
+\begin{itemize}
+  \item \textbf{Suite définie explicitement} $u_{n}=f(n)$ : chaque terme se calcule
+        directement à partir de son rang ($u_{10}=f(10)$).
+  \item \textbf{Suite définie par récurrence} $u_{n+1}=f(u_{n})$, avec $u_{0}$ connu :
+        chaque terme se calcule à partir du précédent ; pour obtenir $u_{10}$, il faut
+        $u_{9}$.
+\end{itemize}
+\end{definitionbox}
+
+\begin{methodebox}[Méthode 5 --- Représenter une suite $u_{n+1}=f(u_{n})$ et conjecturer]
+\etapeexemples
+Soit $f$ la fonction définie sur $\R$ par $f(x)=0{,}5x+2$ et la suite $(u_{n})$ définie
+par $u_{0}=0$ et, pour tout $n\in\N$, $u_{n+1}=f(u_{n})$.
+\begin{questions}[label=\alph*)]
+  \item Calculer $u_{1}$, $u_{2}$ et $u_{3}$.
+  \item Donner la relation de récurrence de $(u_{n})$.
+  \item Dans un repère orthonormé, tracer la droite d'équation $y=x$ et la courbe de $f$,
+        puis placer $u_{0}$, $u_{1}$, $u_{2}$ et $u_{3}$ sur l'axe des abscisses.
+  \item Conjecturer le sens de variation de $(u_{n})$ et le nombre dont $u_{n}$ se
+        rapproche quand $n$ devient grand.
+\end{questions}
+
+\etape{À vous de jouer}
+Soit $g$ la fonction définie sur $\R$ par $g(x)=0{,}5x+1$ et la suite $(v_{n})$ définie
+par $v_{0}=6$ et, pour tout $n\in\N$, $v_{n+1}=g(v_{n})$.
+\begin{questions}[label=\alph*)]
+  \item Calculer $v_{1}$, $v_{2}$ et $v_{3}$.
+  \item Donner la relation de récurrence de $(v_{n})$.
+  \item Dans un repère orthonormé, tracer la droite d'équation $y=x$ et la courbe de $g$,
+        puis placer $v_{0}$, $v_{1}$, $v_{2}$ et $v_{3}$ sur l'axe des abscisses.
+  \item Conjecturer le sens de variation de $(v_{n})$ et le nombre dont $v_{n}$ se
+        rapproche quand $n$ devient grand.
+\end{questions}
+
+\end{methodebox}
+
+\begin{remarquebox}[Attention]
+Pour une suite $u_{n+1}=f(u_{n})$, le sens de variation de $f$ ne donne pas celui de la
+suite : $g$ est croissante, et pourtant $(v_{n})$ semble décroissante. Pour une suite
+$u_{n}=f(n)$, au contraire, $f$ croissante sur $\intfo{0}{+\infty}$ donne $(u_{n})$
+croissante (partie~IV).
+\end{remarquebox}
+
+\afaire{exercices 12 à 14}
+
+\partiecours{Sens de variation : trois méthodes}
+
+\begin{definitionbox}[Rappel 2 --- Suite croissante, suite décroissante]
+La suite $(u_{n})$ est \textbf{croissante} si, pour tout $n\in\N$,
+$u_{n+1}\geq u_{n}$ ; \textbf{décroissante} si, pour tout $n\in\N$,
+$u_{n+1}\leq u_{n}$. Elle est croissante \textbf{à partir du rang $p$} si
+$u_{n+1}\geq u_{n}$ pour tout entier $n\geq p$.
+\end{definitionbox}
+
+\begin{proprietebox}[Rappel 3 --- Trois méthodes de 1\textsuperscript{re}]
+\begin{itemize}
+  \item \textbf{Différence} : si, pour tout $n\in\N$, $u_{n+1}-u_{n}\geq 0$,
+        alors $(u_{n})$ est croissante ; si $u_{n+1}-u_{n}\leq 0$, elle est décroissante.
+  \item \textbf{Quotient}, pour une suite à termes strictement positifs : si, pour tout $n\in\N$, $\frac{u_{n+1}}{u_{n}}\geq 1$, alors $(u_{n})$ est croissante ;
+        si $\frac{u_{n+1}}{u_{n}}\leq 1$, elle est décroissante. Utile quand $u_{n}$
+        contient des puissances $q^{n}$.
+  \item \textbf{Fonction associée}, pour une suite $u_{n}=f(n)$ : si $f$ est croissante
+        sur $\intfo{0}{+\infty}$, alors $(u_{n})$ est croissante ; si $f$ est
+        décroissante, elle est décroissante.
+\end{itemize}
+Pour chaque exercice, il y a souvent une méthode nettement plus simple que les autres :
+c'est l'expérience qui permet de la choisir. En cas d'impasse, ne pas hésiter à en essayer
+une autre.
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 6 --- Étudier le sens de variation d'une suite]
+\etapeexemples
+Étudier le sens de variation de chacune des suites $(u_{n})$, $(v_{n})$, $(w_{n})$
+ci-dessous.
+\begin{questions}[label=\alph*)]
+  \item $(u_{n})$ définie pour tout $n\in\N$ par $u_{n}=n^{2}-6n+1$.
+  \item $(v_{n})$ définie pour tout $n\in\Ns$ par $v_{n}=\dfrac{n}{2^{n}}$.
+  \item $(w_{n})$ définie pour tout $n\in\N$ par $w_{n}=2n^{5}+n^{3}$.
+\end{questions}
+
+\etape{À vous de jouer}
+Étudier le sens de variation de chacune des suites $(a_{n})$, $(b_{n})$, $(c_{n})$
+ci-dessous.
+\begin{questions}[label=\alph*)]
+  \item $(a_{n})$ définie pour tout $n\in\N$ par $a_{n}=n^{2}-8n+3$.
+  \item $(b_{n})$ définie pour tout $n\in\Ns$ par $b_{n}=\dfrac{n}{3^{n}}$.
+  \item $(c_{n})$ définie pour tout $n\in\N$ par $c_{n}=n^{3}+4n-\dfrac{2}{n+1}$.
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 15 à 18}
+
+\partiecours{Le raisonnement par récurrence}
+
+\begin{definitionbox}[Définition 3 --- Propriété $P_{n}$]
+Une \textbf{propriété} $P_{n}$ est une affirmation qui dépend d'un entier $n\in\N$ : pour
+chaque $n$, elle est vraie ou fausse.
+
+\smallskip
+Exemples : soit $(u_{n})$ la suite arithmétique de premier terme $u_{0}=30$ et de raison
+$r=-5$, donc $u_{n}=30-5n$.
+\begin{itemize}
+  \item $P_{n}$ : «~$u_{n}>0$~» n'est pas vraie pour tout $n\in\N$ : elle est vraie pour
+        $n\leq 5$, mais fausse dès $n=6$ (on a $u_{6}=0$).
+  \item $Q_{n}$ : «~$u_{n}<50$~» est vraie pour tout $n\in\N$ (on a $u_{n}\leq 30$).
+\end{itemize}
+\end{definitionbox}
+
+\begin{proprietebox}[Propriété 1 --- Principe de récurrence]
+Soit $n_{0}\in\N$ et $P_{n}$ une propriété.
+\begin{itemize}
+  \item \textbf{Initialisation} : on montre que $P_{n_{0}}$ est vraie.
+  \item \textbf{Hérédité} : on choisit un entier $n\geq n_{0}$, on suppose que $P_{n}$ est
+        vraie, puis on montre que $P_{n+1}$ est vraie (si $P_{n}$ est vraie, alors
+        $P_{n+1}$ l'est aussi).
+  \item \textbf{Conclusion} : $P_{n}$ est initialisée au rang $n_{0}$ et héréditaire, donc
+        vraie pour tout entier $n\geq n_{0}$.
+\end{itemize}
+Bien respecter ces trois étapes de rédaction.
+
+\smallskip
+\begin{minipage}[c]{0.5\linewidth}\raggedright
+Comme une file de dominos : celui du rang $n_{0}$ tombe (initialisation), et chaque domino
+qui tombe fait tomber le suivant, du rang $n$ au rang $n+1$ (hérédité). Alors tous
+tombent à partir du rang $n_{0}$ ; ceux d'avant restent debout.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}\centering
+\begin{tikzpicture}[x=0.55cm,y=0.55cm]
+  \draw[black!60] (-0.4,0)--(10.2,0);
+  \foreach \k in {0,1} {\fill[black!20] (1.2*\k,0) rectangle (1.2*\k+0.3,1.8);}
+  \foreach \k in {2,3,4} {\fill[coulMeth!70,rotate around={-35:(1.2*\k+0.3,0)}]
+    (1.2*\k,0) rectangle (1.2*\k+0.3,1.8);}
+  \fill[coulMeth!45,rotate around={-12:(1.2*5+0.3,0)}] (1.2*5,0) rectangle (1.2*5+0.3,1.8);
+  \foreach \k in {6,7} {\fill[coulMeth!20] (1.2*\k,0) rectangle (1.2*\k+0.3,1.8);}
+  \node[font=\footnotesize] at (9.6,0.6) {\dots};
+  \node[font=\footnotesize,below] at (2.4,0) {$n_{0}$};
+  \node[font=\footnotesize,below] at (4.9,0) {$n$};
+  \node[font=\footnotesize,below] at (6.3,0) {$n+1$};
+  \draw[->,coulMeth,thick] (5.3,2.0) to[bend left=50] (6.5,2.0);
+  \node[font=\footnotesize,coulMeth,above] at (5.9,2.25) {hérédité};
+\end{tikzpicture}
+\end{minipage}
+\end{proprietebox}
+
+\begin{remarquebox}[La rédaction attendue]
+On nomme la propriété ($P_{n}$ : « … »), puis trois étapes titrées.
+\textbf{Initialisation} : on vérifie $P_{n_{0}}$. \textbf{Hérédité} : « Soit $n\in\N$ tel
+que $P_{n}$ est vraie (hypothèse de récurrence). Montrons que $P_{n+1}$ est vraie » ; le
+calcul utilise l'hypothèse de récurrence. \textbf{Conclusion} : «~$P_{n_{0}}$ est vraie et
+la propriété est héréditaire ; d'après le principe de récurrence, pour tout entier
+$n\geq n_{0}$, on a … ».
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 7 --- Démontrer une inégalité par récurrence]
+\etapeexemples
+Soit la suite $(u_{n})$ définie par $u_{0}=5$ et, pour tout $n\in\N$,
+$u_{n+1}=4u_{n}-6$. Démontrer par récurrence que, pour tout $n\in\N$, on a
+$u_{n}\geq 3$.
+
+\etape{À vous de jouer}
+Soit la suite $(v_{n})$ définie par $v_{0}=2$ et, pour tout $n\in\N$,
+$v_{n+1}=3v_{n}-1$. Démontrer par récurrence que, pour tout $n\in\N$, on a
+$v_{n}\geq 1$.
+
+\end{methodebox}
+
+\begin{remarquebox}[L'initialisation est indispensable]
+Soit la suite $(w_{n})$ définie par $w_{0}=5$ et, pour tout $n\in\N$, $w_{n+1}=2w_{n}-3$.
+La propriété «~$w_{n}\leq 3$~» est héréditaire : si $w_{n}\leq 3$, alors
+$2w_{n}-3\leq 3$. Pourtant elle est fausse dès le rang $0$, puisque $w_{0}=5$ : elle n'est
+pas initialisée (et $w_{1}=7$, $w_{2}=11$…).
+\end{remarquebox}
+
+\begin{proprietebox}[Propriété 2 --- Inégalité de Bernoulli]
+Soit $a$ un nombre réel positif. Pour tout $n\in\N$, on a
+$(1+a)^{n}\geq 1+na$.
+
+\smallskip
+\textbf{\color{coulMeth}Démonstration} (exigible), par récurrence.\autableau
+\end{proprietebox}
+
+\afaire{exercices 19 à 24}
+
+\partiecours{Récurrence et terme général d'une suite}
+
+\begin{methodebox}[Méthode 8 --- Démontrer par récurrence l'expression de $u_{n}$]
+\etapeexemples
+Soit la suite $(u_{n})$ définie par $u_{0}=2$ et, pour tout $n\in\N$,
+$u_{n+1}=3u_{n}-2$.
+\begin{questions}[label=\alph*)]
+  \item Calculer $u_{1}$ et $u_{2}$.
+  \item Démontrer par récurrence que, pour tout $n\in\N$, on a $u_{n}=3^{n}+1$.
+\end{questions}
+
+\etape{À vous de jouer}
+Soit la suite $(a_{n})$ définie par $a_{0}=3$ et, pour tout $n\in\N$,
+$a_{n+1}=2a_{n}-1$.
+\begin{questions}[label=\alph*)]
+  \item Calculer $a_{1}$ et $a_{2}$.
+  \item Démontrer par récurrence que, pour tout $n\in\N$, on a
+        $a_{n}=2^{n+1}+1$.
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 25 à 29}
+
+\partiecours{Récurrence et sens de variation}
+
+\begin{remarquebox}[Pourquoi une récurrence]
+Parfois on peut revenir à la définition d'une suite croissante : $u_{n+1}\geq u_{n}$, ou
+décroissante : $u_{n+1}\leq u_{n}$. On démontre alors par récurrence la propriété
+$P_{n}$ : «~$u_{n}\leq u_{n+1}$~» (ou «~$u_{n+1}\leq u_{n}$~»).
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 9 --- Démontrer par récurrence qu'une suite est monotone]
+\etapeexemples
+Soit la suite $(u_{n})$ définie par $u_{0}=0$ et, pour tout $n\in\N$,
+$u_{n+1}=0{,}5\,u_{n}+2$. Démontrer par récurrence que la suite $(u_{n})$ est croissante.
+
+\etape{À vous de jouer}
+Soit la suite $(v_{n})$ définie par $v_{0}=6$ et, pour tout $n\in\N$,
+$v_{n+1}=0{,}5\,v_{n}+1$. Démontrer par récurrence que la suite $(v_{n})$ est
+décroissante.
+
+\end{methodebox}
+
+\afaire{exercices 30 à 33}
+
+\partiecours{Récurrence et encadrement d'une suite}
+
+\begin{definitionbox}[Définition 4 --- Suite majorée, minorée, bornée]
+La suite $(u_{n})$ est \textbf{majorée} s'il existe un nombre réel $M$ tel que, pour tout $n\in\N$, $u_{n}\leq M$ ($M$ est un \textbf{majorant}) ; \textbf{minorée} s'il
+existe un nombre réel $m$ tel que, pour tout $n\in\N$, $u_{n}\geq m$ ($m$ est un
+\textbf{minorant}) ; \textbf{bornée} si elle est à la fois majorée et minorée.
+
+\smallskip
+Exemple : pour tout $n\in\Ns$, on a $0<\frac{1}{n}\leq 1$ ; la suite
+$\left(\frac{1}{n}\right)$ est bornée, minorée par $0$ et majorée par $1$.
+\end{definitionbox}
+
+\begin{proprietebox}[Rappel 4 --- Une fonction monotone conserve ou renverse l'ordre]
+\begin{minipage}[c]{0.52\linewidth}\raggedright
+Soit $f$ une fonction définie sur un intervalle $I$, et $a$, $b$ deux nombres réels de $I$
+tels que $a\leq b$.
+\begin{itemize}
+  \item Si $f$ est \textbf{croissante} sur $I$, alors $f(a)\leq f(b)$ : $f$ conserve
+        l'ordre.
+  \item Si $f$ est \textbf{décroissante} sur $I$, alors $f(a)\geq f(b)$ : $f$ renverse
+        l'ordre.
+\end{itemize}
+Pour une suite $u_{n+1}=f(u_{n})$, on applique $f$ à un encadrement de $u_{n}$ : on obtient
+un encadrement de $u_{n+1}$ (dans l'autre sens si $f$ est décroissante).
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}\centering
+\begin{tikzpicture}[x=0.65cm,y=0.65cm]
+  \draw[->,black!70] (-0.2,0)--(3.2,0);
+  \draw[->,black!70] (0,-0.2)--(0,2.6);
+  \draw[coulCourbe,line width=1pt] (0.2,0.4)--(2.8,2.2);
+  \draw[dashed,black!50] (1,0)--(1,0.954)--(0,0.954) (2.2,0)--(2.2,1.785)--(0,1.785);
+  \path[coulCourbe] (1,0.954) node[croix]{} (2.2,1.785) node[croix]{};
+  \node[font=\footnotesize,below] at (1,0) {$a$};
+  \node[font=\footnotesize,below] at (2.2,0) {$b$};
+  \node[font=\footnotesize,left] at (0,0.954) {$f(a)$};
+  \node[font=\footnotesize,left] at (0,1.785) {$f(b)$};
+  \node[font=\footnotesize,coulCourbe] at (1.9,2.8) {$f$ croissante};
+\end{tikzpicture}\hspace{0.6cm}%
+\begin{tikzpicture}[x=0.65cm,y=0.65cm]
+  \draw[->,black!70] (-0.2,0)--(3.2,0);
+  \draw[->,black!70] (0,-0.2)--(0,2.6);
+  \draw[coulCourbe,line width=1pt] (0.2,2.2)--(2.8,0.4);
+  \draw[dashed,black!50] (1,0)--(1,1.646)--(0,1.646) (2.2,0)--(2.2,0.815)--(0,0.815);
+  \path[coulCourbe] (1,1.646) node[croix]{} (2.2,0.815) node[croix]{};
+  \node[font=\footnotesize,below] at (1,0) {$a$};
+  \node[font=\footnotesize,below] at (2.2,0) {$b$};
+  \node[font=\footnotesize,left] at (0,1.646) {$f(a)$};
+  \node[font=\footnotesize,left] at (0,0.815) {$f(b)$};
+  \node[font=\footnotesize,coulCourbe] at (1.9,2.8) {$f$ décroissante};
+\end{tikzpicture}
+\end{minipage}
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 10 --- Encadrer une suite $u_{n+1}=f(u_{n})$ par récurrence]
+\etapeexemples
+Soit $f$ la fonction définie sur $\intfo{0}{+\infty}$ par $f(x)=0{,}1x^{3}+0{,}3$ et la
+suite $(u_{n})$ définie par $u_{0}=0$ et, pour tout $n\in\N$, $u_{n+1}=f(u_{n})$.
+\begin{questions}[label=\alph*)]
+  \item Étudier le sens de variation de $f$ sur $\intfo{0}{+\infty}$.
+  \item Démontrer par récurrence que, pour tout $n\in\N$, on a
+        $0\leq u_{n}\leq u_{n+1}\leq 3$.
+  \item En déduire le sens de variation de $(u_{n})$ et un encadrement de ses termes.
+\end{questions}
+
+\etape{À vous de jouer}
+Soit $g$ la fonction définie sur $\intfo{0}{+\infty}$ par $g(x)=0{,}2x^{3}+0{,}4$ et la
+suite $(a_{n})$ définie par $a_{0}=0$ et, pour tout $n\in\N$, $a_{n+1}=g(a_{n})$.
+\begin{questions}[label=\alph*)]
+  \item Étudier le sens de variation de $g$ sur $\intfo{0}{+\infty}$.
+  \item Démontrer par récurrence que, pour tout $n\in\N$, on a
+        $0\leq a_{n}\leq a_{n+1}\leq 2$.
+  \item En déduire le sens de variation de $(a_{n})$ et un encadrement de ses termes.
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 34 à 38}
+
+\partiecours{Sommes et récurrence}
+
+\begin{definitionbox}[Définition 5 --- Le symbole $\Sigma$]
+Pour des entiers $p\leq n$, la somme $u_{p}+u_{p+1}+\dots+u_{n}$ s'écrit
+$\displaystyle\sum_{k=p}^{n}u_{k}$ (« somme des $u_{k}$ pour $k$ allant de $p$ à $n$~»).
+La lettre $k$ est muette : on peut la remplacer par une autre.
+
+\smallskip
+Exemples :
+\begin{itemize}
+  \item $\displaystyle\sum_{k=1}^{4}k^{2}=1^{2}+2^{2}+3^{2}+4^{2}$, soit $30$.
+  \item $\displaystyle\sum_{k=0}^{3}(2k+1)=1+3+5+7$, soit $16$.
+  \item La somme de 1\textsuperscript{re} $1+2+\dots+n=\frac{n(n+1)}{2}$ s'écrit
+        $\displaystyle\sum_{k=1}^{n}k=\frac{n(n+1)}{2}$.
+  \item Pour passer d'une somme à la suivante, on ajoute un terme :
+        $\displaystyle\sum_{k=1}^{n+1}u_{k}=\sum_{k=1}^{n}u_{k}+u_{n+1}$.
+\end{itemize}
+\end{definitionbox}
+
+\afaire{exercices 39 et 40 (le symbole $\Sigma$, avant la méthode)}
+
+\begin{methodebox}[Méthode 11 --- Démontrer une formule de somme par récurrence]
+\etapeexemples
+Pour tout $n\in\Ns$, on note $S_{n}=\displaystyle\sum_{k=1}^{n}(2k+1)$.
+\begin{questions}[label=\alph*)]
+  \item Écrire $S_{4}$ sans le symbole $\Sigma$, puis la calculer.
+  \item Démontrer par récurrence que, pour tout $n\in\Ns$, on a $S_{n}=n^{2}+2n$.
+\end{questions}
+
+\etape{À vous de jouer}
+Pour tout $n\in\Ns$, on note $T_{n}=\displaystyle\sum_{k=1}^{n}(4k-1)$.
+\begin{questions}[label=\alph*)]
+  \item Écrire $T_{4}$ sans le symbole $\Sigma$, puis la calculer.
+  \item Démontrer par récurrence que, pour tout $n\in\Ns$, on a $T_{n}=2n^{2}+n$.
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 41 à 46, puis les exercices type bac 47 à 49}
+
+\end{document}

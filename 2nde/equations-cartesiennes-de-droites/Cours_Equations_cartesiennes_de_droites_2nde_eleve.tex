@@ -1,0 +1,821 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.1}
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\ifeleve
+\elevefalse
+\elevetrue
+
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\newcommand{\res}[1]{#1}
+\geometry{top=2cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage{tkz-tab}
+
+\newcounter{partiecours}
+\renewcommand{\thepartiecours}{\Roman{partiecours}}
+\newcommand{\partiecours}[1]{%
+  \refstepcounter{partiecours}%
+  \Needspace*{8\baselineskip}%
+  \bigskip
+  \noindent\begin{tcolorbox}[enhanced,colback=coulPart,colframe=coulPart,
+      boxrule=0pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+      before skip=6pt,after skip=10pt]
+    \color{white}\bfseries\large \thepartiecours{} --- #1%
+    \signet[partie-\arabic{partiecours}]{1}{\thepartiecours{} --- #1}
+  \end{tcolorbox}%
+  \addcontentsline{toc}{section}{\thepartiecours{} --- #1}%
+}
+
+\newtcolorbox{boitecours}[3][]{%
+  enhanced,breakable,
+  colback=white,colframe=#2,coltitle=white,
+  fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=#2,arc=2pt,boxrule=0pt},
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  title={#3},#1}
+
+\newcounter{methode}
+\newenvironment{definitionbox}[1][Définition]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulDef}{#1}}{\end{boitecours}}
+\newenvironment{proprietebox}[1][Propriété]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulProp}{#1}}{\end{boitecours}}
+\newenvironment{methodebox}[1][Méthode]{\stepcounter{methode}%
+  \begin{boitecours}[phantom={\signet[methode-\arabic{methode}]{2}{#1}}]{coulMeth}{#1}}%
+  {\end{boitecours}}
+
+\newcommand{\etape}[1]{\par\smallskip\textbf{\color{coulMeth}#1}\par\nobreak\smallskip}
+\newcommand{\enonce}[1]{\emph{#1}\par\smallskip}
+\newcommand{\reponse}[1]{\par\smallskip
+  {\footnotesize\itshape\color{black!55}Réponses : #1}}
+\newcommand{\demo}[1]{\textbf{\color{coulMeth}Démonstration.} #1}
+\newcommand{\afaire}[1]{%
+  \par\smallskip
+  \noindent{\small\color{coulExo}$\blacktriangleright$\ \textbf{À faire :}
+    fiche d'exercices du chapitre, #1.}\par\smallskip}
+
+\newenvironment{calculs}{\setlength{\jot}{5pt}\@fleqntrue\@mathmargin\retraitcalculs
+  \setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}%
+  \setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}%
+  \csname alignat*\endcsname{2}}%
+  {\csname endalignat*\endcsname}
+\newcommand{\rem}[1]{\text{\small\itshape\color{black!60}#1}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.57\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.40\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\calc}[1]{\par\smallskip\textbf{\color{coulExo}#1}\par\nobreak}
+
+\newtcolorbox{remarquebox}[1][Remarque]{%
+  enhanced,breakable,colback=white,colframe=coulRem,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulRem}#1}\par\smallskip}}
+
+\newtcolorbox{exemplebox}[1][Exemple]{%
+  enhanced,breakable,colback=white,colframe=coulEx,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulEx}#1}\par\smallskip}}
+
+\pgfplotsset{
+  repere/.style={
+    axis lines=middle,
+    axis line style={-{Stealth[length=2.4mm]},thick},
+    every axis x label/.style={at={(ticklabel* cs:1.0)},anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1.0)},anchor=south},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    major grid style={grille},
+    minor tick num=0,
+    tick align=inside,
+    clip mode=individual,
+  },
+}
+\tikzset{
+  courbe/.style={coulCourbe,line width=1.1pt,smooth},
+  courbeB/.style={coulCourbeB,line width=1.1pt,smooth},
+  courbeC/.style={coulCourbeC,line width=1.1pt,smooth},
+}
+
+\newlist{etapes}{enumerate}{1}
+\setlist[etapes]{label=\textbf{\arabic*.},leftmargin=*,itemsep=1pt,topsep=2pt}
+
+\newlist{expressions}{enumerate}{1}
+\setlist[expressions]{label={\Alph*\ $=$},leftmargin=*,itemsep=3pt,topsep=3pt}
+
+\newcounter{exo}
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\newtcolorbox{exercice}[1][]{%
+  enhanced,breakable,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt},
+  phantom={\signet{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+  \RequirePackage{comment}
+  \excludecomment{correction}
+  \renewcommand{\reponse}[1]{}
+  \newcommand{\autableau}{\hfill{\footnotesize\itshape\color{black!45}(au tableau)}}
+  \newcommand{\etapeexemples}{%
+    \par\smallskip\textbf{\color{coulMeth}Exemples}\autableau\par\nobreak\smallskip}
+  \newcommand{\etapetableau}[1]{%
+    \par\smallskip\textbf{\color{coulMeth}#1}\autableau\par\nobreak\smallskip}
+  \newtcolorbox{exempletableau}[1][Exemple]{%
+    enhanced,breakable,colback=white,colframe=coulEx,
+    boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+    left=8pt,right=6pt,top=4pt,bottom=4pt,
+    before skip=5pt,after skip=5pt,
+    before upper={\textbf{\color{coulEx}#1}\autableau\par\smallskip}}
+
+\RequirePackage{comment}
+\excludecomment{correctionavj}
+
+\newcommand{\coursEntete}{}
+\newcommand{\coursNiveau}{}
+\newcommand{\coursTitre}{}
+\newcommand{\coursSurTitre}{}
+\newcommand{\coursSousTitre}{}
+
+\newcommand{\enteteCours}[1]{\renewcommand{\coursEntete}{#1}}
+\newcommand{\chapitrecours}[2]{\enteteCours{Chapitre #1 --- #2}}
+\newcommand{\niveaucours}[1]{\renewcommand{\coursNiveau}{#1}}
+\newcommand{\titrecours}[3][]{%
+  \renewcommand{\coursTitre}{#2}%
+  \renewcommand{\coursSurTitre}{#1}%
+  \renewcommand{\coursSousTitre}{#3}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{coulPart}\textbf{\coursEntete}}
+\fancyhead[R]{\footnotesize\color{coulPart}\textbf{\coursNiveau}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}
+
+\setlength{\parskip}{2pt}
+
+\newcommand{\lycee@mentioneleve}{\\[2pt]{\small\itshape Version élève}}
+\AtBeginDocument{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.72\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.6pt,arc=3pt,halign=center,top=10pt,bottom=10pt]
+      \ifx\coursSurTitre\empty
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[4pt]
+      \else
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[3pt]
+        {\Large\bfseries\color{coulPart} \coursSurTitre}\\[5pt]
+      \fi
+      {\normalsize \coursSousTitre}%
+      \lycee@mentioneleve
+    \end{tcolorbox}
+  \end{center}%
+}
+
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+
+\usetikzlibrary{decorations.text}
+\definecolor{lycee@metal}{HTML}{1F4E79}
+\definecolor{lycee@manche}{HTML}{8A5A2B}
+\definecolor{lycee@etincelle}{HTML}{F28C28}
+\newcommand{\lycee@pluriel}[2]{#1 #2\ifnum#1>1 s\fi}
+\newcommand{\lycee@sceau}{%
+  \edef\lycee@bas{\lycee@pluriel{\lyceerelectures}{relecture} et
+    \lycee@pluriel{\lyceerodages}{rodage}}%
+  \begin{tikzpicture}[line join=round]
+    \fill[coulPart!10,draw=coulPart,line width=.8pt] (0:2.2)
+      \foreach \i in {1,...,71}{ -- (\i*5:{isodd(\i)?2.1:2.2}) } -- cycle;
+    \draw[coulPart,line width=1.2pt] (0,0) circle (1.93);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.85);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.2);
+    \path[decorate,decoration={text along path,text align=center,
+        text={|\fontsize{9.5}{11}\selectfont\bfseries\color{coulPart}|TEST{\'E} AVEC MES {\'E}L{\`E}VES}}]
+      (180:1.45) arc (180:0:1.45);
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8.5}{10}\noexpand\selectfont\noexpand\color{coulPart}|\lycee@bas}}]
+      (195:1.68) arc (195:345:1.68);
+    \begin{scope}[x=.25mm,y=-.25mm]
+      \begin{scope}[shift={(-32,-40)}]%
+        \fill[lycee@metal] (23,31) rectangle (41,49);
+        \draw[lycee@etincelle,line width=.5pt,line cap=round]
+          (20,30)--(15,27) (19,34)--(14,35) (44,30)--(49,27) (45,34)--(50,35);
+        \fill[lycee@manche,rounded corners=.3mm] (38,24.6) rectangle (60,27.6);
+        \fill[lycee@metal,rounded corners=.4mm] (25,20) rectangle (39,31);
+        \fill[lycee@etincelle,rounded corners=.2mm] (25,20) rectangle (28,31);
+      \end{scope}
+    \end{scope}
+    \ifdefined\lyceesceauplusieurs\def\lycee@annee{Ann{\'e}es~:}\else
+      \def\lycee@annee{Ann{\'e}e}\fi
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8}{10}\noexpand\selectfont\noexpand\color{coulPart}|%
+          \unexpanded\expandafter{\lycee@annee} \unexpanded\expandafter{\lyceesceauannees}}}]
+      (95:1.08) arc (95:445:1.08);
+  \end{tikzpicture}}
+\AtEndDocument{\ifdefined\lyceesceauannees
+  \par\besoinplace{5cm}\vspace{1.5em}%
+  \begin{center}\lycee@sceau\end{center}\fi}
+\makeatother
+
+\chapitrecours{9}{Équations de droites}
+\niveaucours{Seconde}
+\titrecours{ÉQUATIONS DE DROITES}{Cours --- Seconde}
+
+\begin{document}
+
+\ShorthandsOff
+\tikzset{
+  vecteur/.style={-{Stealth[length=2.6mm]},line width=1.1pt,coulCourbe},
+  vecteurB/.style={-{Stealth[length=2.6mm]},line width=1.1pt,coulCourbeB},
+  droite/.style={coulCourbe,line width=1.1pt},
+  droiteB/.style={coulCourbeB,line width=1.1pt},
+  droiteC/.style={coulCourbeC,line width=1.1pt},
+  aide/.style={dashed,black!45,line width=0.6pt},
+  fig/.style={line width=0.8pt,black!75},
+}
+\ShorthandsOn
+\newcommand{\coord}[2]{\begin{pmatrix}#1\\#2\end{pmatrix}}
+
+\partiecours{Vecteur directeur d'une droite}
+
+\begin{definitionbox}[Définition 1 --- Vecteur directeur]
+Un \textbf{vecteur directeur} d'une droite $(d)$ est un vecteur non nul qui a la même
+direction que $(d)$. Si $A$ et $B$ sont deux points distincts de $(d)$, le vecteur
+$\vect{AB}$ est un vecteur directeur de $(d)$.
+
+\smallskip
+Une droite a une infinité de vecteurs directeurs, tous colinéaires : si $\vec{u}$ en est
+un, $2\vec{u}$, $-\vec{u}$\ldots{} en sont d'autres.
+\end{definitionbox}
+
+\begin{methodebox}[Méthode 1 --- Lire un vecteur directeur, tracer une droite]
+Pour \textbf{lire}, on cherche deux endroits où la droite passe exactement par un
+\textbf{nœud} du quadrillage (le croisement de deux lignes) ; on les marque d'une croix et
+on compte le déplacement de l'un à l'autre. Pour \textbf{tracer} la droite
+qui passe par un point $A$ avec un vecteur directeur $\vec{u}$, on fait le déplacement de
+$\vec{u}$ depuis $A$ : on obtient un second point.
+\etapeexemples
+\begin{minipage}[t]{0.52\linewidth}\raggedright
+\begin{questions}[label=\alph*)]
+  \item Lire un vecteur directeur de $(d_{1})$, puis un autre.
+  \item Lire un vecteur directeur de $(d_{2})$.
+  \item Tracer la droite $(d_{3})$ qui passe par $A(-1\,;-2)$ et de vecteur directeur
+        $\vec{u}\coord{1}{3}$.
+\end{questions}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}
+\vspace{0pt}\centering
+\begin{tikzpicture}[x=0.5cm,y=0.5cm]
+  \repere{-4}{-3}{5}{4}
+  \gradx{-3,-2,-1,1,2,3,4} \grady{-2,-1,1,2,3}
+  \draw[droite] (-4,-1.5) -- (5,3);
+  \draw[droiteB] (-3.5,4) -- (5,-1.6667);
+  \node[coulCourbe,font=\footnotesize,above left] at (4.6,2.8) {$(d_{1})$};
+  \node[coulCourbeB,font=\footnotesize,right] at (-3.3,4) {$(d_{2})$};
+\end{tikzpicture}
+\end{minipage}
+
+\etape{À vous de jouer}
+\begin{minipage}[t]{0.52\linewidth}\raggedright
+\begin{questions}[label=\alph*)]
+  \item Lire un vecteur directeur de $(d_{4})$, puis un autre.
+  \item Lire un vecteur directeur de $(d_{5})$.
+  \item Tracer la droite $(d_{6})$ qui passe par $B(-2\,;1)$ et de vecteur directeur
+        $\vec{v}\coord{3}{1}$.
+\end{questions}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}
+\vspace{0pt}\centering
+\begin{tikzpicture}[x=0.5cm,y=0.5cm]
+  \repere{-4}{-3}{5}{4}
+  \gradx{-3,-2,-1,1,2,3,4} \grady{-2,-1,1,2,3}
+  \draw[droite] (-4,1.75) -- (5,4);
+  \draw[droiteB] (-1.75,4) -- (3.5,-3);
+  \node[coulCourbe,font=\footnotesize,below] at (-3.2,1.7) {$(d_{4})$};
+  \node[coulCourbeB,font=\footnotesize,right] at (3.3,-2.6) {$(d_{5})$};
+\end{tikzpicture}
+\end{minipage}
+
+\end{methodebox}
+
+\afaire{exercices 1 à 4}
+
+\partiecours{Équation cartésienne d'une droite}
+
+\begin{proprietebox}[Théorème 1 --- Équation cartésienne]
+\begin{itemize}
+  \item Toute droite $(d)$ a une équation de la forme $ax+by+c=0$, où $a$ et $b$ ne
+        sont pas nuls en même temps : un point $M(x\,;y)$ est sur $(d)$ quand ses coordonnées
+        vérifient l'égalité. C'est une \textbf{équation cartésienne} de $(d)$.
+  \item Le vecteur $\vec{u}\coord{-b}{a}$ est un vecteur directeur de $(d)$.
+  \item Réciproquement (admis), l'ensemble des points $M(x\,;y)$ tels que $ax+by+c=0$ ($a$
+        et $b$ n'étant pas nuls en même temps) est une droite.
+\end{itemize}
+\end{proprietebox}
+
+\textbf{Exemple, puis démonstration}\autableau
+
+\begin{methodebox}[Méthode 2 --- Exploiter une équation cartésienne]
+On lit $a$, $b$ et $c$ (avec leurs signes). Un point est sur la droite quand ses
+coordonnées vérifient l'équation. Pour tracer, il suffit d'un point et d'un vecteur
+directeur, ou de deux points.
+\etapeexemples
+La droite $(d)$ a pour équation $2x+3y-6=0$.
+\begin{questions}[label=\alph*)]
+  \item Donner un vecteur directeur de $(d)$.
+  \item Les points $A(3\,;0)$ et $C(1\,;2)$ sont-ils sur $(d)$ ?
+  \item Calculer l'ordonnée du point de $(d)$ d'abscisse $1$.
+  \item Tracer la droite $(d)$.
+\end{questions}
+
+\etape{À vous de jouer}
+La droite $(d')$ a pour équation $x+3y-4=0$.
+\begin{questions}[label=\alph*)]
+  \item Donner un vecteur directeur de $(d')$.
+  \item Les points $E(1\,;1)$ et $F(-2\,;1)$ sont-ils sur $(d')$ ?
+  \item Calculer l'ordonnée du point de $(d')$ d'abscisse $2$.
+  \item Tracer la droite $(d')$.
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 5 à 8}
+
+\partiecours{Trouver une équation cartésienne}
+
+\begin{remarquebox}[Lien avec le théorème 1]
+Un vecteur directeur $\vec{u}\coord{-b}{a}$ donne $a$ (en bas) et $b$ (en haut, avec le
+signe changé). Il reste $c$ : on le trouve en écrivant qu'un point connu de la droite
+vérifie l'équation. Une droite a plusieurs équations cartésiennes : en multipliant
+$ax+by+c=0$ par un même nombre non nul, on en obtient une autre.
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 3 --- Trouver une équation cartésienne]
+\etapeexemples
+\begin{questions}[label=\alph*)]
+  \item Trouver une équation cartésienne de la droite $(d)$ qui passe par $A(2\,;-1)$ et
+        de vecteur directeur $\vec{u}\coord{4}{3}$.
+  \item Trouver une équation cartésienne de la droite $(BC)$, avec $B(-1\,;2)$ et
+        $C(3\,;4)$.
+\end{questions}
+
+\etape{À vous de jouer}
+\begin{questions}[label=\alph*)]
+  \item Trouver une équation cartésienne de la droite $(d)$ qui passe par $A(-3\,;1)$ et
+        de vecteur directeur $\vec{u}\coord{2}{5}$.
+  \item Trouver une équation cartésienne de la droite $(EF)$, avec $E(1\,;-2)$ et
+        $F(4\,;4)$.
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 9 à 12}
+
+\partiecours{Équation réduite ; passer de l'une à l'autre}
+
+\begin{proprietebox}[Propriété 1 --- Équation réduite]
+Si $b\neq 0$, on isole $y$ dans $ax+by+c=0$ : la droite a une équation unique de la forme
+\[
+  y=mx+p,
+\]
+son \textbf{équation réduite}. C'est la représentation graphique de la fonction affine
+${f(x)=mx+p}$, notée ${f(x)=ax+b}$ au chapitre 5 : on change de lettres, car $a$ et $b$
+servent déjà dans l'équation cartésienne. Ainsi :
+\begin{itemize}
+  \item $m$ est la \textbf{pente}, ou \textbf{coefficient directeur} : quand $x$ augmente
+        de $1$, $y$ augmente de $m$ ; le vecteur $\vec{u}\coord{1}{m}$ est un vecteur
+        directeur ;
+  \item $p$ est l'\textbf{ordonnée à l'origine} : la droite passe par le point $(0\,;p)$ ;
+  \item si $A$ et $B$ sont deux points de la droite :
+        $m=\dfrac{y_{B}-y_{A}}{x_{B}-x_{A}}$ (propriété 3 du chapitre 5).
+\end{itemize}
+Si $b=0$, la droite est parallèle à l'axe des ordonnées (partie VI).
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 4 --- Passer d'une équation à l'autre]
+Pour la réduite, on isole $y$ comme dans une équation. Pour revenir à une équation
+cartésienne, on fait tout passer du même côté (et on multiplie pour chasser un
+dénominateur).
+\etapeexemples
+\begin{questions}[label=\alph*)]
+  \item Trouver l'équation réduite de la droite d'équation $4x+2y-6=0$.
+  \item Trouver l'équation réduite de la droite d'équation $2x-3y+6=0$, puis sa pente et
+        son ordonnée à l'origine.
+  \item Trouver une équation cartésienne de la droite d'équation $y=\frac{1}{3}x-2$.
+\end{questions}
+
+\etape{À vous de jouer}
+\begin{questions}[label=\alph*)]
+  \item Trouver l'équation réduite de la droite d'équation $6x+2y-8=0$.
+  \item Trouver l'équation réduite de la droite d'équation $3x-5y+10=0$, puis sa pente et
+        son ordonnée à l'origine.
+  \item Trouver une équation cartésienne de la droite d'équation $y=\frac{2}{3}x+1$.
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 13 à 17}
+
+\partiecours{Droites parallèles}
+
+\begin{proprietebox}[Propriété 2 --- Droites parallèles, droites sécantes]
+\begin{itemize}
+  \item Deux droites sont \textbf{parallèles} quand leurs vecteurs directeurs sont
+        colinéaires (déterminant nul, chapitre 8).
+  \item Pour $(d)$ : $ax+by+c=0$ et $(d')$ : $a'x+b'y+c'=0$, on compare
+        $\vec{u}\coord{-b}{a}$ et $\vec{u}'\coord{-b'}{a'}$.
+  \item Pour $(d)$ : $y=mx+p$ et $(d')$ : $y=m'x+p'$, les droites sont parallèles quand
+        elles ont la \textbf{même pente} : $m=m'$. En effet,
+        $\det\left(\coord{1}{m}\,;\coord{1}{m'}\right)=m'-m$, nul quand $m=m'$.
+  \item Deux droites qui ne sont pas parallèles sont \textbf{sécantes} : elles se coupent
+        en un point.
+\end{itemize}
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 5 --- Reconnaître des droites parallèles]
+On lit un vecteur directeur de chaque droite, puis on calcule leur déterminant : nul, les
+droites sont parallèles ; non nul, elles sont sécantes.
+\etapeexemples
+Pour chaque couple de droites, dire si les droites sont parallèles ou sécantes.
+\begin{questions}[label=\alph*)]
+  \item $(d_{1})$ : $2x-3y+1=0$ et $(d_{2})$ : $-4x+6y+5=0$.
+  \item $(d_{3})$ : $x+2y-3=0$ et $(d_{4})$ : $2x-y+1=0$.
+  \item $(d_{5})$ : $x-3y+1=0$ et $(d_{6})$ : $\frac{1}{3}x-y+2=0$.
+\end{questions}
+
+\etape{À vous de jouer}
+Pour chaque couple de droites, dire si les droites sont parallèles ou sécantes.
+\begin{questions}[label=\alph*)]
+  \item $(d_{1})$ : $3x-y+2=0$ et $(d_{2})$ : $-6x+2y-1=0$.
+  \item $(d_{3})$ : $2x+y-4=0$ et $(d_{4})$ : $x-3y+1=0$.
+  \item $(d_{5})$ : $x+3y-2=0$ et $(d_{6})$ : $\frac{1}{3}x+y+5=0$.
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 18 et 19}
+
+\begin{methodebox}[Méthode 6 --- Trouver une équation de la parallèle qui passe par un point]
+Une parallèle a le même vecteur directeur : elle garde les mêmes $a$ et $b$, seul $c$
+change. On le trouve avec le point.
+\etapeexemples
+\begin{questions}[label=\alph*)]
+  \item Trouver une équation cartésienne de la parallèle à $(d)$ : $x-2y+3=0$ qui passe
+        par $A(1\,;5)$.
+  \item Trouver une équation cartésienne de la parallèle à $(d')$ : $2x+5y-1=0$ qui passe
+        par $B(-1\,;3)$.
+\end{questions}
+
+\etape{À vous de jouer}
+\begin{questions}[label=\alph*)]
+  \item Trouver une équation cartésienne de la parallèle à $(d)$ : $3x+y-7=0$ qui passe
+        par $A(3\,;-1)$.
+  \item Trouver une équation cartésienne de la parallèle à $(d')$ : $3x-4y+2=0$ qui passe
+        par $B(2\,;-1)$.
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 20 et 21}
+
+\partiecours{Droites horizontales et verticales}
+
+\begin{proprietebox}[Propriété 3 --- Droites parallèles aux axes]
+\begin{minipage}[t]{0.6\linewidth}\raggedright
+Dans une équation cartésienne $ax+by+c=0$ :
+\begin{itemize}
+  \item si $a=0$, l'équation $by+c=0$ se ramène à $y=k$ : tous les points ont la même
+        ordonnée, la droite est \textbf{horizontale} (parallèle à l'axe des
+        abscisses) ; $\vec{u}\coord{-b}{0}$ la dirige ;
+  \item si $b=0$, l'équation $ax+c=0$ se ramène à $x=k$ : tous les points ont la même
+        abscisse, la droite est \textbf{verticale} (parallèle à l'axe des ordonnées) ;
+        $\vec{u}\coord{0}{a}$ la dirige.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.36\linewidth}
+\vspace{0pt}\centering
+\begin{tikzpicture}[x=0.45cm,y=0.45cm]
+  \repere{-3}{-2}{4}{4}
+  \gradx{-2,2} \grady{-1,3}
+  \draw[droite] (-3,3) -- (4,3);
+  \draw[droiteB] (2,-2) -- (2,4);
+  \node[coulCourbe,font=\footnotesize,above] at (-1.8,3) {$y=3$};
+  \node[coulCourbeB,font=\footnotesize,right] at (2,-1.4) {$x=2$};
+\end{tikzpicture}
+\end{minipage}
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 7 --- Reconnaître et tracer une droite horizontale ou verticale]
+\etapeexemples
+\begin{questions}[label=\alph*)]
+  \item Tracer les droites $(d_{1})$ : $2y+2=0$ et $(d_{2})$ : $x+2=0$.
+  \item Trouver une équation cartésienne de la droite $(AB)$, avec $A(4\,;-1)$ et
+        $B(4\,;3)$.
+  \item Trouver une équation cartésienne de la droite $(CD)$, avec $C(-2\,;5)$ et
+        $D(3\,;5)$.
+  \item Quelle est la nature de la droite d'équation $2x+6=0$ ?
+\end{questions}
+
+\etape{À vous de jouer}
+\begin{questions}[label=\alph*)]
+  \item Tracer les droites $(d_{3})$ : $3y-6=0$ et $(d_{4})$ : $x-1=0$.
+  \item Trouver une équation cartésienne de la droite $(EF)$, avec $E(-3\,;2)$ et
+        $F(-3\,;-4)$.
+  \item Trouver une équation cartésienne de la droite $(GH)$, avec $G(1\,;-1)$ et
+        $H(5\,;-1)$.
+  \item Quelle est la nature de la droite d'équation $4x-8=0$ ?
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 22 à 24}
+
+\partiecours{Point d'intersection de deux droites sécantes}
+
+\begin{proprietebox}[Propriété 4 --- Point d'intersection]
+Deux droites sécantes d'équations réduites $y=mx+p$ et $y=m'x+p'$ se coupent en un point
+$M(x\,;y)$ dont les coordonnées vérifient les deux équations :
+\begin{itemize}
+  \item son abscisse $x$ est la solution de l'équation $mx+p=m'x+p'$ ;
+  \item son ordonnée s'obtient en remplaçant $x$ dans l'une des deux équations.
+\end{itemize}
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 8 --- Calculer les coordonnées du point d'intersection]
+On égale les deux expressions de $y$ et on résout ; on calcule $y$ avec l'une des
+équations, et on contrôle avec l'autre.
+\etapeexemples
+\begin{questions}[label=\alph*)]
+  \item Calculer les coordonnées du point d'intersection de $(d_{1})$ : $y=2x-3$ et
+        $(d_{2})$ : $y=-x+3$.
+  \item Même question avec $(d_{3})$ : $y=2x+1$ et $(d_{4})$ : $y=-x+3$.
+\end{questions}
+
+\etape{À vous de jouer}
+\begin{questions}[label=\alph*)]
+  \item Calculer les coordonnées du point d'intersection de $(d_{1})$ : $y=3x-4$ et
+        $(d_{2})$ : $y=-x+4$.
+  \item Même question avec $(d_{3})$ : $y=-2x+1$ et $(d_{4})$ : $y=x+3$.
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 25 à 28}
+
+\partiecours{Problèmes de géométrie repérée}
+
+\begin{remarquebox}[Pourquoi un repère ?]
+Une figure sans coordonnées (un carré, un rectangle\ldots) peut se traiter par le calcul :
+on choisit un repère orthonormé adapté (un sommet à l'origine, deux côtés sur les axes),
+on écrit les coordonnées des points, puis chaque question devient un calcul du chapitre 8
+ou de ce chapitre : parallélisme et alignement par le déterminant, milieu par les
+moyennes, longueurs par la norme, intersection par les équations réduites.
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 9 --- Résoudre un problème de géométrie avec un repère]
+\etapeexemples
+\begin{minipage}[t]{0.62\linewidth}\raggedright
+$ABCD$ est un carré de côté $6$~cm ; $I$, $J$ et $K$ sont les milieux de $[AB]$, $[BC]$
+et $[CD]$. On se place dans le repère orthonormé d'origine $A$, d'axes $(AB)$ et $(AD)$,
+d'unité $1$~cm.
+\begin{questions}[label=\alph*)]
+  \item Donner les coordonnées des points $A$, $B$, $C$, $D$, $I$, $J$ et $K$.
+  \item Démontrer que les droites $(DI)$ et $(BK)$ sont parallèles.
+  \item Démontrer que le triangle $IJK$ est rectangle isocèle.
+  \item Calculer les coordonnées du point $L$, intersection de $(AJ)$ et $(DI)$.
+\end{questions}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.35\linewidth}
+\vspace{0pt}\centering
+\begin{tikzpicture}[x=0.45cm,y=0.45cm]
+  \draw[fig] (0,0) -- (6,0) -- (6,6) -- (0,6) -- cycle;
+  \draw[aide] (0,6) -- (3,0) (0,0) -- (6,3) (6,0) -- (3,6);
+  \pt{0,0}{below left}{A} \pt{6,0}{below right}{B} \pt{6,6}{above right}{C}
+  \pt{0,6}{above left}{D} \pt{3,0}{below}{I} \pt{6,3}{right}{J} \pt{3,6}{above}{K}
+\end{tikzpicture}
+\end{minipage}
+
+\etape{À vous de jouer}
+\begin{minipage}[t]{0.62\linewidth}\raggedright
+$ABCD$ est un rectangle avec $AB=8$~cm et $AD=4$~cm ; $I$, $J$ et $K$ sont les milieux de
+$[AB]$, $[BC]$ et $[CD]$. On se place dans le repère orthonormé d'origine $A$, d'axes
+$(AB)$ et $(AD)$, d'unité $1$~cm.
+\begin{questions}[label=\alph*)]
+  \item Donner les coordonnées des points $A$, $B$, $C$, $D$, $I$, $J$ et $K$.
+  \item Démontrer que les droites $(DI)$ et $(BK)$ sont parallèles.
+  \item Démontrer que le triangle $DIC$ est rectangle isocèle.
+  \item Calculer les coordonnées du point $L$, intersection de $(AJ)$ et $(DI)$.
+\end{questions}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.35\linewidth}
+\vspace{0pt}\centering
+\begin{tikzpicture}[x=0.35cm,y=0.35cm]
+  \draw[fig] (0,0) -- (8,0) -- (8,4) -- (0,4) -- cycle;
+  \draw[aide] (0,4) -- (4,0) (0,0) -- (8,2) (8,0) -- (4,4);
+  \pt{0,0}{below left}{A} \pt{8,0}{below right}{B} \pt{8,4}{above right}{C}
+  \pt{0,4}{above left}{D} \pt{4,0}{below}{I} \pt{8,2}{right}{J} \pt{4,4}{above}{K}
+\end{tikzpicture}
+\end{minipage}
+
+\end{methodebox}
+
+\afaire{exercices 29 à 31}
+
+\end{document}
