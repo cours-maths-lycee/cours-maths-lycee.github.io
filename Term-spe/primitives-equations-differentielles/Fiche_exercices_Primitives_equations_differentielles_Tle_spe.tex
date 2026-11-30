@@ -1,0 +1,805 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.0}
+\documentclass[a4paper,10pt]{article}
+\makeatletter
+\newif\iflycee@niveaux
+\lycee@niveauxtrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.6cm}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\footnotesize Page \thepage{} / \pageref{LastPage}}
+
+\newcommand{\titrefiche}[2]{%
+  \begin{center}
+    \Large\textbf{#1}\\[2pt]
+    \large\textbf{#2}\\[2pt]
+  \end{center}
+  \vspace{0.10cm}}
+
+\setlength{\columnseprule}{0.4pt}
+\setlength{\columnsep}{15pt}
+\renewcommand{\columnseprulecolor}{\color{black!45}}
+\setlength{\multicolsep}{2pt}
+
+\newcounter{partiefiche}
+\renewcommand{\thepartiefiche}{\Roman{partiefiche}}
+\newif\ifapresbandeau
+\newcommand{\lycee@bandeau}[1]{%
+  \par\penalty-600
+  \vspace{0.08cm}%
+  \noindent\colorbox{coulPart}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \color{white}\bfseries\raggedright\strut#1\strut}}%
+  \nopagebreak\par\nopagebreak
+  \vspace{0.06cm}\nopagebreak
+  \apresbandeautrue}
+\newcommand{\partiefiche}[1]{%
+  \refstepcounter{partiefiche}%
+  \lycee@bandeau{\signet{1}{\thepartiefiche{} --- #1}\thepartiefiche{} --- #1}}
+\newcommand{\partiefichesansnum}[1]{\lycee@bandeau{\signet{1}{#1}#1}}
+
+\newcounter{exo}
+\newlength{\espaceexo}\setlength{\espaceexo}{7pt}
+\newlength{\espacetitre}\setlength{\espacetitre}{2pt}
+\newcommand{\exo}[1][\relax]{%
+  \par
+  \ifapresbandeau\apresbandeaufalse\else\penalty-150\addvspace{\espaceexo}\fi
+  \refstepcounter{exo}%
+  \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+  \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+  \ifx\relax#1\relax\else\textbf{ : #1}\fi
+  \par\nopagebreak\vspace{\espacetitre}\nopagebreak
+  \ignorespaces}
+
+\setlist[enumerate]{nosep,leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[itemize]{nosep,leftmargin=*,topsep=2pt}
+\newcommand{\choix}[3]{\par\hspace*{1em}%
+  \makebox[0.3\linewidth][l]{a) #1}\makebox[0.3\linewidth][l]{b) #2}c) #3}
+\newcommand{\deux}[2]{\par\hspace*{0.6em}%
+  \makebox[0.48\linewidth][l]{#1}#2}
+\newcommand{\trois}[3]{\par\hspace*{0.6em}%
+  \makebox[0.32\linewidth][l]{#1}\makebox[0.32\linewidth][l]{#2}#3}
+
+  \renewcommand{\exo}[1][\relax]{%
+    \ifapresbandeau\apresbandeaufalse\else\par\penalty-150\fi
+    \refstepcounter{exo}%
+    \vspace{0.05cm}%
+    \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+    \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+    \ifx\relax#1\relax\else\textbf{ : #1}\fi%
+    \par\nopagebreak
+    \ignorespaces}
+  \newcommand{\rappel}[1]{%
+    \par\vspace{0.06cm}\nopagebreak
+    \noindent\fcolorbox{black!35}{black!5}{%
+      \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+        \small\textbf{Rappel.} #1}}%
+    \par\vspace{0.06cm}\nopagebreak}
+  \setlist[enumerate]{nosep,leftmargin=*}
+  \setlist[itemize]{nosep,leftmargin=*}
+  \setlength{\multicolsep}{3pt plus 1pt minus 1pt}
+  \setlength{\premulticols}{10pt}
+  \setlength{\postmulticols}{10pt}
+  \newlist{expr}{enumerate}{1}
+  \setlist[expr]{label={\Alph*\ $=$},nosep,leftmargin=*,itemsep=0pt}
+
+\renewenvironment{center}{\par\addvspace{3pt}\centering}{\par\addvspace{3pt}}
+\formulesserrees
+\AtBeginDocument{\formulesserrees}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\setlength{\parskip}{0pt}
+
+\RequirePackage{ragged2e}
+\setlength{\RaggedRightRightskip}{0pt plus 1fil}
+\AtBeginDocument{\RaggedRight\binoppenalty=10000 \relpenalty=10000 }
+\g@addto@macro\@parboxrestore{\RaggedRight}
+\makeatother
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.7cm,headheight=12pt}
+
+\newcommand{\e}{\mathrm{e}}
+
+\newtcblisting{python}{%
+  listing only,enhanced,breakable,
+  colback=black!3,colframe=black!35,boxrule=0.5pt,arc=1pt,
+  left=6pt,right=6pt,top=2pt,bottom=2pt,
+  listing options={language=Python,basicstyle=\ttfamily\small,
+    keywordstyle=\color{coulMeth}\bfseries,columns=fullflexible,
+    keepspaces=true,showstringspaces=false,aboveskip=0pt,belowskip=0pt}}
+
+\begin{document}
+\titrefiche{Terminale spécialité --- Primitives et équations différentielles}{Fiche d'exercices du chapitre}
+
+\begin{multicols}{2}\raggedcolumns
+
+\partiefiche{Équations différentielles et primitives}
+
+\exo[Vérifier une primitive]
+Pour chaque cas, montrer que la seconde fonction est une primitive de la première
+sur l'intervalle indiqué.
+\begin{enumerate}[label=\alph*)]
+  \item $f(x)=4x^{3}-6x+1$ et $F(x)=x^{4}-3x^{2}+x+7$, sur $\R$.
+  \item $g(x)=\dfrac{3}{x}+2x$ et $G(x)=3\ln(x)+x^{2}$, sur $\intoo{0}{+\infty}$.
+  \item $h(x)=(2x+1)\e^{x}$ et $H(x)=(2x-1)\e^{x}$, sur $\R$.
+  \item $k(x)=\dfrac{1-\ln(x)}{x^{2}}$ et $K(x)=\dfrac{\ln(x)}{x}$, sur
+        $\intoo{0}{+\infty}$.
+\end{enumerate}
+
+\exo[Vérifier une solution]
+Pour chaque cas, montrer que la fonction, définie sur $\R$, est solution sur $\R$
+de l'équation différentielle indiquée.
+\begin{enumerate}[label=\alph*)]
+  \item $g(x)=3\e^{4x}$ \quad et \quad $(E_{1})\colon y'=4y$.
+  \item $h(x)=2\e^{-x}+5$ \quad et \quad $(E_{2})\colon y'=-y+5$.
+  \item $k(x)=x\e^{2x}$ \quad et \quad $(E_{3})\colon y'=2y+\e^{2x}$.
+  \item $m(x)=4-4\e^{-0{,}5x}$ \quad et \quad $(E_{4})\colon 2y'+y=4$.
+\end{enumerate}
+
+\exo[Chercher une solution affine]
+On considère l'équation différentielle $(E)\colon y'=2y-4x$.
+\begin{enumerate}
+  \item La fonction $f$ définie sur $\R$ par $f(x)=2x$ est-elle solution de $(E)$ ?
+  \item Soit $a$ et $b$ deux nombres réels et $g$ la fonction définie sur $\R$ par
+        $g(x)=ax+b$. Montrer que $g$ est solution de $(E)$ si, et seulement si, pour
+        tout nombre réel $x$, $(2a-4)x+2b-a=0$.
+  \item On admet qu'une expression $px+q$ est nulle pour tout nombre réel $x$ si, et
+        seulement si, $p=0$ et $q=0$. En déduire les valeurs de $a$ et $b$.
+  \item Montrer que la fonction $h$ définie sur $\R$ par $h(x)=2x+1+3\e^{2x}$ est
+        aussi solution de $(E)$.
+\end{enumerate}
+
+\partiefiche{Ensemble des primitives, condition initiale}
+
+\exo[Primitive qui vérifie une condition]
+Soit la fonction $f$ définie sur $\R$ par $f(x)=x\e^{x}$.
+\begin{enumerate}
+  \item Montrer que la fonction $F$ définie sur $\R$ par $F(x)=(x-1)\e^{x}$ est une
+        primitive de $f$ sur $\R$.
+  \item En déduire toutes les primitives de $f$ sur $\R$.
+  \item Déterminer la primitive $G$ de $f$ sur $\R$ telle que $G(0)=3$.
+  \item Déterminer la primitive $H$ de $f$ sur $\R$ telle que $H(1)=2$.
+\end{enumerate}
+
+\exo[Primitives d'une même fonction]
+Soit les fonctions $F$, $G$ et $H$ définies sur $\intoo{0}{+\infty}$ par
+\begin{center}
+$F(x)=\ln(3x)$ \qquad $G(x)=2+\ln(x)$ \qquad $H(x)=1-\ln\left(\dfrac{\e}{x}\right)$.
+\end{center}
+\begin{enumerate}
+  \item Calculer $F'(x)$, $G'(x)$ et $H'(x)$.
+  \item Écrire une phrase utilisant le mot « primitive » qui traduit le résultat de
+        la question 1.
+  \item Montrer que $F(x)-G(x)$ ne dépend pas de $x$, et donner sa valeur.
+  \item Déterminer la primitive $K$ de $x\longmapsto\dfrac{1}{x}$ sur
+        $\intoo{0}{+\infty}$ qui s'annule en $\e$.
+  \item Par quelle transformation obtient-on la courbe de $G$ à partir de celle de
+        la fonction $\ln$ ?
+\end{enumerate}
+
+\exo[Une primitive lue sur un graphique]
+\begin{minipage}[t]{0.52\linewidth}\raggedright
+La courbe $\Cf$ ci-contre représente une fonction $f$ définie sur $\intff{-3}{3}$.
+Elle coupe l'axe des abscisses aux points d'abscisses $-2$ et $2$.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\linewidth}\centering\vspace{-2pt}
+\begin{tikzpicture}[x=0.42cm,y=0.42cm]
+  \repere{-3}{-3}{3}{3}
+  \gradx{-2,-1,1,2} \grady{-2,-1,1,2}
+  \draw[coulCourbe,line width=1.1pt,domain=-3:3,samples=60] plot (\x,{2-0.5*\x*\x});
+  \path (-2,0) node[croix]{} (2,0) node[croix]{} (0,2) node[croix]{};
+  \node[coulCourbe,font=\footnotesize] at (2.3,1.6) {$\Cf$};
+\end{tikzpicture}
+\end{minipage}
+\begin{enumerate}
+  \item Dresser le tableau de signes de $f$ sur $\intff{-3}{3}$.
+  \item En déduire le sens de variation d'une primitive $F$ de $f$ sur
+        $\intff{-3}{3}$.
+  \item $F$ est la primitive de $f$ telle que $F(0)=0$. Sans calculer $F(2)$, dire
+        si $F(2)$ est positif ou négatif.
+  \item On admet que, pour tout $x\in\intff{-3}{3}$, $f(x)=2-\dfrac{1}{2}x^{2}$.
+        Montrer que $F(x)=2x-\dfrac{x^{3}}{6}$, puis calculer $F(2)$.
+\end{enumerate}
+
+\partiefiche{Primitives des fonctions de référence}
+
+\exo[Avec le tableau des primitives]
+Pour chaque fonction, déterminer une primitive sur l'intervalle indiqué.
+\begin{enumerate}[label=\alph*)]
+  \item $f(x)=8x^{3}-6x^{2}+2x-5$ \quad sur $\R$.
+  \item $g(x)=\dfrac{1}{2}x^{3}-x$ \quad sur $\R$.
+  \item $h(x)=\dfrac{6}{x^{2}}+1$ \quad sur $\intoo{0}{+\infty}$.
+  \item $k(x)=\dfrac{7}{x}-2$ \quad sur $\intoo{0}{+\infty}$.
+  \item $m(x)=\dfrac{5}{\sqrt{x}}+4\e^{x}$ \quad sur $\intoo{0}{+\infty}$.
+  \item $n(x)=3-\dfrac{4}{x^{3}}$ \quad sur $\intoo{0}{+\infty}$.
+\end{enumerate}
+
+\exo[Transformer avant de primitiver]
+Pour chaque fonction, définie sur l'intervalle indiqué, écrire l'expression comme une
+somme de termes du tableau, puis déterminer une primitive.
+\begin{enumerate}[label=\alph*)]
+  \item $f(x)=(2x+1)(x-3)$ \quad sur $\R$.
+  \item $g(x)=\dfrac{x^{2}+3}{x^{2}}$ \quad sur $\intoo{0}{+\infty}$.
+  \item $h(x)=\dfrac{x^{2}-3x+2}{x^{2}}$ \quad sur $\intoo{0}{+\infty}$.
+  \item $k(x)=\dfrac{(x+1)^{2}}{x}$ \quad sur $\intoo{0}{+\infty}$.
+\end{enumerate}
+
+\exo[Un vélo électrique qui accélère]
+Une cycliste roule à $2$~m/s sur un vélo électrique, puis accélère. Pendant les dix
+secondes qui suivent, sa vitesse à l'instant $t$ (en secondes) est
+$v(t)=0{,}5t+2$ (en m/s). On note $d(t)$ la distance parcourue (en mètres) depuis
+l'instant $t=0$ ; la fonction $d$ est une primitive de $v$ sur $\intff{0}{10}$.
+\begin{enumerate}
+  \item Justifier que $d(0)=0$, puis déterminer $d(t)$ pour tout $t\in\intff{0}{10}$.
+  \item Quelle distance la cycliste parcourt-elle en $10$~secondes ?
+  \item Au bout de combien de secondes a-t-elle parcouru $21$~m ?
+  \item Quelle est sa vitesse moyenne sur ces $10$~secondes ?
+\end{enumerate}
+
+\exo[Une fusée à eau]
+Un club de sciences lance une fusée à eau verticalement depuis un toit-terrasse situé
+à $20$~m du sol. On néglige les frottements. À l'instant $t$ (en secondes), sa
+vitesse verticale est $v(t)=15-10t$ (en m/s), pour $t\in\intff{0}{4}$, et son
+altitude $h(t)$ (en mètres) vérifie $h'(t)=v(t)$.
+\begin{enumerate}
+  \item Pourquoi faut-il connaître la hauteur du toit pour déterminer $h$ ?
+  \item Montrer que, pour tout $t\in\intff{0}{4}$, $h(t)=-5t^{2}+15t+20$.
+  \item Étudier le signe de $v(t)$ et en déduire le sens de variation de $h$.
+  \item Quelle est l'altitude maximale atteinte par la fusée ?
+  \item À quel instant la fusée touche-t-elle le sol ?
+\end{enumerate}
+
+\partiefiche{Primitives et fonctions composées}
+
+\exo[Exponentielles composées]
+Pour chaque fonction, définie sur $\R$, déterminer une primitive sur $\R$.
+\begin{enumerate}[label=\alph*)]
+  \item $f(x)=\e^{2x+5}$
+  \item $g(x)=4\e^{-0{,}5x}$
+  \item $h(x)=x\e^{-x^{2}}$
+  \item $k(x)=(2x+3)\e^{x^{2}+3x}$
+  \item $m(x)=6x^{2}\e^{2x^{3}}$
+\end{enumerate}
+
+\exo[Puissances d'une fonction]
+Pour chaque fonction, définie sur l'intervalle indiqué, reconnaître la forme
+$u'u^{n}$, puis déterminer une primitive.
+\begin{enumerate}[label=\alph*)]
+  \item $f(x)=(3x+1)^{4}$ \quad sur $\R$.
+  \item $g(x)=2x\left(x^{2}+5\right)^{3}$ \quad sur $\R$.
+  \item $h(x)=(x-1)\left(x^{2}-2x+7\right)^{2}$ \quad sur $\R$.
+  \item $k(x)=\dfrac{\ln(x)}{x}$ \quad sur $\intoo{0}{+\infty}$.
+  \item $m(x)=\e^{2x}\left(\e^{2x}+1\right)^{3}$ \quad sur $\R$.
+\end{enumerate}
+
+\exo[Quotients et racines]
+Pour chaque fonction, définie sur l'intervalle indiqué, déterminer une primitive.
+\begin{enumerate}[label=\alph*)]
+  \item $f(x)=\dfrac{2x}{x^{2}+1}$ \quad sur $\R$.
+  \item $g(x)=\dfrac{3}{3x+2}$ \quad sur $\intoo{-\frac{2}{3}}{+\infty}$.
+  \item $h(x)=\dfrac{1}{2x-5}$ \quad sur $\intoo{\frac{5}{2}}{+\infty}$.
+  \item $k(x)=\dfrac{4x}{\left(x^{2}+3\right)^{2}}$ \quad sur $\R$.
+  \item $m(x)=\dfrac{x}{\sqrt{x^{2}+9}}$ \quad sur $\R$.
+  \item $n(x)=\dfrac{\e^{x}}{\e^{x}+1}$ \quad sur $\R$.
+\end{enumerate}
+
+\exo[Écrire autrement avant de primitiver]
+\begin{enumerate}
+  \item Soit la fonction $h$ définie sur $\intoo{-2}{+\infty}$ par
+        $h(x)=\dfrac{3x+7}{x+2}$.
+  \begin{enumerate}[label=\alph*)]
+    \item Vérifier que, pour tout nombre réel $x>-2$, $h(x)=3+\dfrac{1}{x+2}$.
+    \item Déterminer la primitive $H$ de $h$ sur $\intoo{-2}{+\infty}$ telle que
+          $H(-1)=0$.
+  \end{enumerate}
+  \item Soit la fonction $k$ définie sur $\R$ par $k(x)=\dfrac{4\e^{x}+9}{\e^{x}+3}$.
+  \begin{enumerate}[label=\alph*)]
+    \item Vérifier que, pour tout nombre réel $x$, $k(x)=3+\dfrac{\e^{x}}{\e^{x}+3}$.
+    \item Déterminer la primitive $K$ de $k$ sur $\R$ telle que $K(0)=0$.
+  \end{enumerate}
+\end{enumerate}
+
+\exo[Vrai ou faux ?]
+Pour chaque affirmation, dire si elle est vraie ou fausse, en justifiant.
+\begin{enumerate}
+  \item La fonction $x\longmapsto\e^{x^{2}}$ est une primitive sur $\R$ de la
+        fonction $x\longmapsto\e^{x^{2}}$.
+  \item Les fonctions $F$ et $G$ définies sur $\R$ par $F(x)=(x+1)^{2}$ et
+        $G(x)=x^{2}+2x$ sont des primitives d'une même fonction.
+  \item La fonction $x\longmapsto\ln\left(x^{2}+1\right)+5$ est une primitive sur $\R$
+        de la fonction $x\longmapsto\dfrac{2x}{x^{2}+1}$.
+  \item La primitive sur $\intoo{0}{+\infty}$ de $x\longmapsto\dfrac{1}{x^{2}}$ qui
+        s'annule en $1$ est la fonction $x\longmapsto 1-\dfrac{1}{x}$.
+  \item Toute primitive sur $\R$ de la fonction $x\longmapsto\e^{-x}$ est décroissante
+        sur $\R$.
+\end{enumerate}
+
+\partiefiche{L'équation différentielle $y'=ay$}
+
+\exo[Résoudre et utiliser une condition]
+Pour chaque équation différentielle, déterminer ses solutions sur $\R$, puis la
+solution qui vérifie la condition indiquée, et étudier son sens de variation sur $\R$.
+\begin{enumerate}[label=\alph*)]
+  \item $y'=3y$, \quad solution $f$ telle que $f(0)=-2$.
+  \item $4y'+y=0$, \quad solution $g$ telle que $g(4)=2$.
+  \item $y'-5y=0$, \quad solution $h$ telle que $h(1)=\e$.
+  \item $3y'+2y=0$, \quad solution $k$ telle que $k(-3)=-1$.
+\end{enumerate}
+
+\exo[Une condition sur la dérivée]
+\begin{enumerate}
+  \item La fonction $f$ est la solution sur $\R$ de l'équation $y'=3y$ telle que
+        $f'(1)=6$. Justifier que $f(1)=2$, puis déterminer $f(x)$.
+  \item Soit la fonction $g$ définie sur $\R$ par $g(x)=5\e^{-2x}$. Déterminer
+        l'équation différentielle de la forme $y'=ay$ dont $g$ est solution.
+  \item La fonction $h$ est la solution sur $\R$ de l'équation $2y'+5y=0$ telle que
+        $h'(0)=10$. Déterminer $h(x)$.
+\end{enumerate}
+
+\exo[Le son d'une guitare]
+On pince une corde de guitare. La puissance du son émis, de $80$~watts au départ,
+diminue avec le temps $t$ (en secondes). On note $P(t)$ cette puissance (en watts)
+$t$ secondes après le pincement. Le son s'affaiblit à une vitesse proportionnelle à
+sa puissance, avec un coefficient de proportionnalité égal à $-0{,}15$.
+\begin{enumerate}
+  \item Écrire l'équation différentielle dont la fonction $P$ est solution.
+  \item Montrer que, pour tout $t\geq 0$, $P(t)=80\e^{-0{,}15t}$.
+  \item Quelle est la puissance du son $3$~secondes après le pincement ? Arrondir au
+        watt.
+  \item Au bout de combien de temps la puissance a-t-elle diminué de moitié ? Donner
+        la valeur exacte, puis une valeur approchée au centième.
+  \item Déterminer la limite de $P$ en $+\infty$ et l'interpréter.
+\end{enumerate}
+
+\exo[Une culture de levures]
+Dans un laboratoire, on cultive des levures. On note $N(t)$ le nombre de levures (en
+milliers) au bout de $t$ heures. On admet que la fonction $N$ est solution sur
+$\intfo{0}{+\infty}$ d'une équation différentielle $y'=ay$, avec $a$ un nombre réel,
+et que $N(0)=2$ et $N(3)=16$.
+\begin{enumerate}
+  \item Montrer que, pour tout $t\geq 0$, $N(t)=2\e^{at}$.
+  \item Montrer que $a=\ln(2)$.
+  \item Au bout de combien d'heures la culture dépasse-t-elle un million de levures ?
+  \item Pour tout $n\in\N$, on pose $u_{n}=N(n)$. Montrer que la suite $(u_{n})$ est
+        géométrique, et donner sa raison.
+\end{enumerate}
+
+\partiefiche{L'équation différentielle $y'=ay+b$}
+
+\exo[Résoudre $y'=ay+b$]
+Pour chaque équation différentielle, déterminer la solution particulière constante,
+puis les solutions sur $\R$, et enfin la solution qui vérifie la condition indiquée.
+\begin{enumerate}[label=\alph*)]
+  \item $y'=2y-6$, \quad solution $f$ telle que $f(0)=5$.
+  \item $y'=-0{,}5y+4$, \quad solution $g$ telle que $g(0)=0$.
+  \item $y'+3y=12$, \quad solution $h$ telle que $h(0)=1$.
+  \item $2y'-y=3$, \quad solution $k$ telle que $k(2)=\e-3$.
+\end{enumerate}
+
+\exo[Le vocabulaire des équations différentielles]
+On considère l'équation différentielle $(E)\colon y'=-4y+2$.
+\begin{enumerate}
+  \item Quel est le second membre de $(E)$ ? Un élève répond « $-4y+2$ » :
+        expliquer son erreur en une phrase.
+  \item Écrire l'équation homogène $(E_{0})$ associée à $(E)$, et donner sa solution
+        générale.
+  \item Montrer que la fonction constante $x\longmapsto\dfrac{1}{2}$ est une
+        solution particulière de $(E)$.
+  \item Montrer qu'une fonction $f$ dérivable sur $\R$ est solution de $(E)$ si, et
+        seulement si, la fonction $x\longmapsto f(x)-\dfrac{1}{2}$ est solution de
+        $(E_{0})$.
+  \item En déduire la solution générale de $(E)$. Expliquer en une phrase complète la
+        différence entre « une solution particulière de $(E)$ » et « la solution
+        générale de $(E)$ ».
+\end{enumerate}
+
+\exo[Un gâteau qui refroidit]
+Un gâteau sort du four à $180$~°C dans une cuisine à $20$~°C. On note $\theta(t)$ sa
+température (en °C) au bout de $t$ minutes. On admet que $\theta$ est dérivable sur
+$\intfo{0}{+\infty}$ et que, pour tout $t\geq 0$,
+$\theta'(t)=-0{,}1\left(\theta(t)-20\right)$.
+\begin{enumerate}
+  \item Montrer que $\theta$ est solution de l'équation différentielle
+        $(E)\colon y'=-0{,}1y+2$.
+  \item Résoudre $(E)$, puis montrer que, pour tout $t\geq 0$,
+        $\theta(t)=160\e^{-0{,}1t}+20$.
+  \item Étudier le sens de variation de $\theta$ sur $\intfo{0}{+\infty}$.
+  \item Déterminer la limite de $\theta$ en $+\infty$ et l'interpréter.
+  \item On démoule le gâteau quand sa température descend à $40$~°C. Au bout de
+        combien de minutes peut-on le démouler ?
+\end{enumerate}
+
+\exo[Un saut en parachute]
+Une parachutiste ouvre son parachute alors qu'elle descend à $50$~m/s. Sa vitesse
+$v(t)$ (en m/s), $t$ secondes après l'ouverture, vérifie $80v'+200v=800$ (masse de
+$80$~kg, freinage du parachute, pesanteur), et $v(0)=50$.
+\begin{enumerate}
+  \item Montrer que $v$ est solution de l'équation $(E)\colon y'=-2{,}5y+10$.
+  \item Déterminer les solutions de $(E)$ sur $\intfo{0}{+\infty}$.
+  \item Montrer que, pour tout $t\geq 0$, $v(t)=46\e^{-2{,}5t}+4$.
+  \item Déterminer la limite de $v$ en $+\infty$ et l'interpréter (« vitesse limite »).
+  \item Au bout de combien de secondes la vitesse descend-elle à $5$~m/s ? Arrondir
+        au dixième.
+\end{enumerate}
+
+\exo[La charge d'un condensateur]
+Dans un circuit électrique, la tension $u(t)$ (en volts) aux bornes d'un condensateur,
+$t$ secondes après la fermeture du circuit, vérifie $0{,}5u'+u=12$ et $u(0)=0$.
+\begin{enumerate}
+  \item Écrire l'équation $0{,}5y'+y=12$ sous la forme $y'=ay+b$.
+  \item Montrer que, pour tout $t\geq 0$, $u(t)=12-12\e^{-2t}$.
+  \item Déterminer la limite $U$ de $u$ en $+\infty$.
+  \item On note $\tau=0{,}5$~s. Quel pourcentage de $U$ la tension atteint-elle au
+        bout de $\tau$ secondes ? de $5\tau$ secondes ? Arrondir à l'unité.
+  \item Déterminer une équation de la tangente $(T_{0})$ à la courbe de $u$ au point
+        d'abscisse $0$, et vérifier qu'elle passe par le point de coordonnées
+        $(\tau\,;U)$.
+\end{enumerate}
+
+\partiefiche{L'équation différentielle $y'=ay+f$}
+
+\exo[Avec une solution particulière]
+Pour chaque équation différentielle : montrer que la fonction indiquée, définie sur
+$\R$, est une solution particulière ; en déduire les solutions sur $\R$ ; déterminer
+la solution qui vérifie la condition indiquée.
+\begin{enumerate}[label=\alph*)]
+  \item $(E_{1})\colon y'=2y+3\e^{-x}$, \quad $g(x)=-\e^{-x}$, \quad solution $h$
+        telle que $h(0)=1$.
+  \item $(E_{2})\colon y'=-y+2x+1$, \quad $k(x)=2x-1$, \quad solution $m$ telle que
+        $m(0)=0$.
+\end{enumerate}
+
+\exo[Chercher une solution particulière]
+On considère l'équation différentielle $(E)\colon y'+3y=(4x+4)\e^{-x}$.
+\begin{enumerate}
+  \item Soit $a$ et $b$ deux nombres réels et $g$ la fonction définie sur $\R$ par
+        $g(x)=(ax+b)\e^{-x}$. Montrer que $g$ est solution de $(E)$ si, et seulement
+        si, pour tout nombre réel $x$, $2ax+a+2b=4x+4$. En déduire $a$ et $b$.
+  \item Montrer qu'une fonction $f$ est solution de $(E)$ si, et seulement si, $f-g$
+        est solution de l'équation homogène $(E_{0})\colon y'+3y=0$.
+  \item Déterminer la solution générale de $(E_{0})$.
+  \item En déduire la solution générale de $(E)$.
+  \item Déterminer la solution $f$ de $(E)$ telle que $f(0)=0$.
+\end{enumerate}
+
+\exo[Une solution particulière polynomiale]
+On considère l'équation différentielle $(E)\colon y'=y-x^{2}$.
+\begin{enumerate}
+  \item Déterminer trois nombres réels $a$, $b$ et $c$ tels que la fonction $g$
+        définie sur $\R$ par $g(x)=ax^{2}+bx+c$ soit solution de $(E)$.
+  \item En déduire la solution générale de $(E)$.
+  \item Déterminer la solution $f$ de $(E)$ telle que $f(0)=1$.
+  \item Déterminer la limite de $f$ en $+\infty$, puis en $-\infty$.
+\end{enumerate}
+
+\partiefichesansnum{Exercices type bac}
+
+\exo[D'après bac 2026, Métropole]
+On étudie le fonctionnement d'un système de chauffage installé dans une pièce. Ce
+système se déclenche automatiquement dès que la température de la pièce est inférieure
+ou égale à $18$~°C, et s'éteint lorsqu'elle atteint $20$~°C.
+
+\smallskip
+\textbf{Partie A : phase de chauffage.} Pour une température de la pièce variant de
+$18$~°C à $20$~°C, le système de chauffage fonctionne en continu. Dans cette partie, on
+modélise la température de la pièce, en degré Celsius, à l'instant $t$, exprimé en
+dizaines de minutes, par une fonction $T$ définie sur $\intfo{0}{+\infty}$. On admet
+que la fonction $T$ est dérivable sur $\intfo{0}{+\infty}$ et solution de l'équation
+différentielle $(E)\colon y'=-0{,}035y+0{,}91$, où $y$ est une fonction de la variable
+$t$. Au début de l'étude, la température de la pièce est de $18$~°C, donc $T(0)=18$.
+\begin{enumerate}
+  \item Donner les solutions de l'équation différentielle $(E)$ sur
+        $\intfo{0}{+\infty}$.
+  \item En déduire que, pour tout $t\in\intfo{0}{+\infty}$, $T(t)=26-8\e^{-0{,}035t}$.
+  \item Selon ce modèle, déterminer au bout de combien de temps la pièce atteindra la
+        température de $20$~°C. On exprimera le résultat en heures et minutes, arrondi
+        à la minute.
+  \item Si une panne du système l'empêche de s'éteindre lorsque la température
+        atteint $20$~°C, la température de la pièce pourra-t-elle dépasser $28$~°C
+        selon ce modèle ? Justifier.
+\end{enumerate}
+
+\textbf{Partie B : phase de refroidissement.} Lorsque la pièce atteint $20$~°C, le
+système s'éteint et la pièce refroidit. On modélise la température de la pièce par la
+suite $(u_{n})$ définie par $u_{0}=20$ et, pour tout $n\in\N$,
+$u_{n+1}=0{,}965u_{n}+0{,}35+0{,}07\e^{-0{,}1n}$, où $n$ est le temps écoulé en
+dizaines de minutes.
+\begin{enumerate}
+  \item Montrer que $u_{1}=19{,}72$.
+  \item Montrer par récurrence que, pour tout $n\in\N$, $u_{n}>10$.
+\end{enumerate}
+On admet que la suite $(u_{n})$ est décroissante.
+\begin{enumerate}[resume]
+  \item En déduire que la suite $(u_{n})$ est convergente.
+  \item On note $\ell$ la limite de la suite $(u_{n})$.
+  \begin{enumerate}[label=\alph*)]
+    \item Justifier que $\ell$ est solution de l'équation $x=0{,}965x+0{,}35$.
+    \item Déterminer $\ell$ et interpréter le résultat dans le contexte.
+  \end{enumerate}
+  \item Le système se remet en marche dès que la température de la pièce est
+        inférieure ou égale à $18$~°C.
+  \begin{enumerate}[label=\alph*)]
+    \item Recopier et compléter les lignes 4, 5 et 6 du programme Python ci-dessous,
+          afin qu'il renvoie le nombre de dizaines de minutes à partir duquel le
+          système de chauffage se remettra en marche.
+    \item Déterminer ce temps, en dizaines de minutes.
+  \end{enumerate}
+\end{enumerate}
+\begin{python}
+def marche():
+    n = 0
+    u = 20
+    while ...... :
+        u = ......
+        n = ......
+    return n
+\end{python}
+
+\exo[D'après bac 2026, Métropole (septembre)]
+On peut traiter indépendamment les parties A et B.
+
+\smallskip
+\textbf{Partie A.} On considère l'équation différentielle
+$(E)\colon 2y'+3y=8\e^{-\frac{3}{2}t}$, où $y$ est une fonction de la variable $t$,
+définie et dérivable sur $\intfo{0}{+\infty}$.
+\begin{enumerate}
+  \item Résoudre sur $\intfo{0}{+\infty}$ l'équation différentielle
+        $(E')\colon 2y'+3y=0$.
+  \item Soit $f$ la fonction définie sur $\intfo{0}{+\infty}$ par
+        $f(t)=4t\e^{-\frac{3}{2}t}$. On admet que $f$ est une solution de $(E)$. Soit
+        $g$ une fonction définie et dérivable sur $\intfo{0}{+\infty}$. Démontrer que
+        « $g$ est solution de $(E)$ » équivaut à « $g-f$ est solution de $(E')$ ».
+  \item En déduire toutes les solutions de l'équation différentielle $(E)$.
+  \item Déterminer toutes les solutions de $(E)$ qui s'annulent en $0$.
+\end{enumerate}
+
+\textbf{Partie B.} Un essai clinique est réalisé auprès de patients volontaires pour
+valider l'efficacité d'un médicament. Le patient avale un comprimé de $1$~mg, puis on
+étudie la quantité de médicament présente dans le sang. Cette quantité (en mg), en
+fonction du temps $t$ (en heures) écoulé après la prise, est modélisée par la fonction
+$f$ définie sur $\intfo{0}{+\infty}$ par $f(t)=4t\e^{-\frac{3}{2}t}$.
+\begin{enumerate}
+  \item Déterminer $\lim\limits_{t\to+\infty}f(t)$ et interpréter ce résultat.
+  \item
+  \begin{enumerate}[label=\alph*)]
+    \item Vérifier, en détaillant les calculs, que pour tout $t\geq 0$,
+          $f'(t)=(4-6t)\e^{-\frac{3}{2}t}$.
+    \item Étudier le signe de $f'(t)$ et en déduire le tableau de variations de $f$
+          sur $\intfo{0}{+\infty}$.
+    \item Au bout de combien de temps la quantité de médicament dans le sang est-elle
+          maximale ?
+  \end{enumerate}
+  \item Démontrer que l'équation $f(t)=0{,}5$ admet une unique solution $\alpha$ sur
+        $\intff{1}{3}$. Donner un encadrement de $\alpha$ à $10^{-2}$ près.
+  \item L'essai est favorable si $50\,\%$ de la quantité de médicament est éliminée
+        de l'organisme au plus tard $2$~heures après la prise du comprimé. Cette
+        condition est-elle réalisée ?
+\end{enumerate}
+
+\exo[D'après bac 2025, Centres étrangers]
+\textbf{Partie A.} On considère l'équation différentielle
+$(E_{1})\colon y'+0{,}48y=\dfrac{1}{250}$, où $y$ est une fonction de la variable $t$
+appartenant à l'intervalle $\intfo{0}{+\infty}$.
+\begin{enumerate}
+  \item Montrer que la fonction constante $h$ définie sur $\intfo{0}{+\infty}$ par
+        $h(t)=\dfrac{1}{120}$ est solution de $(E_{1})$.
+  \item Donner la forme générale des solutions de l'équation différentielle
+        $y'+0{,}48y=0$.
+  \item En déduire l'ensemble des solutions de $(E_{1})$.
+\end{enumerate}
+
+\textbf{Partie B.} On s'intéresse à l'évolution d'une population de bactéries dans un
+milieu de culture. À l'instant $t=0$, on introduit $30\,000$ bactéries dans le milieu.
+On note $p(t)$ la quantité de bactéries, en milliers d'individus, après un temps $t$,
+en heures : $p(0)=30$. On admet que la fonction $p$ est dérivable et strictement
+positive sur $\intfo{0}{+\infty}$, et qu'elle est solution de l'équation
+différentielle $(E_{2})\colon p'=\dfrac{1}{250}p\times(120-p)$. Soit $y$ la fonction
+strictement positive sur $\intfo{0}{+\infty}$ telle que, pour tout $t\geq 0$,
+$p(t)=\dfrac{1}{y(t)}$.
+\begin{enumerate}
+  \item Montrer que si $p$ est solution de $(E_{2})$, alors $y$ est solution de
+        $(E_{1})$.
+  \item On admet réciproquement que, si $y$ est une solution strictement positive de
+        $(E_{1})$, alors $p=\dfrac{1}{y}$ est solution de $(E_{2})$. Montrer que, pour
+        tout $t\geq 0$, $p(t)=\dfrac{120}{1+K\e^{-0{,}48t}}$, avec $K$ une constante
+        réelle.
+  \item En utilisant la condition initiale, déterminer la valeur de $K$.
+  \item Déterminer $\lim\limits_{t\to+\infty}p(t)$ et interpréter ce résultat.
+  \item Déterminer le temps nécessaire pour que la population dépasse $60\,000$
+        individus. On donnera une valeur arrondie en heures et minutes.
+\end{enumerate}
+
+\end{multicols}
+\end{document}
