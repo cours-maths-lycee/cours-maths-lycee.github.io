@@ -1,0 +1,832 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\iflycee@unecolonne
+\lycee@unecolonnetrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.8pt,arc=2pt,
+  left=6pt,right=6pt,top=8pt,bottom=5pt,
+  before skip=9pt,after skip=4pt,
+  coltitle=white,fonttitle=\bfseries\small,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+\newcounter{exo}
+\newtcolorbox{exercice}[1][]{exercice corrige,
+  phantom={\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+\geometry{top=1.8cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+\renewcommand{\lycee@pied}{\thepage}
+
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  before skip=8pt,after skip=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+
+\newcommand{\entetefiche}[2]{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.92\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.4pt,arc=3pt,halign=center,top=6pt,bottom=6pt]
+      {\large\bfseries\color{coulPart} CORRIGÉ --- FICHE D'EXERCICES}\\[3pt]
+      {\normalsize\bfseries #1}\\[2pt]
+      {\normalsize #2}
+    \end{tcolorbox}
+  \end{center}}
+
+\newcounter{partie}
+\newcommand{\partie}[1]{%
+  \stepcounter{partie}%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}\Roman{partie} --- #1\signet{1}{\Roman{partie} --- #1}
+  \end{tcolorbox}}
+\newcommand{\partiesansnum}[1]{%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}#1\signet{1}{#1}
+  \end{tcolorbox}}
+
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=3pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\newlist{expr}{enumerate}{1}
+\setlist[expr]{label={\Alph*\ $=$},leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\res}[1]{{\color{coulRep}#1}}
+\newcommand{\rem}[1]{\par\smallskip{\small\itshape\color{black!60}$\rightarrow$ #1}}
+\newenvironment{calculs}{\par\smallskip\noindent$\displaystyle\begin{aligned}[t]}%
+  {\end{aligned}$\par\smallskip}
+\newcommand{\justif}[1]{\quad\text{\small\itshape\color{black!60}#1}}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.6\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.37\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+
+\setlength{\parskip}{2pt}
+
+\makeatother
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\entete{Chapitre 5 --- Statistiques --- corrigé}{1\textsuperscript{re} mathématiques spécifiques}
+\let\casligne\cas
+\renewcommand{\cas}[1]{\casligne{#1}\par\nopagebreak}
+\let\partieligne\partie
+\renewcommand{\partie}[1]{\besoinplace{16\baselineskip}\partieligne{#1}}
+\BeforeBeginEnvironment{exo}{\besoinplace{10\baselineskip}}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{5pt}
+\pgfplotsset{
+  nuage/.style={
+    axis lines=left,axis line style={-{Stealth[length=2mm]}},
+    grid=major,major grid style={grille},
+    tick label style={font=\scriptsize},label style={font=\footnotesize},
+    every axis x label/.style={at={(axis description cs:1,0)},anchor=north east,yshift=-12pt},
+    every axis y label/.style={at={(axis description cs:0,1)},anchor=south west},
+    clip=false},
+}
+
+\begin{document}
+
+\entetefiche{Chapitre 5 --- Statistiques}{1\textsuperscript{re} mathématiques spécifiques}
+
+\partie{Nuage de points, point moyen}
+
+\begin{exo}[Des glaces au soleil]
+\cas{a)}
+\explique{On place les six points $(15\,;20)$, $(18\,;26)$, \ldots, $(30\,;56)$ ; les
+abscisses commencent à $12$~°C pour ne pas perdre de place.}{une croix par jour}
+\cas{b)}
+\begin{minipage}[c]{0.5\linewidth}\raggedright
+\begin{calculs}
+\overline{x} &= \dfrac{15+18+21+24+27+30}{6} &&\justif{températures}\\
+\overline{x} &= \dfrac{135}{6} &&\\
+\overline{x} &= 22{,}5 &&\\
+\overline{y} &= \dfrac{20+26+35+41+50+56}{6} &&\justif{glaces}\\
+\overline{y} &= \dfrac{228}{6} &&\\
+\overline{y} &= 38 &&
+\end{calculs}
+Le point moyen est \res{$G(22{,}5\,;38)$}, placé en rouge.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[nuage,x=0.333cm,y=0.07cm,xmin=12,xmax=32,ymin=0,ymax=62,
+  xtick={12,15,...,30},ytick={0,10,...,60},
+  xlabel={température (°C)},ylabel={glaces}]
+\addplot[only marks,mark=x,mark size=2.5pt,coulCourbe,thick] coordinates {
+  (15,20) (18,26) (21,35) (24,41) (27,50) (30,56)};
+\addplot[only marks,mark=+,mark size=3.5pt,red,thick] coordinates {(22.5,38)};
+\node[red,font=\footnotesize,above left] at (axis cs:22.5,38) {$G$};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\cas{c)}
+\explique{En A8 : \res{\texttt{=MOYENNE(A2:A7)}} ; en B8 :
+\res{\texttt{=MOYENNE(B2:B7)}}.}{les six valeurs de chaque colonne}
+\end{exo}
+
+\begin{exo}[Calculer des points moyens]
+\explique{On fait la moyenne des $x_i$, puis celle des $y_i$.}{somme divisée par le
+nombre de valeurs}
+\cas{a)}
+\begin{calculs}
+\overline{x} &= \dfrac{1+2+3+4}{4} &&\justif{$4$ valeurs}\\
+\overline{x} &= \dfrac{10}{4} = 2{,}5 &&\\
+\overline{y} &= \dfrac{5+9+12+14}{4} &&\\
+\overline{y} &= \dfrac{40}{4} = 10 &&
+\end{calculs}
+\explique{\res{$G(2{,}5\,;10)$}}{}
+\cas{b)}
+\begin{calculs}
+\overline{x} &= \dfrac{10+20+30+40+50}{5} &&\justif{$5$ valeurs}\\
+\overline{x} &= \dfrac{150}{5} = 30 &&\\
+\overline{y} &= \dfrac{7+4+6+3+5}{5} &&\\
+\overline{y} &= \dfrac{25}{5} = 5 &&
+\end{calculs}
+\explique{\res{$G(30\,;5)$}}{}
+\cas{c)}
+\begin{calculs}
+\overline{x} &= \dfrac{0+5+10+15}{4} &&\justif{$4$ valeurs}\\
+\overline{x} &= \dfrac{30}{4} = 7{,}5 &&\\
+\overline{y} &= \dfrac{120+135+140+165}{4} &&\\
+\overline{y} &= \dfrac{560}{4} = 140 &&
+\end{calculs}
+\explique{\res{$G(7{,}5\,;140)$}}{}
+\end{exo}
+
+\begin{exo}[Un ajustement affine est-il adapté ?]
+\explique{Nuage A : les points sont presque alignés ; \res{un ajustement affine est
+adapté}.}{on cherche une droite proche de tous les points}
+\explique{Nuage B : les points montent de plus en plus vite, sur une courbe ; \res{un
+ajustement affine n'est pas adapté}.}{aucune droite ne passe près de tous}
+\explique{Nuage C : les points sont dispersés, sans tendance ; \res{pas d'ajustement
+affine}.}{ni droite ni courbe}
+\explique{Pour le nuage B, une \res{suite géométrique} conviendrait mieux : sa croissance
+est exponentielle.}{chapitre 1}
+\end{exo}
+
+\begin{exo}[Une valeur effacée]
+\cas{a)}
+\begin{calculs}
+\overline{x} &= \dfrac{2+4+6+8}{4} &&\justif{les quatre rangs}\\
+\overline{x} &= \dfrac{20}{4} &&\\
+\overline{x} &= \res{5} &&
+\end{calculs}
+\explique{On retrouve bien l'abscisse de $G$.}{}
+\cas{b)}
+\explique{$\overline{y}=16$ et il y a $4$ valeurs, donc leur somme vaut $4\times 16=64$.}{la
+moyenne fois le nombre de valeurs donne la somme}
+\begin{calculs}
+\text{valeur effacée} &= 64-(10+14+22) &&\justif{on retire les trois valeurs connues}\\
+\text{valeur effacée} &= 64-46 &&\\
+\text{valeur effacée} &= \res{18} &&
+\end{calculs}
+\explique{Il y a eu $1\,800$ visiteurs le mois de rang $6$.}{centaines de visiteurs}
+\cas{c)}
+\explique{\res{\texttt{=MOYENNE(B2:B5)}}}{les quatre cellules B2 à B5}
+\end{exo}
+
+\partie{Ajustement affine au jugé, interpoler et extrapoler}
+
+\begin{exo}[La batterie d'un vélo]
+\cas{a)}
+\begin{calculs}
+a &= \dfrac{y_B-y_A}{x_B-x_A} &&\justif{coefficient directeur}\\
+a &= \dfrac{64-14}{60-10} &&\\
+a &= \dfrac{50}{50} = 1 &&\\
+1\times 10+b &= 14 &&\justif{$A(10\,;14)$ vérifie $y=x+b$}\\
+b &= 4 &&\justif{on retire $10$}
+\end{calculs}
+\explique{La droite $(AB)$ a pour équation \res{$y=x+4$}.}{on conclut par une phrase}
+\cas{b)}
+\begin{calculs}
+y &= 25+4 &&\justif{on remplace $x$ par $25$}\\
+y &= 29 &&
+\end{calculs}
+\explique{Environ \res{$29\,\%$} de la batterie ; $25$ est entre $10$ et $60$ : c'est une
+\res{interpolation}.}{dans les relevés}
+\cas{c)}
+\begin{calculs}
+y &= 120+4 &&\justif{on remplace $x$ par $120$}\\
+y &= 124 &&
+\end{calculs}
+\explique{Le modèle donne $124\,\%$ : c'est \res{impossible}, une batterie ne dépasse pas
+$100\,\%$. $120$~km est loin au-delà des relevés : l'extrapolation n'a plus de sens.}{on
+critique le modèle}
+\end{exo}
+
+\begin{exo}[Interpoler ou extrapoler ?]
+\cas{a)}
+\begin{calculs}
+y &= 3\times 5+20 = 35 &&\justif{rang $5$}\\
+y &= 3\times 12+20 = 56 &&\justif{rang $12$}
+\end{calculs}
+\explique{Rang $5$ : environ \res{$350$ bornes}, une \res{interpolation} ($5$ est entre $1$
+et $8$). Rang $12$ : environ \res{$560$ bornes}, une \res{extrapolation} ($12>8$).}{$y$ est
+en dizaines}
+\cas{b)}
+\explique{\res{L'estimation pour le rang $5$} est la plus fiable : elle reste dans la
+période des relevés.}{une extrapolation suppose que la tendance continue}
+\cas{c)}
+\explique{$500$ bornes, ce sont $50$ dizaines : on cherche $x$ tel que $y=50$.}{l'inconnue
+est le rang}
+\begin{calculs}
+3x+20 &= 50 &&\justif{on remplace $y$ par $50$}\\
+3x &= 30 &&\justif{on retire $20$}\\
+x &= 10 &&\justif{on divise par $3$}
+\end{calculs}
+\explique{La commune compterait $500$ bornes \res{l'année de rang $10$}.}{on répond dans le
+contexte}
+\end{exo}
+
+\begin{exo}[Un tournesol qui grandit]
+\cas{a)}
+\explique{On place les six points $(1\,;2{,}6)$, \ldots, $(6\,;5{,}1)$.}{$1$~cm par semaine
+et par décimètre}
+\cas{b)}
+\begin{calculs}
+y &= 0{,}5\times 0+2 = 2 &&\justif{pour $x=0$ : point $(0\,;2)$}\\
+y &= 0{,}5\times 8+2 = 6 &&\justif{pour $x=8$ : point $(8\,;6)$}
+\end{calculs}
+\explique{On trace $(D)$ en joignant les points \res{$(0\,;2)$ et $(8\,;6)$}.}{deux points
+éloignés, pour plus de précision}
+\cas{c)}\par\nopagebreak
+\begin{minipage}[c]{0.5\linewidth}\raggedright
+On trace l'horizontale d'ordonnée $6$ jusqu'à $(D)$, puis on descend : on lit $x=8$.
+\begin{calculs}
+0{,}5x+2 &= 6 &&\justif{on remplace $y$ par $6$}\\
+0{,}5x &= 4 &&\justif{on retire $2$}\\
+x &= 8 &&\justif{on divise par $0{,}5$}
+\end{calculs}
+Le tournesol mesurerait $6$~dm \res{après $8$ semaines}.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[nuage,x=0.8cm,y=0.8cm,xmin=0,xmax=8.6,ymin=0,ymax=6.6,
+  xtick={0,1,...,8},ytick={0,1,...,6},
+  xlabel={semaines},ylabel={hauteur (dm)}]
+\addplot[coulProp,thick,domain=0:8.4,samples=2] {0.5*x+2};
+\addplot[only marks,mark=x,mark size=2.5pt,coulCourbe,thick] coordinates {
+  (1,2.6) (2,2.9) (3,3.6) (4,3.9) (5,4.4) (6,5.1)};
+\draw[red,dashed,thick] (axis cs:0,6) -- (axis cs:8,6) -- (axis cs:8,0);
+\node[coulProp,font=\footnotesize,above left] at (axis cs:6.5,5.25) {$(D)$};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\end{exo}
+
+\begin{exo}[À vous de tracer]
+\cas{a)}
+\begin{calculs}
+\overline{x} &= \dfrac{1+2+3+4+5+6}{6} &&\\
+\overline{x} &= \dfrac{21}{6} = 3{,}5 &&\\
+\overline{y} &= \dfrac{3+5+6+9+10+12}{6} &&\\
+\overline{y} &= \dfrac{45}{6} = 7{,}5 &&
+\end{calculs}
+\explique{Le point moyen est \res{$G(3{,}5\,;7{,}5)$}.}{}
+\cas{b)}\par\nopagebreak
+\begin{minipage}[c]{0.5\linewidth}\raggedright
+Chacun trace sa droite. Une réponse possible : la droite qui passe par $G$ et par le
+point $P(1{,}5\,;3{,}5)$, avec à peu près autant de points de chaque côté.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[nuage,x=0.8cm,y=0.22cm,xmin=0,xmax=8.6,ymin=0,ymax=18,
+  xtick={0,1,...,8},ytick={0,2,...,16},
+  xlabel={rang},ylabel={visiteurs (centaines)}]
+\addplot[coulProp,thick,domain=0:8.3,samples=2] {2*x+0.5};
+\addplot[only marks,mark=x,mark size=2.5pt,coulCourbe,thick] coordinates {
+  (1,3) (2,5) (3,6) (4,9) (5,10) (6,12)};
+\addplot[only marks,mark=+,mark size=3.5pt,red,thick] coordinates {(3.5,7.5)};
+\node[red,font=\footnotesize,above left] at (axis cs:3.5,7.5) {$G$};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\cas{c)}
+\begin{calculs}
+a &= \dfrac{7{,}5-3{,}5}{3{,}5-1{,}5} &&\justif{avec $P$ et $G$}\\
+a &= \dfrac{4}{2} = 2 &&\\
+2\times 1{,}5+b &= 3{,}5 &&\justif{$P$ vérifie $y=2x+b$}\\
+b &= 0{,}5 &&
+\end{calculs}
+\explique{Avec cette droite : \res{$y=2x+0{,}5$}.}{votre équation peut être un peu
+différente}
+\cas{d)}
+\begin{calculs}
+y &= 2\times 8+0{,}5 &&\justif{on remplace $x$ par $8$}\\
+y &= 16{,}5 &&
+\end{calculs}
+\explique{Environ \res{$1\,650$ visiteurs} la semaine de rang $8$ (avec cette droite).}{c'est
+une extrapolation}
+\end{exo}
+
+\partie{Droite de Mayer}
+
+\begin{exo}[Des trajets partagés]
+\cas{a)}
+\begin{calculs}
+x_{G_1} &= \dfrac{1+2+3}{3} = 2 &&\justif{premier groupe : trois points}\\
+y_{G_1} &= \dfrac{4+7+7}{3} &&\\
+y_{G_1} &= \dfrac{18}{3} = 6 &&\\
+x_{G_2} &= \dfrac{4+5+6}{3} = 5 &&\justif{second groupe}\\
+y_{G_2} &= \dfrac{10+12+14}{3} &&\\
+y_{G_2} &= \dfrac{36}{3} = 12 &&
+\end{calculs}
+\explique{\res{$G_1(2\,;6)$ et $G_2(5\,;12)$}.}{on conclut par une phrase}
+\cas{b)}
+\begin{calculs}
+a &= \dfrac{12-6}{5-2} &&\justif{coefficient directeur de $(G_1G_2)$}\\
+a &= \dfrac{6}{3} = 2 &&\\
+2\times 2+b &= 6 &&\justif{$G_1$ vérifie $y=2x+b$}\\
+b &= 2 &&\justif{on retire $4$}
+\end{calculs}
+\explique{La droite de Mayer a pour équation \res{$y=2x+2$}.}{}
+\cas{c)}
+\begin{calculs}
+2\times 3{,}5+2 &= 9 &&\justif{on remplace $x$ par $\overline{x}=3{,}5$}
+\end{calculs}
+\explique{On trouve $\overline{y}=9$, donc \res{$G$ appartient à $(G_1G_2)$}.}{propriété 1}
+\cas{d)}
+\begin{calculs}
+y &= 2\times 8+2 &&\justif{on remplace $x$ par $8$}\\
+y &= 18 &&
+\end{calculs}
+\explique{Environ \res{$1\,800$ trajets} ; $8>6$ : c'est une \res{extrapolation}.}{$y$ est
+en centaines}
+\end{exo}
+
+\begin{exo}[Huit années de soleil]
+\cas{a)}
+\begin{calculs}
+\overline{x} &= \dfrac{1+2+\dots+8}{8} &&\\
+\overline{x} &= \dfrac{36}{8} = 4{,}5 &&\\
+\overline{y} &= \dfrac{12+15+17+20+24+26+29+33}{8} &&\\
+\overline{y} &= \dfrac{176}{8} = 22 &&
+\end{calculs}
+\explique{\res{$G(4{,}5\,;22)$}}{}
+\cas{b)}
+\begin{calculs}
+x_{G_1} &= \dfrac{1+2+3+4}{4} = 2{,}5 &&\justif{quatre premiers points}\\
+y_{G_1} &= \dfrac{12+15+17+20}{4} &&\\
+y_{G_1} &= \dfrac{64}{4} = 16 &&\\
+x_{G_2} &= \dfrac{5+6+7+8}{4} = 6{,}5 &&\justif{quatre derniers}\\
+y_{G_2} &= \dfrac{24+26+29+33}{4} &&\\
+y_{G_2} &= \dfrac{112}{4} = 28 &&
+\end{calculs}
+\explique{\res{$G_1(2{,}5\,;16)$ et $G_2(6{,}5\,;28)$}.}{}
+\cas{c)}
+\begin{calculs}
+a &= \dfrac{28-16}{6{,}5-2{,}5} &&\justif{coefficient directeur}\\
+a &= \dfrac{12}{4} = 3 &&\\
+3\times 2{,}5+b &= 16 &&\justif{$G_1$ vérifie $y=3x+b$}\\
+7{,}5+b &= 16 &&\\
+b &= 8{,}5 &&\justif{on retire $7{,}5$}
+\end{calculs}
+\explique{La droite de Mayer a pour équation \res{$y=3x+8{,}5$}.}{}
+\begin{calculs}
+3\times 4{,}5+8{,}5 &= 13{,}5+8{,}5 &&\justif{on remplace $x$ par $\overline{x}=4{,}5$}\\
+3\times 4{,}5+8{,}5 &= 22 &&
+\end{calculs}
+\explique{On trouve $\overline{y}=22$ : \res{$G$ appartient à la droite}.}{propriété 1}
+\cas{d)}
+\begin{calculs}
+y &= 3\times 10+8{,}5 &&\justif{on remplace $x$ par $10$}\\
+y &= 38{,}5 &&
+\end{calculs}
+\explique{Environ \res{$38{,}5$~MWh} l'année de rang $10$.}{c'est une extrapolation}
+\end{exo}
+
+\begin{exo}[Un club de randonnée]
+\cas{a)}
+\explique{$(D)$ a pour coefficient directeur $2{,}5$ : son équation s'écrit $y=2{,}5x+b$, et
+$G(4\,;30)$ la vérifie.}{on cherche $b$}
+\begin{calculs}
+2{,}5\times 4+b &= 30 &&\justif{on remplace $x$ par $4$ et $y$ par $30$}\\
+10+b &= 30 &&\\
+b &= 20 &&\justif{on retire $10$}
+\end{calculs}
+\explique{$(D)$ a bien pour équation \res{$y=2{,}5x+20$}.}{}
+\cas{b)}
+\begin{calculs}
+y &= 2{,}5\times 9+20 &&\justif{on remplace $x$ par $9$}\\
+y &= 22{,}5+20 &&\\
+y &= 42{,}5 &&
+\end{calculs}
+\explique{Environ \res{$425$ adhérents} l'année de rang $9$.}{$y$ est en dizaines}
+\cas{c)}
+\explique{$500$ adhérents, ce sont $50$ dizaines : on cherche $x$ tel que $y>50$.}{on
+traduit la question}
+\begin{calculs}
+2{,}5x+20 &> 50 &&\justif{on remplace $y$}\\
+2{,}5x &> 30 &&\justif{on retire $20$}\\
+x &> 12 &&\justif{on divise par $2{,}5$, positif : le sens ne change pas}
+\end{calculs}
+\explique{Le rang est un entier plus grand que $12$ : le club dépasserait $500$ adhérents
+\res{à partir du rang $13$}.}{au rang $12$, il en aurait exactement $500$}
+\end{exo}
+
+\begin{exo}[Vrai ou faux ?]
+\cas{a)}
+\explique{\res{Vrai} : la droite de Mayer passe toujours par le point moyen
+$G$.}{propriété 1}
+\cas{b)}
+\explique{\res{Faux} : chacun trace la sienne ; c'est pour cela qu'on calcule la droite de
+Mayer.}{définition 2}
+\cas{c)}
+\explique{\res{Vrai} : on partage les $10$ points en deux groupes de $5$, et $G_1$ est le
+point moyen du premier.}{propriété 1}
+\cas{d)}
+\explique{\res{Faux} : c'est l'inverse ; une extrapolation sort des relevés et suppose que
+la tendance continue.}{définition 3}
+\end{exo}
+
+\partie{Droite des moindres carrés}
+
+\begin{exo}[Recharger une voiture]
+\cas{a)}
+\begin{calculs}
+\overline{x} &= \dfrac{1+2+3+4+5+6}{6} &&\\
+\overline{x} &= \dfrac{21}{6} = 3{,}5 &&\\
+\overline{y} &= \dfrac{12+21+33+41+52+63}{6} &&\\
+\overline{y} &= \dfrac{222}{6} = 37 &&\\
+10{,}2\times 3{,}5+1{,}4 &= 35{,}7+1{,}4 &&\justif{on remplace $x$ par $3{,}5$}\\
+10{,}2\times 3{,}5+1{,}4 &= 37{,}1 &&
+\end{calculs}
+\explique{$G(3{,}5\,;37)$ et on trouve presque $37$ : \res{$G$ est presque sur la
+droite}.}{l'écart vient de l'arrondi des coefficients}
+\cas{b)}
+\begin{calculs}
+y &= 10{,}2\times 2{,}5+1{,}4 &&\justif{on remplace $x$ par $2{,}5$}\\
+y &= 25{,}5+1{,}4 &&\\
+y &= 26{,}9 &&
+\end{calculs}
+\explique{Environ \res{$269$~km} ; $2{,}5$ est entre $1$ et $6$ : c'est une
+\res{interpolation}.}{$y$ est en dizaines de km}
+\cas{c)}
+\explique{$830$~km, ce sont $83$ dizaines de km : on cherche $x$ tel que $y=83$.}{}
+\begin{calculs}
+10{,}2x+1{,}4 &= 83 &&\justif{on remplace $y$ par $83$}\\
+10{,}2x &= 81{,}6 &&\justif{on retire $1{,}4$}\\
+x &= \dfrac{81{,}6}{10{,}2} &&\justif{on divise par $10{,}2$}\\
+x &= 8 &&\justif{$10{,}2\times 8=81{,}6$}
+\end{calculs}
+\explique{Il faudrait environ \res{$8$~h} de recharge (une extrapolation).}{$8>6$}
+\cas{d)}
+\begin{calculs}
+y &= 10\times 2{,}5+2 &&\justif{droite de Mayer, $x=2{,}5$}\\
+y &= 27 &&
+\end{calculs}
+\explique{$269$~km et $270$~km : \res{les deux estimations sont très proches}.}{les points
+sont presque alignés}
+\end{exo}
+
+\begin{exo}[Une courbe de tendance]
+\cas{a)}
+\explique{Le coefficient directeur vaut $0{,}8$ : quand $x$ augmente de $1$, $y$ augmente
+de $0{,}8$ millier, soit \res{$800$ voyageurs de plus par jour chaque année}.}{sens du
+coefficient directeur}
+\cas{b)}
+\begin{calculs}
+y &= 0{,}8\times 10+12 &&\justif{on remplace $x$ par $10$}\\
+y &= 20 &&
+\end{calculs}
+\explique{Environ \res{$20\,000$ voyageurs par jour}.}{$y$ est en milliers}
+\cas{c)}
+\begin{calculs}
+0{,}8x+12 &> 22 &&\justif{$22\,000$ voyageurs, ce sont $22$ milliers}\\
+0{,}8x &> 10 &&\justif{on retire $12$}\\
+x &> 12{,}5 &&\justif{on divise par $0{,}8$, positif ; $0{,}8\times 12{,}5=10$}
+\end{calculs}
+\explique{La ligne dépasserait $22\,000$ voyageurs par jour \res{à partir du rang $13$}.}{premier
+entier plus grand que $12{,}5$}
+\end{exo}
+
+\begin{exo}[Isoler sa maison]
+\cas{a)}
+\begin{calculs}
+\overline{x} &= \dfrac{0+5+10+15+20+25}{6} &&\\
+\overline{x} &= \dfrac{75}{6} = 12{,}5 &&\\
+\overline{y} &= \dfrac{150+128+112+95+78+61}{6} &&\\
+\overline{y} &= \dfrac{624}{6} = 104 &&\\
+-3{,}5\times 12{,}5+147{,}7 &= -43{,}75+147{,}7 &&\justif{on remplace $x$ par $12{,}5$}\\
+-3{,}5\times 12{,}5+147{,}7 &= 103{,}95 &&
+\end{calculs}
+\explique{$G(12{,}5\,;104)$ et on trouve presque $104$ : \res{$G$ est presque sur la
+droite}.}{l'écart vient de l'arrondi}
+\cas{b)}
+\explique{La consommation \res{diminue} : le coefficient directeur $-3{,}5$ est négatif,
+la droite descend.}{chaque centimètre d'isolant fait gagner environ $350$~kWh par an}
+\cas{c)}
+\begin{calculs}
+y &= -3{,}5\times 18+147{,}7 &&\justif{on remplace $x$ par $18$}\\
+y &= -63+147{,}7 &&\\
+y &= 84{,}7 &&
+\end{calculs}
+\explique{Environ \res{$8\,470$~kWh} par an (interpolation).}{$y$ est en centaines de kWh}
+\cas{d)}
+\begin{calculs}
+y &= -3{,}5\times 50+147{,}7 &&\justif{on remplace $x$ par $50$}\\
+y &= -175+147{,}7 &&\\
+y &= -27{,}3 &&
+\end{calculs}
+\explique{Une consommation négative est \res{impossible} : $50$~cm est loin au-delà des
+relevés (jusqu'à $25$~cm), le modèle ne vaut plus.}{on critique l'extrapolation}
+\end{exo}
+
+\begin{exo}[QCM sur l'ajustement]
+\cas{1.}
+\explique{\res{b)} : $\dfrac{1+3+5}{3}=3$ et $\dfrac{4+6+11}{3}=7$, donc
+$G(3\,;7)$.}{moyennes des $x$ et des $y$}
+\cas{2.}
+\explique{\res{c)} : $2\times 4+1=9$.}{on remplace $x$ par $4$}
+\cas{3.}
+\explique{\res{b)} : $15$ est en dehors des relevés, c'est extrapoler.}{définition 3}
+\cas{4.}
+\explique{\res{b)} : la droite des moindres carrés passe par le point moyen.}{définition 4}
+\end{exo}
+
+\partiesansnum{Exercices type épreuve anticipée}
+
+\begin{exo}[Automatismes (QCM)]
+\cas{1.}
+\explique{\res{b)} : $\dfrac{8+12+10+14+6}{5}=\dfrac{50}{5}=10$.}{somme divisée par le
+nombre de valeurs}
+\cas{2.}
+\explique{\res{b)} : série rangée $3$ ; $4$ ; $5$ ; $7$ ; $8$ ; $9$. Six valeurs : la
+médiane est $\dfrac{5+7}{2}=6$.}{on range d'abord}
+\cas{3.}
+\explique{\res{a)} : $\dfrac{2\times 12+1\times 15}{2+1}=\dfrac{39}{3}=13$.}{on divise
+par la somme des coefficients}
+\cas{4.}
+\explique{\res{c)} : $15-4=11$.}{plus grande $-$ plus petite}
+\cas{5.}
+\explique{\res{b)} : $\dfrac{90}{360}=\dfrac{1}{4}$, soit $25\,\%$.}{le disque entier
+fait $360^{\circ}$}
+\cas{6.}
+\explique{\res{c)} : $\dfrac{10}{4}=2{,}5$, arrondi à $3$, donc $Q_1$ est la
+$3^{\text{e}}$ valeur, $3$.}{rang $\dfrac{N}{4}$, arrondi au-dessus}
+\end{exo}
+
+\begin{exo}[Deux classes au cross]
+\cas{1.}
+\explique{Classe A : \res{$Q_1=16$}, \res{$Me=18$}, \res{$Q_3=22$} ; classe B :
+\res{$Q_1=18$}, \res{$Me=19$}, \res{$Q_3=20$}.}{les trois traits de chaque boîte}
+\cas{2.}
+\begin{calculs}
+\text{étendue A} &= 28-12 = 16 &&\justif{maximum $-$ minimum}\\
+Q_3-Q_1 &= 22-16 = 6 &&\justif{écart interquartile de A}\\
+\text{étendue B} &= 24-14 = 10 &&\\
+Q_3-Q_1 &= 20-18 = 2 &&\justif{écart interquartile de B}
+\end{calculs}
+\explique{Étendue et écart interquartile sont plus petits en B : \res{les temps de la classe B
+sont les plus regroupés}.}{boîte et moustaches plus courtes}
+\cas{3.}
+\explique{$22$~min, c'est $Q_3$ de la classe A : au moins $75\,\%$ des élèves ont couru en
+$22$~min au plus, soit au moins $0{,}75\times 32=$ \res{$24$ élèves}.}{définition de $Q_3$}
+\cas{4.}
+\explique{\res{Oui} : la médiane de B est $19$~min, donc au moins la moitié des élèves a
+couru en $19$~min au plus, ce qui est moins de $19$~min et demie.}{définition de la
+médiane}
+\end{exo}
+
+\begin{exo}[Une médiathèque qui attire]
+\cas{1.}
+\explique{En H1 : \res{\texttt{=MOYENNE(B1:G1)}} ; en H2 :
+\res{\texttt{=MOYENNE(B2:G2)}}.}{les six valeurs de chaque ligne}
+\begin{calculs}
+\overline{x} &= \dfrac{0+1+2+3+4+5}{6} &&\\
+\overline{x} &= \dfrac{15}{6} = 2{,}5 &&\\
+\overline{y} &= \dfrac{20+23+26+29+31+33}{6} &&\\
+\overline{y} &= \dfrac{162}{6} = 27 &&
+\end{calculs}
+\explique{\res{$G(2{,}5\,;27)$}}{}
+\cas{2.}
+\begin{calculs}
+2{,}8\times 2{,}5+20 &= 7+20 &&\justif{on remplace $x$ par $2{,}5$}\\
+2{,}8\times 2{,}5+20 &= 27 &&
+\end{calculs}
+\explique{On trouve $\overline{y}=27$, donc \res{$G$ appartient à $(D)$}.}{}
+\cas{3.}
+\begin{calculs}
+y &= 2{,}8\times 7+20 &&\justif{on remplace $x$ par $7$}\\
+y &= 19{,}6+20 &&\\
+y &= 39{,}6 &&
+\end{calculs}
+\explique{Environ \res{$3\,960$ inscrits} l'année de rang $7$.}{$y$ est en centaines}
+\cas{4.}
+\begin{calculs}
+2{,}8x+20 &> 45 &&\justif{$4\,500$ inscrits, ce sont $45$ centaines}\\
+2{,}8x &> 25 &&\justif{on retire $20$}
+\end{calculs}
+\explique{$2{,}8\times 8=22{,}4$ et $22{,}4<25$ ; $2{,}8\times 9=25{,}2$ et $25{,}2>25$ : la
+médiathèque dépasserait $4\,500$ inscrits \res{à partir du rang $9$}.}{on teste les entiers,
+sans diviser par $2{,}8$}
+\cas{5.}
+\explique{C'est une \res{extrapolation} : $9$ est au-delà des relevés (jusqu'au rang $5$).
+L'estimation \res{n'est pas sûre} : rien ne garantit que les inscriptions continuent
+d'augmenter au même rythme.}{on critique le modèle}
+\end{exo}
+
+\end{document}
