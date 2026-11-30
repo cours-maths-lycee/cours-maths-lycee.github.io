@@ -1,0 +1,954 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.0}
+\documentclass[a4paper,10pt]{article}
+\makeatletter
+\newif\iflycee@niveaux
+\lycee@niveauxtrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.6cm}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\footnotesize Page \thepage{} / \pageref{LastPage}}
+
+\newcommand{\titrefiche}[2]{%
+  \begin{center}
+    \Large\textbf{#1}\\[2pt]
+    \large\textbf{#2}\\[2pt]
+  \end{center}
+  \vspace{0.10cm}}
+
+\setlength{\columnseprule}{0.4pt}
+\setlength{\columnsep}{15pt}
+\renewcommand{\columnseprulecolor}{\color{black!45}}
+\setlength{\multicolsep}{2pt}
+
+\newcounter{partiefiche}
+\renewcommand{\thepartiefiche}{\Roman{partiefiche}}
+\newif\ifapresbandeau
+\newcommand{\lycee@bandeau}[1]{%
+  \par\penalty-600
+  \vspace{0.08cm}%
+  \noindent\colorbox{coulPart}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \color{white}\bfseries\raggedright\strut#1\strut}}%
+  \nopagebreak\par\nopagebreak
+  \vspace{0.06cm}\nopagebreak
+  \apresbandeautrue}
+\newcommand{\partiefiche}[1]{%
+  \refstepcounter{partiefiche}%
+  \lycee@bandeau{\signet{1}{\thepartiefiche{} --- #1}\thepartiefiche{} --- #1}}
+\newcommand{\partiefichesansnum}[1]{\lycee@bandeau{\signet{1}{#1}#1}}
+
+\newcounter{exo}
+\newlength{\espaceexo}\setlength{\espaceexo}{7pt}
+\newlength{\espacetitre}\setlength{\espacetitre}{2pt}
+\newcommand{\exo}[1][\relax]{%
+  \par
+  \ifapresbandeau\apresbandeaufalse\else\penalty-150\addvspace{\espaceexo}\fi
+  \refstepcounter{exo}%
+  \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+  \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+  \ifx\relax#1\relax\else\textbf{ : #1}\fi
+  \par\nopagebreak\vspace{\espacetitre}\nopagebreak
+  \ignorespaces}
+
+\setlist[enumerate]{nosep,leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[itemize]{nosep,leftmargin=*,topsep=2pt}
+\newcommand{\choix}[3]{\par\hspace*{1em}%
+  \makebox[0.3\linewidth][l]{a) #1}\makebox[0.3\linewidth][l]{b) #2}c) #3}
+\newcommand{\deux}[2]{\par\hspace*{0.6em}%
+  \makebox[0.48\linewidth][l]{#1}#2}
+\newcommand{\trois}[3]{\par\hspace*{0.6em}%
+  \makebox[0.32\linewidth][l]{#1}\makebox[0.32\linewidth][l]{#2}#3}
+
+  \renewcommand{\exo}[1][\relax]{%
+    \ifapresbandeau\apresbandeaufalse\else\par\penalty-150\fi
+    \refstepcounter{exo}%
+    \vspace{0.05cm}%
+    \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+    \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+    \ifx\relax#1\relax\else\textbf{ : #1}\fi%
+    \par\nopagebreak
+    \ignorespaces}
+  \newcommand{\rappel}[1]{%
+    \par\vspace{0.06cm}\nopagebreak
+    \noindent\fcolorbox{black!35}{black!5}{%
+      \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+        \small\textbf{Rappel.} #1}}%
+    \par\vspace{0.06cm}\nopagebreak}
+  \setlist[enumerate]{nosep,leftmargin=*}
+  \setlist[itemize]{nosep,leftmargin=*}
+  \setlength{\multicolsep}{3pt plus 1pt minus 1pt}
+  \setlength{\premulticols}{10pt}
+  \setlength{\postmulticols}{10pt}
+  \newlist{expr}{enumerate}{1}
+  \setlist[expr]{label={\Alph*\ $=$},nosep,leftmargin=*,itemsep=0pt}
+
+\renewenvironment{center}{\par\addvspace{3pt}\centering}{\par\addvspace{3pt}}
+\formulesserrees
+\AtBeginDocument{\formulesserrees}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\setlength{\parskip}{0pt}
+
+\RequirePackage{ragged2e}
+\setlength{\RaggedRightRightskip}{0pt plus 1fil}
+\AtBeginDocument{\RaggedRight\binoppenalty=10000 \relpenalty=10000 }
+\g@addto@macro\@parboxrestore{\RaggedRight}
+\makeatother
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.7cm,headheight=12pt}
+
+\raggedcolumns
+\newcommand{\qcm}[4]{\par\hspace*{0.6em}\makebox[0.48\linewidth][l]{a) #1}b) #2
+  \par\hspace*{0.6em}\makebox[0.48\linewidth][l]{c) #3}d) #4}
+\newenvironment{tabcroise}[1]{\begin{center}\small\renewcommand{\arraystretch}{1.15}%
+  \setlength{\tabcolsep}{4pt}\begin{tabular}{#1}}{\end{tabular}\end{center}}
+
+\tikzset{evt/.style={inner sep=2pt},
+  nom/.style={font=\footnotesize,inner sep=1.5pt,sloped}}
+\newcommand{\arbfeuilles}[4]{\def\arbfAB{#1}\def\arbfAnB{#2}\def\arbfnAB{#3}\def\arbfnAnB{#4}}
+\newcommand{\arbsansfeuilles}{\def\arbpasfeuilles{}}
+\newcommand{\arblab}[2]{$#1\if\relax\detokenize{#2}\relax\else=#2\fi$}
+\newcommand{\arbfeuille}[2]{%
+  \node[right,font=\footnotesize] at (#1.east) {$#2\ifx\arbtmp\empty\else=\arbtmp\fi$};}
+\newcommand{\arbre}[8]{%
+  \def\arbNA{\overline{#1}}\def\arbNB{\overline{#2}}%
+  \node (O) at (0,0) {};
+  \node[evt] (A) at (3.4,1.3) {$#1$};
+  \node[evt] (nA) at (3.4,-1.3) {$\arbNA$};
+  \node[evt] (AB) at (7.2,2.0) {$#2$};
+  \node[evt] (AnB) at (7.2,0.6) {$\arbNB$};
+  \node[evt] (nAB) at (7.2,-0.6) {$#2$};
+  \node[evt] (nAnB) at (7.2,-2.0) {$\arbNB$};
+  \draw (O.center) -- node[nom,above]{\arblab{P(#1)}{#3}} (A);
+  \draw (O.center) -- node[nom,below]{\arblab{P(\arbNA)}{#4}} (nA);
+  \draw (A) -- node[nom,above]{\arblab{P_{#1}(#2)}{#5}} (AB);
+  \draw (A) -- node[nom,below]{\arblab{P_{#1}(\arbNB)}{#6}} (AnB);
+  \draw (nA) -- node[nom,above]{\arblab{P_{\arbNA}(#2)}{#7}} (nAB);
+  \draw (nA) -- node[nom,below]{\arblab{P_{\arbNA}(\arbNB)}{#8}} (nAnB);
+  \ifx\arbpasfeuilles\undefined
+    \ifx\arbfAB\undefined\arbfeuilles{}{}{}{}\fi
+    \let\arbtmp\arbfAB\arbfeuille{AB}{P(#1\cap #2)}
+    \let\arbtmp\arbfAnB\arbfeuille{AnB}{P(#1\cap\arbNB)}
+    \let\arbtmp\arbfnAB\arbfeuille{nAB}{P(\arbNA\cap #2)}
+    \let\arbtmp\arbfnAnB\arbfeuille{nAnB}{P(\arbNA\cap\arbNB)}
+  \fi}
+\newcommand{\petitarbre}[8]{\par\smallskip{\centering\begin{tikzpicture}[x=0.85cm,y=0.55cm]
+  \arbsansfeuilles\arbre{#1}{#2}{#3}{#4}{#5}{#6}{#7}{#8}\end{tikzpicture}\par}\smallskip}
+
+\begin{document}
+
+\titrefiche{1\textsuperscript{re} mathématiques spécifiques --- Probabilités}%
+  {Fiche d'exercices du chapitre}
+
+\begin{multicols}{2}
+
+\partiefiche{Probabilité d'un événement}
+
+\exo[Un sac de boules]
+Un sac contient $30$ boules indiscernables au toucher : $12$ rouges, $10$ vertes et
+$8$ jaunes. On tire une boule au hasard ; on note $R$, $V$ et $J$ les événements
+\og la boule est rouge\fg{}, \og verte\fg{}, \og jaune\fg{}.
+\begin{enumerate}[label=\alph*)]
+  \item Calculer $P(R)$ et $P(J)$.
+  \item Calculer $P\big(\overline{V}\big)$.
+\end{enumerate}
+
+\exo[Un dé équilibré]
+On lance un dé équilibré à six faces. On note $A$ \og le nombre est pair\fg{} et $B$
+\og le nombre est au moins égal à $5$\fg{}.
+\begin{enumerate}[label=\alph*)]
+  \item Calculer $P(A)$ et $P(B)$.
+  \item Décrire l'événement $\overline{B}$ par une phrase, puis calculer sa
+        probabilité.
+\end{enumerate}
+
+\exo[Un dé à quatre faces]
+Un dé truqué a quatre faces numérotées de $1$ à $4$.
+\begin{tabcroise}{|l|c|c|c|c|}
+\hline
+Face & $1$ & $2$ & $3$ & $4$\\
+\hline
+Probabilité & $0{,}1$ & $0{,}3$ & $0{,}25$ & $x$\\
+\hline
+\end{tabcroise}
+\begin{enumerate}[label=\alph*)]
+  \item Calculer $x$.
+  \item Calculer la probabilité d'obtenir un nombre au moins égal à $3$.
+  \item Calculer la probabilité d'obtenir un nombre impair.
+\end{enumerate}
+
+\exo[Un six favorisé]
+Un dé à six faces est truqué : le $6$ sort avec une probabilité de $0{,}3$, et les cinq
+autres faces ont toutes la même probabilité.
+\begin{enumerate}[label=\alph*)]
+  \item Calculer la probabilité d'obtenir le $1$.
+  \item Calculer la probabilité de ne pas obtenir le $6$.
+  \item Calculer la probabilité d'obtenir un nombre pair.
+\end{enumerate}
+
+\partiefiche{Tableau croisé d'effectifs}
+
+\exo[Un club de judo et d'escalade]
+Un club compte $250$ adhérents, qui pratiquent le judo ou l'escalade.
+\begin{tabcroise}{|l|c|c|c|}
+\hline
+ & Judo & Escalade & Total\\
+\hline
+Enfants & $80$ & & $150$\\
+\hline
+Adultes & & $60$ & \\
+\hline
+Total & $120$ & & $250$\\
+\hline
+\end{tabcroise}
+On choisit un adhérent au hasard ; on note $E$ \og l'adhérent est un enfant\fg{} et
+$J$ \og l'adhérent pratique le judo\fg{}. Résultats sous forme de fraction.
+\begin{enumerate}[label=\alph*)]
+  \item Compléter le tableau.
+  \item Calculer $P(E)$ et $P(J)$.
+  \item Décrire l'événement $E\cap J$ par une phrase, puis calculer sa probabilité.
+  \item Décrire l'événement $\overline{J}$ par une phrase, puis calculer sa
+        probabilité.
+\end{enumerate}
+
+\exo[Un camping]
+Un camping a accueilli $400$ familles cet été, dont $240$ venues de France.
+$25\,\%$ des familles venues de France ont loué un mobil-home, et $160$ familles en
+tout ; les autres ont planté leur tente.
+\begin{enumerate}[label=\alph*)]
+  \item Dresser le tableau croisé des effectifs (lignes : France, étranger ;
+        colonnes : mobil-home, tente ; totaux).
+  \item On choisit une famille au hasard ; on note $F$ \og la famille vient de
+        France\fg{} et $M$ \og la famille a loué un mobil-home\fg{}. Calculer
+        $P(F\cap M)$ et $P\big(\overline{F}\cap M\big)$.
+  \item Décrire l'événement $\overline{F}\cap\overline{M}$ par une phrase, puis
+        calculer sa probabilité.
+\end{enumerate}
+
+\exo[Traduire par une phrase]
+Un café a servi $200$ boissons dans la matinée.
+\begin{tabcroise}{|l|c|c|c|}
+\hline
+ & Sur place & À emporter & Total\\
+\hline
+Boisson chaude & $70$ & $50$ & $120$\\
+\hline
+Boisson froide & $30$ & $50$ & $80$\\
+\hline
+Total & $100$ & $100$ & $200$\\
+\hline
+\end{tabcroise}
+On choisit une boisson au hasard ; on note $C$ \og la boisson est chaude\fg{} et $S$
+\og la boisson est servie sur place\fg{}. Pour chaque événement $C\cap S$,
+$\overline{C}$, $C\cap\overline{S}$ et $\overline{C}\cap S$, écrire une phrase qui le
+décrit, puis calculer sa probabilité.
+
+\exo[Un conservatoire]
+Un conservatoire compte $160$ élèves en piano ou en violon, de trois niveaux.
+\begin{tabcroise}{|l|c|c|c|c|}
+\hline
+ & Débutant & Moyen & Confirmé & Total\\
+\hline
+Piano & & & $12$ & $64$\\
+\hline
+Violon & $50$ & & & \\
+\hline
+Total & $70$ & & $20$ & $160$\\
+\hline
+\end{tabcroise}
+On choisit un élève au hasard ; on note $V$ \og l'élève joue du violon\fg{}, $D$
+\og l'élève est débutant\fg{} et $C$ \og l'élève est confirmé\fg{}.
+\begin{enumerate}[label=\alph*)]
+  \item Compléter le tableau.
+  \item Calculer $P(V)$.
+  \item Décrire $D\cap V$ par une phrase, puis calculer sa probabilité.
+  \item Calculer $P\big(\overline{C}\big)$.
+\end{enumerate}
+
+\partiefiche{Probabilité conditionnelle dans un tableau}
+
+\exo[Au cinéma]
+Un cinéma a accueilli $500$ spectateurs un samedi.
+\begin{tabcroise}{|l|c|c|c|}
+\hline
+ & Animation & Aventure & Total\\
+\hline
+Moins de $18$ ans & $150$ & $100$ & $250$\\
+\hline
+$18$ ans et plus & $50$ & $200$ & $250$\\
+\hline
+Total & $200$ & $300$ & $500$\\
+\hline
+\end{tabcroise}
+On choisit un spectateur au hasard ; on note $M$ \og le spectateur a moins de $18$
+ans\fg{} et $A$ \og le spectateur a vu un film d'animation\fg{}.
+\begin{enumerate}[label=\alph*)]
+  \item Calculer $P(M\cap A)$.
+  \item On choisit au hasard un spectateur de moins de $18$ ans. Calculer la
+        probabilité qu'il ait vu un film d'animation. Noter cette probabilité.
+  \item On choisit au hasard un spectateur d'un film d'animation. Calculer la
+        probabilité qu'il ait moins de $18$ ans. Noter cette probabilité.
+\end{enumerate}
+
+\exo[De la phrase à la notation]
+On choisit au hasard un salarié d'une entreprise ; on note $V$ \og il vient au
+travail à vélo\fg{} et $T$ \og il télétravaille le vendredi\fg{}. Traduire chaque phrase
+par une égalité : $P(\dots)$, $P(\dots\cap\dots)$ ou $P_{\dots}(\dots)$.
+\begin{enumerate}[label=\alph*)]
+  \item $30\,\%$ des salariés viennent à vélo.
+  \item Parmi les salariés qui viennent à vélo, $40\,\%$ télétravaillent le vendredi.
+  \item $12\,\%$ des salariés viennent à vélo et télétravaillent le vendredi.
+  \item La moitié des salariés qui télétravaillent le vendredi viennent à vélo.
+  \item $60\,\%$ des salariés qui ne viennent pas à vélo ne télétravaillent pas le
+        vendredi.
+\end{enumerate}
+
+\exo[Un test de dépistage]
+Un test rapide de dépistage d'une maladie est essayé sur $2\,000$ personnes, dont
+$100$ sont malades. Le test est positif chez $96$ des malades et chez $38$ des
+personnes non malades. On choisit une personne au hasard ; on note $M$ \og la personne
+est malade\fg{} et $T$ \og le test est positif\fg{}.
+\begin{enumerate}[label=\alph*)]
+  \item Dresser le tableau croisé des effectifs (lignes : malades, non malades ;
+        colonnes : test positif, test négatif ; totaux).
+  \item Combien y a-t-il de faux positifs ? de faux négatifs ?
+  \item Calculer $P_M(T)$ et traduire le résultat par une phrase.
+  \item Une personne a un test positif. Calculer la probabilité qu'elle soit malade,
+        puis la probabilité que ce soit un faux positif. Commenter.
+\end{enumerate}
+
+\exo[Des paniers de légumes]
+Un producteur livre des paniers de légumes à $400$ clients.
+\begin{tabcroise}{|l|c|c|c|}
+\hline
+ & Abonnés & Occasionnels & Total\\
+\hline
+À domicile & $90$ & $30$ & $120$\\
+\hline
+En point relais & $150$ & $130$ & $280$\\
+\hline
+Total & $240$ & $160$ & $400$\\
+\hline
+\end{tabcroise}
+On choisit un client au hasard ; on note $D$ \og le client est livré à domicile\fg{} et
+$A$ \og le client est abonné\fg{}.
+\begin{enumerate}[label=\alph*)]
+  \item Calculer $P(D)$.
+  \item Décrire l'événement $D\cap A$ par une phrase, puis calculer sa probabilité.
+  \item On choisit au hasard un client abonné. Calculer la probabilité qu'il soit
+        livré à domicile.
+  \item Calculer $P_D(A)$.
+  \item Le producteur affirme : \og plus de $80\,\%$ des clients occasionnels sont
+        livrés en point relais\fg{}. A-t-il raison ?
+\end{enumerate}
+
+\partiefiche{Formule des probabilités conditionnelles}
+
+\exo[Traduire, puis calculer]
+Pour chaque situation, traduire les données par des probabilités, calculer la
+probabilité demandée et traduire le résultat par une phrase.
+\begin{enumerate}[label=\alph*)]
+  \item Dans un quartier, $50\,\%$ des maisons ont un jardin, et $20\,\%$ des maisons
+        ont un jardin et un composteur. On note $J$ \og la maison a un jardin\fg{} et
+        $C$ \og la maison a un composteur\fg{}. Calculer $P_J(C)$.
+  \item $80\,\%$ des élèves d'un lycée ont un vélo ; parmi eux, $25\,\%$ viennent au
+        lycée à vélo. On note $V$ \og l'élève a un vélo\fg{} et $L$ \og l'élève vient au
+        lycée à vélo\fg{}. Calculer $P(V\cap L)$.
+  \item $40\,\%$ des visiteurs d'un musée viennent de l'étranger, et $30\,\%$ des
+        visiteurs viennent de l'étranger et prennent un audioguide. On note $E$ \og le
+        visiteur vient de l'étranger\fg{} et $G$ \og il prend un audioguide\fg{}.
+        Calculer $P_E(G)$.
+\end{enumerate}
+
+\exo[Deux formations]
+Dans une entreprise, $60\,\%$ des salariés ont suivi une formation aux premiers
+secours ; la moitié d'entre eux, une formation aux économies d'énergie, que $45\,\%$
+des salariés ont suivie en tout. On
+choisit un salarié au hasard ; on note $S$ \og il a suivi la formation aux premiers
+secours\fg{} et $E$ \og il a suivi la formation aux économies d'énergie\fg{}.
+\begin{enumerate}[label=\alph*)]
+  \item Donner $P(S)$, $P_S(E)$ et $P(E)$.
+  \item Calculer $P(S\cap E)$ et traduire le résultat par une phrase.
+  \item Calculer $P_E(S)$ et traduire le résultat par une phrase.
+\end{enumerate}
+
+\exo[Un festival des sciences]
+Au festival des sciences, $70\,\%$ des visiteurs viennent en famille, et $35\,\%$ des
+visiteurs viennent en famille et assistent au spectacle de robots. Parmi les visiteurs
+venus sans famille, $20\,\%$ assistent au spectacle. On choisit un visiteur au
+hasard ; on note $F$ \og il vient en famille\fg{} et $R$ \og il assiste au spectacle\fg{}.
+\begin{enumerate}[label=\alph*)]
+  \item Calculer $P\big(\overline{F}\big)$.
+  \item Calculer $P_F(R)$ et traduire le résultat par une phrase.
+  \item Calculer $P\big(\overline{F}\cap R\big)$ et traduire le résultat par une phrase.
+\end{enumerate}
+
+\exo[Vrai ou faux ?]
+Dans un lycée, $25\,\%$ des élèves sont internes, et $10\,\%$ des élèves sont internes
+et jouent d'un instrument de musique. Pour chaque affirmation, dire si elle est vraie
+ou fausse, en justifiant.
+\begin{enumerate}[label=\alph*)]
+  \item $75\,\%$ des élèves sont externes.
+  \item $10\,\%$ des internes jouent d'un instrument.
+  \item Si $20\,\%$ des externes jouent d'un instrument, alors $15\,\%$ des élèves
+        sont des externes qui jouent d'un instrument.
+\end{enumerate}
+
+\partiefiche{Arbre pondéré}
+
+\exo[Des colis livrés à temps]
+Un transporteur livre $20\,\%$ des colis en point relais, les autres à domicile.
+$95\,\%$ des colis livrés en point relais arrivent dans les délais, contre $85\,\%$ des
+autres. On choisit un colis au hasard ; on note $R$ \og le colis est livré en point
+relais\fg{} et $D$ \og le colis arrive dans les délais\fg{}.
+\begin{enumerate}[label=\alph*)]
+  \item Traduire les données par des probabilités.
+  \item Construire l'arbre pondéré de la situation.
+  \item Calculer $P(R\cap D)$ et traduire le résultat par une phrase.
+  \item Calculer la probabilité qu'un colis soit livré à domicile en retard.
+\end{enumerate}
+
+\exo[Covoiturage]
+Sur une plateforme de covoiturage, on choisit un trajet au hasard ; on note $C$
+\og le trajet est partagé par au moins deux passagers\fg{} et $L$ \og le trajet dépasse
+$30$~km\fg{}.
+\petitarbre{C}{L}{0{,}35}{}{0{,}6}{}{0{,}2}{}
+\begin{enumerate}[label=\alph*)]
+  \item Compléter l'arbre.
+  \item Traduire l'égalité $P_C(L)=0{,}6$ par une phrase.
+  \item Calculer $P(C\cap L)$ et $P\big(\overline{C}\cap\overline{L}\big)$.
+\end{enumerate}
+
+\exo[Tennis de table]
+Lucas et Inès jouent des manches de tennis de table. Pour chaque manche, on tire à pile
+ou face, avec une pièce équilibrée, qui sert en premier. Quand Lucas sert en premier,
+il gagne $3$ manches sur $5$ ; quand Inès sert en premier, Lucas gagne $1$ manche sur
+$3$. On note $A$ \og Lucas sert en premier\fg{} et $G$ \og Lucas gagne la manche\fg{}.
+\begin{enumerate}[label=\alph*)]
+  \item Donner $P(A)$, $P_A(G)$ et $P_{\overline{A}}(G)$.
+  \item Construire l'arbre pondéré, avec des fractions.
+  \item Calculer $P(A\cap G)$ et traduire le résultat par une phrase.
+  \item Calculer $P\big(\overline{A}\cap\overline{G}\big)$.
+\end{enumerate}
+
+\exo[De l'arbre au tableau]
+Une entreprise emploie $500$ salariés ; $60\,\%$ travaillent en atelier, les autres
+dans les bureaux. $30\,\%$ des salariés de l'atelier et $50\,\%$ des salariés des
+bureaux viennent en transport en commun. On choisit un salarié au hasard ; on note $A$
+\og il travaille en atelier\fg{} et $T$ \og il vient en transport en commun\fg{}.
+\begin{enumerate}[label=\alph*)]
+  \item Construire l'arbre pondéré de la situation.
+  \item Calculer $P(A\cap T)$.
+  \item Dresser le tableau croisé des effectifs (lignes : atelier, bureaux ;
+        colonnes : transport en commun ou non ; totaux).
+  \item Retrouver $P(A\cap T)$ avec le tableau, puis calculer $P(T)$.
+\end{enumerate}
+
+\partiefiche{Probabilité d'un événement avec un arbre}
+
+\exo[Une pépinière]
+Une pépinière vend des arbres fruitiers et des arbres d'ornement. On choisit un arbre
+vendu au hasard ; on note $F$ \og c'est un arbre fruitier\fg{} et $L$ \og l'arbre est
+livré\fg{}.
+\petitarbre{F}{L}{0{,}4}{0{,}6}{0{,}7}{0{,}3}{0{,}2}{0{,}8}
+\begin{enumerate}[label=\alph*)]
+  \item Calculer $P(L)$.
+  \item Un arbre a été livré. Calculer la probabilité que ce soit un fruitier.
+\end{enumerate}
+
+\exo[Un parc éolien]
+Dans un parc éolien, $30\,\%$ des éoliennes sont en mer, les autres sur terre. $10\,\%$
+des éoliennes en mer ont besoin d'une réparation dans l'année, contre $20\,\%$ des
+éoliennes sur terre. On choisit une éolienne au hasard ; on note $E$ \og l'éolienne
+est en mer\fg{} et $M$ \og elle a besoin d'une réparation\fg{}.
+\begin{enumerate}[label=\alph*)]
+  \item Construire l'arbre pondéré de la situation.
+  \item Calculer $P(M)$ et traduire le résultat par une phrase.
+  \item Une éolienne a besoin d'une réparation. Calculer la probabilité qu'elle soit
+        en mer.
+\end{enumerate}
+
+\exo[Un test avec un arbre]
+$2\,\%$ des habitants d'une région ont une maladie. Un test la détecte : il est positif
+chez $95\,\%$ des malades et chez $5\,\%$ des personnes non malades. On choisit un
+habitant au hasard ; on note $M$ \og la personne est malade\fg{} et $T$ \og le test est
+positif\fg{}.
+\begin{enumerate}[label=\alph*)]
+  \item Construire l'arbre pondéré de la situation.
+  \item Décrire l'événement $\overline{M}\cap T$ par une phrase, puis calculer sa
+        probabilité.
+  \item Calculer $P(T)$.
+  \item Une personne a un test positif. Calculer la probabilité qu'elle soit malade.
+        Commenter.
+\end{enumerate}
+
+\exo[Un atelier de robotique]
+Dans un lycée, $30\,\%$ des élèves sont inscrits à l'atelier de robotique. Parmi eux,
+$60\,\%$ participent au concours régional de robotique ; parmi les autres élèves,
+$10\,\%$ y participent avec leur classe. On choisit un élève au hasard ; on note $R$
+\og l'élève est inscrit à l'atelier\fg{} et $C$ \og l'élève participe au concours\fg{}.
+\begin{enumerate}[label=\alph*)]
+  \item Déterminer $P_R(C)$ et $P_{\overline{R}}(C)$.
+  \item Construire l'arbre pondéré de la situation.
+  \item Calculer $P(R\cap C)$ et $P\big(\overline{R}\cap C\big)$.
+  \item Vérifier que $P(C)=0{,}25$.
+  \item Calculer $P_C(R)$. Interpréter le résultat.
+\end{enumerate}
+
+\partiefiche{Événements indépendants}
+
+\exo[Avec un tableau]
+Pour chaque tableau, dire si les événements sont indépendants.
+\begin{enumerate}[label=\alph*)]
+  \item $1\,000$ clients d'un fournisseur d'électricité verte ; $L$ \og le client a
+        choisi la formule solaire\fg{}, $S$ \og le client est satisfait\fg{}.
+        \begin{tabcroise}{|l|c|c|c|}
+        \hline
+         & Solaire & Éolien & Total\\
+        \hline
+        Satisfaits & $540$ & $360$ & $900$\\
+        \hline
+        Non satisfaits & $60$ & $40$ & $100$\\
+        \hline
+        Total & $600$ & $400$ & $1\,000$\\
+        \hline
+        \end{tabcroise}
+  \item $200$ membres d'une salle de sport ; $M$ \og le membre vient le matin\fg{},
+        $Y$ \og le membre fait du yoga\fg{}.
+        \begin{tabcroise}{|l|c|c|c|}
+        \hline
+         & Yoga & Pilates & Total\\
+        \hline
+        Matin & $60$ & $20$ & $80$\\
+        \hline
+        Soir & $60$ & $60$ & $120$\\
+        \hline
+        Total & $120$ & $80$ & $200$\\
+        \hline
+        \end{tabcroise}
+\end{enumerate}
+
+\exo[Avec des pourcentages ou un arbre]
+\begin{enumerate}[label=\alph*)]
+  \item Dans une ville, $25\,\%$ des habitants font du vélo chaque semaine ; parmi les
+        moins de $30$ ans, $25\,\%$ aussi. On note $J$ \og l'habitant a moins de $30$
+        ans\fg{} et $V$ \og il fait du vélo chaque semaine\fg{}. $J$ et $V$ sont-ils
+        indépendants ?
+  \item Un jardinier sème des graines de deux fournisseurs ; $A$ \og la graine vient du
+        premier fournisseur\fg{}, $G$ \og la graine germe\fg{}. Calculer $P(G)$, puis
+        dire si $A$ et $G$ sont indépendants.
+        \petitarbre{A}{G}{0{,}4}{0{,}6}{0{,}5}{0{,}5}{0{,}25}{0{,}75}
+\end{enumerate}
+
+\exo[Utiliser l'indépendance]
+Pour la fête du quartier, deux groupes de musique confirment leur venue, indépendamment
+l'un de l'autre : le premier avec une probabilité de $0{,}9$, le second avec une
+probabilité de $0{,}7$. On note $U$ \og le premier groupe vient\fg{} et $D$ \og le second
+groupe vient\fg{}.
+\begin{enumerate}[label=\alph*)]
+  \item Calculer la probabilité que les deux groupes viennent.
+  \item Calculer la probabilité qu'aucun des deux ne vienne.
+  \item En déduire la probabilité qu'au moins un groupe vienne.
+\end{enumerate}
+
+\exo[Une coopérative agricole]
+Une coopérative regroupe $300$ producteurs ; $120$ sont en agriculture biologique, dont
+$48$ font de la vente directe à la ferme. En tout, $120$ producteurs font de la vente
+directe.
+\begin{enumerate}[label=\alph*)]
+  \item Dresser le tableau croisé des effectifs (lignes : biologique, conventionnel ;
+        colonnes : vente directe ou non ; totaux).
+  \item On choisit un producteur au hasard ; on note $B$ \og il est en agriculture
+        biologique\fg{} et $V$ \og il fait de la vente directe\fg{}. Calculer $P(B\cap V)$.
+  \item Calculer $P_B(V)$ et $P(V)$.
+  \item Les événements $B$ et $V$ sont-ils indépendants ? Interpréter.
+\end{enumerate}
+
+\partiefiche{Répétition d'épreuves de Bernoulli}
+
+\exo[Deux fléchettes]
+Un joueur touche le centre de la cible avec une probabilité de $0{,}6$. Il lance deux
+fléchettes ; les résultats sont indépendants.
+\begin{enumerate}[label=\alph*)]
+  \item Construire l'arbre de la situation.
+  \item Calculer la probabilité qu'il touche le centre deux fois.
+  \item Calculer la probabilité qu'il le touche exactement une fois.
+  \item Calculer la probabilité qu'il le touche au moins une fois.
+\end{enumerate}
+
+\exo[Trois tirages avec remise]
+Un sac contient $3$ jetons verts et $2$ jetons rouges, indiscernables au toucher. On
+tire un jeton, on note sa couleur, on le remet, et on recommence : trois tirages en
+tout.
+
+\emph{Aide au calcul :} $0{,}6^{3}=0{,}216$ ; $0{,}6^{2}\times 0{,}4=0{,}144$ ;
+$0{,}6\times 0{,}4^{2}=0{,}096$ ; $0{,}4^{3}=0{,}064$.
+\begin{enumerate}[label=\alph*)]
+  \item Construire l'arbre de la situation.
+  \item Calculer la probabilité d'obtenir trois jetons verts.
+  \item Calculer la probabilité d'obtenir exactement deux jetons verts.
+  \item Calculer la probabilité d'obtenir au moins un jeton vert.
+\end{enumerate}
+
+\exo[Croix ou pile]
+On lance deux fois une pièce équilibrée (question posée par d'Alembert au
+\textsc{xviii}\textsuperscript{e} siècle).
+\begin{enumerate}[label=\alph*)]
+  \item Construire l'arbre de la situation.
+  \item Calculer la probabilité d'obtenir au moins une fois pile.
+  \item D'Alembert raisonnait ainsi : \og on obtient pile au premier lancer, ou face
+        puis pile, ou face puis face ; deux cas sur trois sont favorables, la
+        probabilité vaut $\frac{2}{3}$\fg{}. Expliquer son erreur.
+\end{enumerate}
+
+\exo[Quatre éoliennes]
+Un petit parc compte quatre éoliennes. Un jour donné, chacune fonctionne avec une
+probabilité de $0{,}9$, indépendamment des autres.
+
+\emph{Aide au calcul :} $0{,}9^{3}=0{,}729$ ; $0{,}9^{4}=0{,}6561$.
+\begin{enumerate}[label=\alph*)]
+  \item Calculer la probabilité que les quatre éoliennes fonctionnent.
+  \item En déduire la probabilité qu'au moins une éolienne soit à l'arrêt.
+  \item Combien de chemins de l'arbre comptent exactement un arrêt ? Calculer la
+        probabilité qu'exactement une éolienne soit à l'arrêt.
+\end{enumerate}
+
+\partiefiche{Problème type épreuve anticipée}
+
+\exo[Des emprunts à la médiathèque]
+Dans une médiathèque, $80\,\%$ des emprunts sont des livres, les autres des jeux de
+société. $30\,\%$ des livres et $60\,\%$ des jeux sont empruntés par des enfants. On
+choisit un emprunt au hasard ; on note $L$ \og c'est un livre\fg{} et $E$ \og il est fait
+par un enfant\fg{}.
+\begin{enumerate}[label=\arabic*.]
+  \item Donner $P(L)$, $P_L(E)$ et $P_{\overline{L}}(E)$.
+  \item Construire l'arbre pondéré de la situation.
+  \item Calculer $P(L\cap E)$. Interpréter le résultat par une phrase.
+  \item Calculer $P(E)$.
+  \item Un emprunt est fait par un enfant. Calculer la probabilité que ce soit un
+        livre.
+  \item Les événements $L$ et $E$ sont-ils indépendants ? Justifier.
+\end{enumerate}
+
+\exo[Des bénévoles]
+Dans une association, $30\,\%$ des bénévoles donnent de l'aide aux devoirs. Parmi eux,
+$40\,\%$ participent aussi à la collecte alimentaire ; parmi les autres bénévoles,
+$20\,\%$. On choisit un bénévole au hasard ; on note $D$ \og il donne de l'aide aux
+devoirs\fg{} et $C$ \og il participe à la collecte\fg{}.
+\begin{enumerate}[label=\arabic*.]
+  \item Déterminer $P_D(C)$ et $P_{\overline{D}}(C)$.
+  \item Recopier et compléter l'arbre.
+        \petitarbre{D}{C}{}{}{}{}{}{}
+  \item Calculer $P(D\cap C)$ et $P\big(\overline{D}\cap C\big)$.
+  \item On admet que $P(C)=0{,}26$. Calculer $P_C(D)$. Interpréter.
+  \item Les événements $D$ et $C$ sont-ils indépendants ?
+\end{enumerate}
+
+\exo[Des bornes de recharge]
+Un réseau compte $500$ bornes de recharge pour voitures électriques : $300$ en ville,
+les autres sur autoroute. $40$ bornes d'autoroute sont tombées en panne cette année,
+et $100$ bornes en tout. Résultats sous forme de fraction.
+\begin{enumerate}[label=\arabic*.]
+  \item Dresser le tableau croisé des effectifs (lignes : panne, pas de panne ;
+        colonnes : ville, autoroute ; totaux).
+  \item On choisit une borne au hasard ; on note $V$ \og la borne est en ville\fg{} et
+        $N$ \og la borne est tombée en panne\fg{}.
+        \begin{enumerate}[label=\alph*)]
+          \item Calculer $P(V)$.
+          \item Décrire $\overline{N}$ par une phrase, puis justifier que
+                $P\big(\overline{N}\big)=\frac{4}{5}$.
+          \item Calculer $P\big(\overline{V}\cap N\big)$ et interpréter.
+        \end{enumerate}
+  \item Dans l'arbre pondéré ($V$, puis $N$), on note $x$ la probabilité portée par
+        la branche qui va de $V$ à $N$. Traduire $x$ avec les événements $V$ et $N$,
+        vérifier que $x=\frac{1}{5}$, puis construire l'arbre complet.
+  \item Les événements \og la borne est en ville\fg{} et \og la borne est tombée en
+        panne\fg{} sont-ils indépendants ?
+\end{enumerate}
+
+\partiefichesansnum{Exercices type épreuve anticipée}
+
+\exo[Automatismes (QCM)]
+Pour chaque question, une seule réponse est exacte.
+\begin{enumerate}[label=\arabic*.]
+  \item Un dé truqué à quatre faces a pour probabilités $0{,}2$ ; $0{,}15$ ; $0{,}4$ et
+        $x$. Alors :
+        \qcm{$x=0{,}25$}{$x=0{,}35$}{$x=0{,}45$}{$x=0{,}75$}
+  \item Un sac contient $3$ jetons rouges et $5$ bleus. On tire un jeton au hasard. La
+        probabilité qu'il soit bleu vaut :
+        \qcm{$\frac{3}{8}$}{$\frac{5}{8}$}{$\frac{3}{5}$}{$\frac{5}{3}$}
+  \item Si $P(A)=0{,}3$, alors $P\big(\overline{A}\big)$ vaut :
+        \qcm{$0{,}3$}{$-0{,}3$}{$0{,}7$}{$1{,}3$}
+  \item Si $P(A)=0{,}5$ et $P_A(B)=0{,}4$, alors $P(A\cap B)$ vaut :
+        \qcm{$0{,}9$}{$0{,}2$}{$0{,}8$}{$0{,}1$}
+  \item $A$ et $B$ sont indépendants, $P(A)=0{,}5$ et $P(B)=0{,}6$. Alors
+        $P(A\cap B)$ vaut :
+        \qcm{$1{,}1$}{$0{,}1$}{$0{,}3$}{$0{,}6$}
+  \item On lance deux fois une pièce équilibrée. La probabilité d'obtenir deux fois
+        face vaut :
+        \qcm{$\frac{1}{2}$}{$\frac{1}{3}$}{$\frac{1}{4}$}{$\frac{2}{3}$}
+\end{enumerate}
+
+\exo[Des vélos en libre-service]
+Un réseau de vélos en libre-service interroge $2\,000$ usagers : ont-ils un abonnement
+annuel ou un ticket ? Sont-ils satisfaits ?
+\begin{tabcroise}{|l|c|c|c|}
+\hline
+ & Abonnement & Ticket & Total\\
+\hline
+Satisfaits & $1\,350$ & $450$ & $1\,800$\\
+\hline
+Non satisfaits & $150$ & $50$ & $200$\\
+\hline
+Total & $1\,500$ & $500$ & $2\,000$\\
+\hline
+\end{tabcroise}
+On choisit un usager au hasard ; on note $S$ \og l'usager est satisfait\fg{} et $A$
+\og l'usager a un abonnement annuel\fg{}.
+\begin{enumerate}[label=\arabic*.]
+  \item Calculer la probabilité qu'un usager soit satisfait.
+  \item Calculer $P(S\cap A)$. Interpréter le résultat par une phrase.
+  \item Calculer $P_S(A)$.
+  \item Les événements $A$ et $S$ sont-ils indépendants ? Justifier.
+  \item Le réseau affirme que $95\,\%$ des usagers au ticket sont satisfaits. Est-ce
+        le cas ? Justifier.
+\end{enumerate}
+
+\exo[Des bulbes de fleurs]
+Un stock de $800$ bulbes compte des tulipes et des jonquilles ; une fois plantés,
+certains fleurissent, d'autres non.
+\begin{tabcroise}{|l|c|c|c|}
+\hline
+ & Tulipes & Jonquilles & Total\\
+\hline
+Fleurissent & $x$ & $180$ & $600$\\
+\hline
+Ne fleurissent pas & $140$ & $y$ & $200$\\
+\hline
+Total & $560$ & $240$ & $800$\\
+\hline
+\end{tabcroise}
+\begin{enumerate}[label=\arabic*.]
+  \item Déterminer $x$ et $y$. Interpréter ces résultats.
+  \item On plante un bulbe au hasard ; on note $T$ \og c'est une tulipe\fg{}, $J$
+        \og c'est une jonquille\fg{} et $F$ \og le bulbe fleurit\fg{}.
+        \begin{enumerate}[label=\alph*)]
+          \item Déterminer $P(T)$ et $P(J)$.
+          \item Décrire $J\cap F$ par une phrase, puis calculer sa probabilité.
+          \item Le bulbe a fleuri. Quelle est la probabilité que ce soit une jonquille ?
+          \item Un jardinier affirme : \og qu'un bulbe fleurisse ne dépend pas de son
+                espèce\fg{}. A-t-il raison ?
+        \end{enumerate}
+\end{enumerate}
+
+\exo[Un magasin de sport]
+Un magasin de sport interroge $1\,200$ clients qui ont fait un achat cette année, en
+magasin ou sur internet ; $300$ ont acheté sur internet. $80\,\%$ des acheteurs sur
+internet sont satisfaits, et $10\,\%$ des acheteurs en magasin ne le sont pas. On
+choisit un client au hasard ; on note $I$ \og il a acheté sur internet\fg{} et $S$ \og il
+est satisfait\fg{}.
+\begin{enumerate}[label=\arabic*.]
+  \item Dresser le tableau croisé des effectifs (lignes : internet, magasin ;
+        colonnes : satisfait ou non ; totaux).
+  \item Calculer la probabilité que le client ait acheté en magasin et soit satisfait.
+  \item Sachant que le client n'est pas satisfait, calculer la probabilité qu'il ait
+        acheté sur internet.
+  \item Le magasin change sa façon de faire si plus de $10\,\%$ des clients ne sont pas
+        satisfaits. Va-t-il le faire ? Justifier.
+\end{enumerate}
+
+\end{multicols}
+\end{document}

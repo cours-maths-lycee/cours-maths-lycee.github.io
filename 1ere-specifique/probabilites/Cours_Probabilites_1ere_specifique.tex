@@ -1,0 +1,1485 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.0}
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\ifeleve
+\elevefalse
+
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\newcommand{\res}[1]{#1}
+\geometry{top=2cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage{tkz-tab}
+
+\newcounter{partiecours}
+\renewcommand{\thepartiecours}{\Roman{partiecours}}
+\newcommand{\partiecours}[1]{%
+  \refstepcounter{partiecours}%
+  \Needspace*{8\baselineskip}%
+  \bigskip
+  \noindent\begin{tcolorbox}[enhanced,colback=coulPart,colframe=coulPart,
+      boxrule=0pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+      before skip=6pt,after skip=10pt]
+    \color{white}\bfseries\large \thepartiecours{} --- #1%
+    \signet[partie-\arabic{partiecours}]{1}{\thepartiecours{} --- #1}
+  \end{tcolorbox}%
+  \addcontentsline{toc}{section}{\thepartiecours{} --- #1}%
+}
+
+\newtcolorbox{boitecours}[3][]{%
+  enhanced,breakable,
+  colback=white,colframe=#2,coltitle=white,
+  fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=#2,arc=2pt,boxrule=0pt},
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  title={#3},#1}
+
+\newcounter{methode}
+\newenvironment{definitionbox}[1][Définition]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulDef}{#1}}{\end{boitecours}}
+\newenvironment{proprietebox}[1][Propriété]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulProp}{#1}}{\end{boitecours}}
+\newenvironment{methodebox}[1][Méthode]{\stepcounter{methode}%
+  \begin{boitecours}[phantom={\signet[methode-\arabic{methode}]{2}{#1}}]{coulMeth}{#1}}%
+  {\end{boitecours}}
+
+\newcommand{\etape}[1]{\par\smallskip\textbf{\color{coulMeth}#1}\par\nobreak\smallskip}
+\newcommand{\enonce}[1]{\emph{#1}\par\smallskip}
+\newcommand{\reponse}[1]{\par\smallskip
+  {\footnotesize\itshape\color{black!55}Réponses : #1}}
+\newcommand{\demo}[1]{\textbf{\color{coulMeth}Démonstration.} #1}
+\newcommand{\afaire}[1]{%
+  \par\smallskip
+  \noindent{\small\color{coulExo}$\blacktriangleright$\ \textbf{À faire :}
+    fiche d'exercices du chapitre, #1.}\par\smallskip}
+
+\newenvironment{calculs}{\setlength{\jot}{5pt}\@fleqntrue\@mathmargin\retraitcalculs
+  \setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}%
+  \setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}%
+  \csname alignat*\endcsname{2}}%
+  {\csname endalignat*\endcsname}
+\newcommand{\rem}[1]{\text{\small\itshape\color{black!60}#1}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.57\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.40\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\calc}[1]{\par\smallskip\textbf{\color{coulExo}#1}\par\nobreak}
+
+\newtcolorbox{remarquebox}[1][Remarque]{%
+  enhanced,breakable,colback=white,colframe=coulRem,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulRem}#1}\par\smallskip}}
+
+\newtcolorbox{exemplebox}[1][Exemple]{%
+  enhanced,breakable,colback=white,colframe=coulEx,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulEx}#1}\par\smallskip}}
+
+\pgfplotsset{
+  repere/.style={
+    axis lines=middle,
+    axis line style={-{Stealth[length=2.4mm]},thick},
+    every axis x label/.style={at={(ticklabel* cs:1.0)},anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1.0)},anchor=south},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    major grid style={grille},
+    minor tick num=0,
+    tick align=inside,
+    clip mode=individual,
+  },
+}
+\tikzset{
+  courbe/.style={coulCourbe,line width=1.1pt,smooth},
+  courbeB/.style={coulCourbeB,line width=1.1pt,smooth},
+  courbeC/.style={coulCourbeC,line width=1.1pt,smooth},
+}
+
+\newlist{etapes}{enumerate}{1}
+\setlist[etapes]{label=\textbf{\arabic*.},leftmargin=*,itemsep=1pt,topsep=2pt}
+
+\newlist{expressions}{enumerate}{1}
+\setlist[expressions]{label={\Alph*\ $=$},leftmargin=*,itemsep=3pt,topsep=3pt}
+
+\newcounter{exo}
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\newtcolorbox{exercice}[1][]{%
+  enhanced,breakable,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt},
+  phantom={\signet{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+  \newenvironment{correction}{\par}{\par}
+  \newcommand{\autableau}{}
+  \newcommand{\etapeexemples}{\etape{Exemples corrigés}}
+  \newcommand{\etapetableau}[1]{\etape{#1}}
+  \newenvironment{exempletableau}[1][Exemple]%
+    {\begin{exemplebox}[#1]}{\end{exemplebox}}
+
+\RequirePackage{comment}
+\excludecomment{correctionavj}
+
+\newcommand{\coursEntete}{}
+\newcommand{\coursNiveau}{}
+\newcommand{\coursTitre}{}
+\newcommand{\coursSurTitre}{}
+\newcommand{\coursSousTitre}{}
+
+\newcommand{\enteteCours}[1]{\renewcommand{\coursEntete}{#1}}
+\newcommand{\chapitrecours}[2]{\enteteCours{Chapitre #1 --- #2}}
+\newcommand{\niveaucours}[1]{\renewcommand{\coursNiveau}{#1}}
+\newcommand{\titrecours}[3][]{%
+  \renewcommand{\coursTitre}{#2}%
+  \renewcommand{\coursSurTitre}{#1}%
+  \renewcommand{\coursSousTitre}{#3}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{coulPart}\textbf{\coursEntete}}
+\fancyhead[R]{\footnotesize\color{coulPart}\textbf{\coursNiveau}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}
+
+\setlength{\parskip}{2pt}
+
+\newcommand{\lycee@mentioneleve}{\\[2pt]{\small\itshape Version élève}}
+\AtBeginDocument{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.72\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.6pt,arc=3pt,halign=center,top=10pt,bottom=10pt]
+      \ifx\coursSurTitre\empty
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[4pt]
+      \else
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[3pt]
+        {\Large\bfseries\color{coulPart} \coursSurTitre}\\[5pt]
+      \fi
+      {\normalsize \coursSousTitre}%
+      
+    \end{tcolorbox}
+  \end{center}%
+}
+
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+
+\usetikzlibrary{decorations.text}
+\definecolor{lycee@metal}{HTML}{1F4E79}
+\definecolor{lycee@manche}{HTML}{8A5A2B}
+\definecolor{lycee@etincelle}{HTML}{F28C28}
+\newcommand{\lycee@pluriel}[2]{#1 #2\ifnum#1>1 s\fi}
+\newcommand{\lycee@sceau}{%
+  \edef\lycee@bas{\lycee@pluriel{\lyceerelectures}{relecture} et
+    \lycee@pluriel{\lyceerodages}{rodage}}%
+  \begin{tikzpicture}[line join=round]
+    \fill[coulPart!10,draw=coulPart,line width=.8pt] (0:2.2)
+      \foreach \i in {1,...,71}{ -- (\i*5:{isodd(\i)?2.1:2.2}) } -- cycle;
+    \draw[coulPart,line width=1.2pt] (0,0) circle (1.93);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.85);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.2);
+    \path[decorate,decoration={text along path,text align=center,
+        text={|\fontsize{9.5}{11}\selectfont\bfseries\color{coulPart}|TEST{\'E} AVEC MES {\'E}L{\`E}VES}}]
+      (180:1.45) arc (180:0:1.45);
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8.5}{10}\noexpand\selectfont\noexpand\color{coulPart}|\lycee@bas}}]
+      (195:1.68) arc (195:345:1.68);
+    \begin{scope}[x=.25mm,y=-.25mm]
+      \begin{scope}[shift={(-32,-40)}]%
+        \fill[lycee@metal] (23,31) rectangle (41,49);
+        \draw[lycee@etincelle,line width=.5pt,line cap=round]
+          (20,30)--(15,27) (19,34)--(14,35) (44,30)--(49,27) (45,34)--(50,35);
+        \fill[lycee@manche,rounded corners=.3mm] (38,24.6) rectangle (60,27.6);
+        \fill[lycee@metal,rounded corners=.4mm] (25,20) rectangle (39,31);
+        \fill[lycee@etincelle,rounded corners=.2mm] (25,20) rectangle (28,31);
+      \end{scope}
+    \end{scope}
+    \ifdefined\lyceesceauplusieurs\def\lycee@annee{Ann{\'e}es~:}\else
+      \def\lycee@annee{Ann{\'e}e}\fi
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8}{10}\noexpand\selectfont\noexpand\color{coulPart}|%
+          \unexpanded\expandafter{\lycee@annee} \unexpanded\expandafter{\lyceesceauannees}}}]
+      (95:1.08) arc (95:445:1.08);
+  \end{tikzpicture}}
+\AtEndDocument{\ifdefined\lyceesceauannees
+  \par\besoinplace{5cm}\vspace{1.5em}%
+  \begin{center}\lycee@sceau\end{center}\fi}
+\makeatother
+
+\chapitrecours{4}{Probabilités}
+\niveaucours{1\textsuperscript{re} mathématiques spécifiques}
+\titrecours{PROBABILITÉS}{Cours --- Première, mathématiques spécifiques}
+
+\begin{document}
+
+\tikzset{evt/.style={inner sep=2pt},
+  nom/.style={font=\footnotesize,inner sep=1.5pt,sloped}}
+\newcommand{\arbfeuilles}[4]{\def\arbfAB{#1}\def\arbfAnB{#2}\def\arbfnAB{#3}\def\arbfnAnB{#4}}
+\newcommand{\arbsansfeuilles}{\def\arbpasfeuilles{}}
+\newcommand{\arblab}[2]{$#1\if\relax\detokenize{#2}\relax\else=#2\fi$}
+\newcommand{\arbfeuille}[2]{%
+  \node[right,font=\footnotesize] at (#1.east) {$#2\ifx\arbtmp\empty\else=\arbtmp\fi$};}
+\newcommand{\arbre}[8]{%
+  \def\arbNA{\overline{#1}}\def\arbNB{\overline{#2}}%
+  \node (O) at (0,0) {};
+  \node[evt] (A) at (3.4,1.3) {$#1$};
+  \node[evt] (nA) at (3.4,-1.3) {$\arbNA$};
+  \node[evt] (AB) at (7.2,2.0) {$#2$};
+  \node[evt] (AnB) at (7.2,0.6) {$\arbNB$};
+  \node[evt] (nAB) at (7.2,-0.6) {$#2$};
+  \node[evt] (nAnB) at (7.2,-2.0) {$\arbNB$};
+  \draw (O.center) -- node[nom,above]{\arblab{P(#1)}{#3}} (A);
+  \draw (O.center) -- node[nom,below]{\arblab{P(\arbNA)}{#4}} (nA);
+  \draw (A) -- node[nom,above]{\arblab{P_{#1}(#2)}{#5}} (AB);
+  \draw (A) -- node[nom,below]{\arblab{P_{#1}(\arbNB)}{#6}} (AnB);
+  \draw (nA) -- node[nom,above]{\arblab{P_{\arbNA}(#2)}{#7}} (nAB);
+  \draw (nA) -- node[nom,below]{\arblab{P_{\arbNA}(\arbNB)}{#8}} (nAnB);
+  \ifx\arbpasfeuilles\undefined
+    \ifx\arbfAB\undefined\arbfeuilles{}{}{}{}\fi
+    \let\arbtmp\arbfAB\arbfeuille{AB}{P(#1\cap #2)}
+    \let\arbtmp\arbfAnB\arbfeuille{AnB}{P(#1\cap\arbNB)}
+    \let\arbtmp\arbfnAB\arbfeuille{nAB}{P(\arbNA\cap #2)}
+    \let\arbtmp\arbfnAnB\arbfeuille{nAnB}{P(\arbNA\cap\arbNB)}
+  \fi}
+\newcommand{\arbval}[2]{\expandafter\def\csname arbv#1\endcsname{#2}}
+\newcommand{\arbredeux}[2]{%
+  \node (O) at (0,0) {};
+  \foreach \a/\ya/\na/\pa/\pos in {1/1.4/{S}/{#1}/above,0/-1.4/{\overline{S}}/{#2}/below}{%
+    \node[evt] (N\a) at (3.2,\ya) {$\na$};
+    \draw (O.center) -- node[nom,\pos]{$P(\na)=\pa$} (N\a);
+    \foreach \b/\db/\nb/\pb/\posb in {1/0.7/{S}/{#1}/above,0/-0.7/{\overline{S}}/{#2}/below}{%
+      \pgfmathsetmacro{\yb}{\ya+\db}
+      \node[evt] (N\a\b) at (6.4,\yb) {$\nb$};
+      \draw (N\a) -- node[nom,\posb]{$P(\nb)=\pb$} (N\a\b);
+      \node[right,font=\footnotesize] at (N\a\b.east)
+        {$P\big((\na\,;\nb)\big)\ifcsname arbv\a\b\endcsname=\csname arbv\a\b\endcsname\fi$};}}}
+\newcommand{\arbretrois}[2]{%
+  \node (O) at (0,0) {};
+  \foreach \a/\ya/\na/\pa/\pos in {1/2.2/{S}/{#1}/above,0/-2.2/{\overline{S}}/{#2}/below}{%
+    \node[evt] (N\a) at (2.9,\ya) {$\na$};
+    \draw (O.center) -- node[nom,\pos]{$P(\na)=\pa$} (N\a);
+    \foreach \b/\db/\nb/\pb/\posb in {1/1.1/{S}/{#1}/above,0/-1.1/{\overline{S}}/{#2}/below}{%
+      \pgfmathsetmacro{\yb}{\ya+\db}
+      \node[evt] (N\a\b) at (5.8,\yb) {$\nb$};
+      \draw (N\a) -- node[nom,\posb]{$P(\nb)=\pb$} (N\a\b);
+      \foreach \c/\dc/\nc/\pc/\posc in {1/0.5/{S}/{#1}/above,0/-0.5/{\overline{S}}/{#2}/below}{%
+        \pgfmathsetmacro{\yc}{\yb+\dc}
+        \node[evt] (N\a\b\c) at (8.8,\yc) {$\nc$};
+        \draw (N\a\b) -- node[nom,\posc]{$P(\nc)=\pc$} (N\a\b\c);
+        \node[right,font=\footnotesize] at (N\a\b\c.east)
+          {$P\big((\na\,;\nb\,;\nc)\big)\ifcsname arbv\a\b\c\endcsname=\csname arbv\a\b\c\endcsname\fi$};}}}}
+
+\begin{remarquebox}[Comment utiliser ce cours]
+Chaque partie commence par ce qu'il faut \textbf{savoir} (définitions, propriétés), puis
+vient ce qu'il faut \textbf{savoir faire} : une méthode, avec des
+\textbf{exemples corrigés} faits en classe, puis des exercices
+\og\textbf{À vous de jouer}\fg{} à chercher seul. Tout le chapitre se fait
+\textbf{sans calculatrice}.
+
+\end{remarquebox}
+
+\partiecours{Probabilité d'un événement}
+
+\textbf{Rappels de seconde.} On lance un dé, on tire un jeton dans un sac : le résultat
+dépend du hasard.
+
+\begin{definitionbox}[Définition 1 --- Vocabulaire]
+\begin{itemize}
+  \item Une \textbf{expérience aléatoire} a plusieurs résultats possibles, appelés
+        \textbf{issues}, et on ne sait pas à l'avance lequel se produira.
+  \item Un \textbf{événement} est un ensemble d'issues : \og obtenir un nombre pair\fg{}.
+  \item L'\textbf{événement contraire} de $A$, noté $\overline{A}$ (\og non $A$\fg{}),
+        est réalisé quand $A$ ne l'est pas.
+\end{itemize}
+\end{definitionbox}
+
+\begin{proprietebox}[Propriété 1 --- Calculer une probabilité]
+\begin{itemize}
+  \item Une probabilité est un nombre entre $0$ et $1$. La somme des probabilités de
+        toutes les issues vaut $1$.
+  \item La probabilité d'un événement est la somme des probabilités de ses issues.
+  \item Si toutes les issues ont la même probabilité (\og au hasard\fg{}, dé équilibré) :
+        \[
+          P(A)=\dfrac{\text{nombre d'issues qui réalisent } A}{\text{nombre total d'issues}}.
+        \]
+  \item $P\big(\overline{A}\big)=1-P(A)$.
+\end{itemize}
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 1 --- Calculer la probabilité d'un événement et de son contraire]
+\etapeexemples
+\begin{questions}[label=\alph*)]
+  \item Un sac contient $20$ jetons indiscernables au toucher : $8$ rouges, $5$ verts et
+        $7$ bleus. On tire un jeton au hasard ; on note $R$ \og le jeton est rouge\fg{} et
+        $V$ \og le jeton est vert\fg{}. Calculer $P(R)$, puis $P\big(\overline{V}\big)$.
+  \item Une roue de loterie a quatre secteurs, numérotés de $1$ à $4$, de tailles
+        différentes. Le tableau donne la probabilité de chaque secteur.
+        \begin{center}
+        \renewcommand{\arraystretch}{1.4}
+        \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        Secteur & $1$ & $2$ & $3$ & $4$\\
+        \hline
+        Probabilité & $0{,}15$ & $0{,}2$ & $0{,}4$ & $x$\\
+        \hline
+        \end{tabular}
+        \end{center}
+        Calculer $x$, puis la probabilité que la roue s'arrête sur un numéro pair.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+P(R) &= \dfrac{8}{20} &\qquad& \rem{$8$ jetons rouges sur $20$, tirés au hasard}\\
+P(R) &= \dfrac{2\times\barre{4}}{5\times\barre{4}} && \rem{on simplifie par $4$}\\
+P(R) &= \res{\dfrac{2}{5}} &&
+\end{calculs}
+\begin{calculs}
+P\big(\overline{V}\big) &= 1-P(V) &\qquad& \rem{événement contraire}\\
+P\big(\overline{V}\big) &= 1-\dfrac{5}{20} && \rem{$5$ jetons verts sur $20$}\\
+P\big(\overline{V}\big) &= \dfrac{15}{20} &&\\
+P\big(\overline{V}\big) &= \res{\dfrac{3}{4}} && \rem{on simplifie par $5$}
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+x &= 1-(0{,}15+0{,}2+0{,}4) &\qquad& \rem{la somme des probabilités vaut $1$}\\
+x &= 1-0{,}75 &&\\
+x &= \res{0{,}25} &&
+\end{calculs}
+\explique{Les numéros pairs sont $2$ et $4$ ; la probabilité vaut $0{,}2+0{,}25$, soit
+$\res{0{,}45}$.}{somme des probabilités des issues}
+\end{correction}
+
+\etape{À vous de jouer}
+\begin{questions}[label=\alph*)]
+  \item Un sac contient $25$ billes indiscernables au toucher : $10$ jaunes, $6$ vertes et
+        $9$ blanches. On tire une bille au hasard ; on note $J$ \og la bille est jaune\fg{}
+        et $V$ \og la bille est verte\fg{}. Calculer $P(J)$, puis $P\big(\overline{V}\big)$.
+  \item Une roue de loterie a quatre secteurs, numérotés de $1$ à $4$, de probabilités
+        respectives $0{,}1$ ; $0{,}35$ ; $0{,}2$ et $x$. Calculer $x$, puis la probabilité
+        que la roue s'arrête sur un numéro pair.
+\end{questions}
+\reponse{a) $P(J)=\frac{2}{5}$ et $P\big(\overline{V}\big)=\frac{19}{25}$ ;\;
+b)~$x=0{,}35$ ; numéro pair : $0{,}7$.}
+\end{methodebox}
+
+\afaire{exercices 1 à 4}
+
+\partiecours{Tableau croisé d'effectifs}
+
+\begin{definitionbox}[Définition 2 --- Tableau croisé, intersection]
+\begin{itemize}
+  \item Un \textbf{tableau croisé} range une population selon deux caractères : une ligne
+        par valeur du premier, une colonne par valeur du second, et des totaux. Chaque case
+        compte les individus qui ont les deux valeurs à la fois.
+  \item L'\textbf{intersection} de $A$ et $B$, notée $A\cap B$ (\og $A$ \textbf{et}
+        $B$\fg{}), est réalisée quand $A$ et $B$ le sont tous les deux.
+\end{itemize}
+\end{definitionbox}
+
+\begin{proprietebox}[Propriété 2 --- Probabilités lues dans un tableau]
+On choisit un individu \textbf{au hasard} dans la population :
+\begin{center}
+$P(A)=\dfrac{\text{effectif de } A}{\text{effectif total}}$ \qquad et \qquad
+$P(A\cap B)=\dfrac{\text{effectif de la case commune à } A \text{ et } B}{\text{effectif total}}$.
+\end{center}
+L'effectif de $A$ se lit dans un total, celui de $A\cap B$ dans une case.
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 2 --- Compléter un tableau croisé et calculer des probabilités]
+\etapeexemples
+Un festival de musique a vendu $400$ billets. Le tableau, à compléter, les range selon
+l'âge de l'acheteur et le type de billet.
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|l|c|c|c|}
+\hline
+ & Pass un jour & Pass week-end & Total\\
+\hline
+Moins de $25$ ans & $90$ & & $240$\\
+\hline
+$25$ ans et plus & & $60$ & \\
+\hline
+Total & $190$ & & $400$\\
+\hline
+\end{tabular}
+\end{center}
+On choisit un billet au hasard ; on note $J$ \og l'acheteur a moins de $25$ ans\fg{} et
+$W$ \og le billet est un pass week-end\fg{}. Les résultats sont donnés sous forme de
+fraction.
+\begin{questions}[label=\alph*)]
+  \item Compléter le tableau.
+  \item Calculer $P(J)$ et $P(W)$.
+  \item Décrire l'événement $J\cap W$ par une phrase, puis calculer sa probabilité.
+  \item Décrire l'événement $\overline{W}$ par une phrase, puis calculer sa probabilité.
+\end{questions}
+\begin{correction}
+\cas{a)}\par\nopagebreak
+\begin{minipage}[c]{0.5\linewidth}\raggedright
+\begin{calculs}
+240-90 &= \res{150} &\qquad& \rem{pass week-end, moins de $25$ ans}\\
+400-240 &= 160 && \rem{total des $25$ ans et plus}\\
+190-90 &= 100 && \rem{pass un jour, $25$ ans et plus}\\
+150+60 &= 210 && \rem{total des pass week-end}
+\end{calculs}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|c|}
+\hline
+ & Un jour & Week-end & Total\\
+\hline
+Moins de $25$ ans & $90$ & $150$ & $240$\\
+\hline
+$25$ ans et plus & $100$ & $60$ & $160$\\
+\hline
+Total & $190$ & $210$ & $400$\\
+\hline
+\end{tabular}
+\end{minipage}
+\explique{Vérification : $100+60=160$.}{chaque ligne a pour somme son total}
+\cas{b)}
+\begin{calculs}
+P(J) &= \dfrac{240}{400} &\qquad& \rem{total de la ligne \og Moins de $25$ ans\fg{}}\\
+P(J) &= \dfrac{3\times\barre{80}}{5\times\barre{80}} && \rem{on simplifie par $80$}\\
+P(J) &= \res{\dfrac{3}{5}} &&
+\end{calculs}
+\begin{calculs}
+P(W) &= \dfrac{210}{400} &\qquad& \rem{total de la colonne \og Pass week-end\fg{}}\\
+P(W) &= \res{\dfrac{21}{40}} && \rem{on simplifie par $10$}
+\end{calculs}
+\cas{c)}
+\explique{$J\cap W$ : \og l'acheteur a moins de $25$ ans \textbf{et} a pris un pass
+week-end\fg{}.}{\og et\fg{} : les deux à la fois}
+\begin{calculs}
+P(J\cap W) &= \dfrac{150}{400} &\qquad& \rem{la case commune, sur le total}\\
+P(J\cap W) &= \res{\dfrac{3}{8}} && \rem{on simplifie par $50$}
+\end{calculs}
+\cas{d)}
+\explique{$\overline{W}$ : \og le billet n'est pas un pass week-end\fg{}, c'est un pass
+un jour.}{événement contraire}
+\begin{calculs}
+P\big(\overline{W}\big) &= \dfrac{190}{400} &\qquad& \rem{total de la colonne \og Pass un
+jour\fg{}}\\
+P\big(\overline{W}\big) &= \res{\dfrac{19}{40}} && \rem{on simplifie par $10$}
+\end{calculs}
+\explique{Vérification : $1-\dfrac{21}{40}=\dfrac{19}{40}$.}{$P\big(\overline{W}\big)=1-P(W)$}
+\end{correction}
+
+\etape{À vous de jouer}
+Une médiathèque compte $300$ inscrits. Le tableau, à compléter, les range selon l'âge et
+les emprunts de bandes dessinées.
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|l|c|c|c|}
+\hline
+ & Emprunte des BD & N'emprunte pas de BD & Total\\
+\hline
+Enfants & $120$ & & $180$\\
+\hline
+Adultes & & $75$ & \\
+\hline
+Total & $165$ & & $300$\\
+\hline
+\end{tabular}
+\end{center}
+On choisit un inscrit au hasard ; on note $E$ \og l'inscrit est un enfant\fg{} et $B$
+\og l'inscrit emprunte des BD\fg{}. Les résultats sont donnés sous forme de fraction.
+\begin{questions}[label=\alph*)]
+  \item Compléter le tableau.
+  \item Calculer $P(E)$ et $P(B)$.
+  \item Décrire l'événement $E\cap B$ par une phrase, puis calculer sa probabilité.
+  \item Décrire l'événement $\overline{B}$ par une phrase, puis calculer sa probabilité.
+\end{questions}
+\reponse{a) enfants sans BD $60$ ; adultes $120$, dont $45$ avec BD ; total sans BD
+$135$ ;\; b)~$P(E)=\frac{3}{5}$ et $P(B)=\frac{11}{20}$ ;\; c)~$P(E\cap B)=\frac{2}{5}$ ;\;
+d)~$P\big(\overline{B}\big)=\frac{9}{20}$.}
+\end{methodebox}
+
+\afaire{exercices 5 à 8}
+
+\partiecours{Probabilité conditionnelle dans un tableau}
+
+\textbf{Pour commencer.} Au festival, $150$ des $400$ billets sont des pass week-end achetés
+par des moins de $25$ ans.
+\begin{itemize}
+  \item On choisit un billet au hasard parmi les $400$ : la probabilité que ce soit un pass
+        week-end d'un moins de $25$ ans vaut $\dfrac{150}{400}$.
+  \item On choisit au hasard un billet \textbf{parmi ceux des moins de $25$ ans} : il n'en
+        reste que $240$ possibles, et la probabilité que ce soit un pass week-end vaut
+        $\dfrac{150}{240}$.
+\end{itemize}
+Savoir que l'acheteur a moins de $25$ ans change le dénominateur.
+
+\begin{definitionbox}[Définition 3 --- Probabilité de $B$ sachant $A$]
+Soit $A$ un événement de probabilité non nulle. La \textbf{probabilité de $B$ sachant
+$A$}, notée $P_A(B)$, est la probabilité que $B$ soit réalisé quand on sait que $A$
+l'est. Dans un tableau, on ne garde que la ligne ou la colonne de $A$ :
+\[
+  P_A(B)=\dfrac{\text{effectif de } A\cap B}{\text{effectif de } A}.
+\]
+\end{definitionbox}
+
+\begin{remarquebox}[À ne pas confondre]
+Même numérateur, l'effectif de $A\cap B$, mais trois dénominateurs :
+\begin{itemize}
+  \item $P(A\cap B)$ : on divise par l'effectif \textbf{total} (\og $A$ et $B$\fg{}) ;
+  \item $P_A(B)$ : on divise par l'effectif de $A$ (\og parmi les $A$\fg{}) ;
+  \item $P_B(A)$ : on divise par l'effectif de $B$ (\og parmi les $B$\fg{}).
+\end{itemize}
+\og Sachant que\fg{}, \og parmi\fg{}, \og on choisit au hasard un \dots{} qui\dots\fg{}
+annoncent une probabilité conditionnelle.
+\end{remarquebox}
+
+\begin{definitionbox}[Définition 4 --- Faux positif, faux négatif]
+Un test de dépistage peut se tromper. Un \textbf{faux positif} est un test positif chez
+une personne qui n'est pas malade ; un \textbf{faux négatif}, un test négatif chez une
+personne malade.
+\end{definitionbox}
+
+\begin{methodebox}[Méthode 3 --- Calculer une probabilité conditionnelle avec un tableau]
+\etapeexemples
+\begin{questions}[label=\alph*)]
+  \item Le tableau range les $400$ billets vendus par un festival de musique. On choisit
+        un billet au hasard ; on note $J$ \og l'acheteur a moins de $25$ ans\fg{} et $W$
+        \og le billet est un pass week-end\fg{}.
+        \begin{center}
+        \renewcommand{\arraystretch}{1.4}
+        \begin{tabular}{|l|c|c|c|}
+        \hline
+         & Pass un jour & Pass week-end & Total\\
+        \hline
+        Moins de $25$ ans & $90$ & $150$ & $240$\\
+        \hline
+        $25$ ans et plus & $100$ & $60$ & $160$\\
+        \hline
+        Total & $190$ & $210$ & $400$\\
+        \hline
+        \end{tabular}
+        \end{center}
+        Calculer $P(J\cap W)$. On choisit au hasard un billet d'un acheteur de moins de
+        $25$ ans : calculer la probabilité que ce soit un pass week-end. On choisit au
+        hasard un pass week-end : calculer la probabilité que l'acheteur ait moins de
+        $25$ ans. Noter ces probabilités.
+  \item Un test rapide de dépistage d'une maladie a été essayé sur $1\,000$ personnes. On
+        choisit une personne au hasard ; on note $M$ \og la personne est malade\fg{} et $T$
+        \og le test est positif\fg{}.
+        \begin{center}
+        \renewcommand{\arraystretch}{1.4}
+        \begin{tabular}{|l|c|c|c|}
+        \hline
+         & Test positif & Test négatif & Total\\
+        \hline
+        Malades & $45$ & $5$ & $50$\\
+        \hline
+        Non malades & $95$ & $855$ & $950$\\
+        \hline
+        Total & $140$ & $860$ & $1\,000$\\
+        \hline
+        \end{tabular}
+        \end{center}
+        Calculer $P_M(T)$ et traduire le résultat par une phrase. Une personne a un test
+        positif : calculer la probabilité qu'elle soit malade, puis la probabilité que ce
+        soit un faux positif.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+P(J\cap W) &= \dfrac{150}{400} = \res{\dfrac{3}{8}} &\qquad& \rem{la case commune, sur le
+total ; on simplifie par $50$}
+\end{calculs}
+\explique{\og Parmi les moins de $25$ ans\fg{} : on ne garde que leur ligne, $240$ billets,
+dont $150$ pass week-end.}{la condition est $J$}
+\begin{calculs}
+P_J(W) &= \dfrac{150}{240} &\qquad& \rem{$\dfrac{\text{effectif de } J\cap W}{\text{effectif de } J}$}\\
+P_J(W) &= \dfrac{5\times\barre{30}}{8\times\barre{30}} && \rem{on simplifie par $30$}\\
+P_J(W) &= \res{\dfrac{5}{8}} &&
+\end{calculs}
+\explique{\og Parmi les pass week-end\fg{} : on ne garde que leur colonne, $210$ billets,
+dont $150$ de moins de $25$ ans.}{la condition est $W$}
+\begin{calculs}
+P_W(J) &= \dfrac{150}{210} &\qquad& \rem{$\dfrac{\text{effectif de } J\cap W}{\text{effectif de } W}$}\\
+P_W(J) &= \res{\dfrac{5}{7}} && \rem{on simplifie par $30$}
+\end{calculs}
+\explique{Les trois probabilités sont différentes : même numérateur, trois
+dénominateurs.}{remarque \og À ne pas confondre\fg{}}
+\cas{b)}
+\begin{calculs}
+P_M(T) &= \dfrac{45}{50} &\qquad& \rem{ligne des malades : $50$ personnes}\\
+P_M(T) &= \res{\dfrac{9}{10}} && \rem{on simplifie par $5$}
+\end{calculs}
+\explique{Le test est positif chez $9$ malades sur $10$.}{on traduit par une phrase}
+\explique{\og Une personne a un test positif\fg{} : on ne garde que la colonne des $140$
+tests positifs.}{la condition est $T$}
+\begin{calculs}
+P_T(M) &= \dfrac{45}{140} = \res{\dfrac{9}{28}} &\qquad& \rem{on simplifie par $5$}\\
+P_T\big(\overline{M}\big) &= \dfrac{95}{140} = \res{\dfrac{19}{28}} && \rem{non malades
+parmi les positifs : les faux positifs}
+\end{calculs}
+\explique{Le test détecte $9$ malades sur $10$, mais sur $28$ tests positifs, $19$ sont de
+faux positifs : les non-malades sont si nombreux que leurs erreurs pèsent lourd. Un test
+positif se confirme par un second examen.}{$P_M(T)$ et $P_T(M)$ sont très différents}
+\end{correction}
+
+\etape{À vous de jouer}
+\begin{questions}[label=\alph*)]
+  \item Le tableau range les $300$ inscrits d'une médiathèque. On choisit un inscrit au
+        hasard ; on note $E$ \og l'inscrit est un enfant\fg{} et $B$ \og l'inscrit emprunte
+        des BD\fg{}.
+        \begin{center}
+        \renewcommand{\arraystretch}{1.4}
+        \begin{tabular}{|l|c|c|c|}
+        \hline
+         & Emprunte des BD & N'emprunte pas de BD & Total\\
+        \hline
+        Enfants & $120$ & $60$ & $180$\\
+        \hline
+        Adultes & $45$ & $75$ & $120$\\
+        \hline
+        Total & $165$ & $135$ & $300$\\
+        \hline
+        \end{tabular}
+        \end{center}
+        Calculer $P(E\cap B)$. On choisit au hasard un enfant : calculer la probabilité
+        qu'il emprunte des BD. On choisit au hasard un inscrit qui emprunte des BD :
+        calculer la probabilité que ce soit un enfant. Noter ces probabilités.
+  \item Un test rapide de dépistage d'une allergie a été essayé sur $500$ personnes. On
+        choisit une personne au hasard ; on note $A$ \og la personne est allergique\fg{} et
+        $T$ \og le test est positif\fg{}.
+        \begin{center}
+        \renewcommand{\arraystretch}{1.4}
+        \begin{tabular}{|l|c|c|c|}
+        \hline
+         & Test positif & Test négatif & Total\\
+        \hline
+        Allergiques & $36$ & $4$ & $40$\\
+        \hline
+        Non allergiques & $23$ & $437$ & $460$\\
+        \hline
+        Total & $59$ & $441$ & $500$\\
+        \hline
+        \end{tabular}
+        \end{center}
+        Calculer $P_A(T)$ et traduire le résultat par une phrase. Une personne a un test
+        positif : calculer la probabilité qu'elle soit allergique, puis la probabilité que
+        ce soit un faux positif.
+\end{questions}
+\reponse{a) $P(E\cap B)=\frac{2}{5}$ ; $P_E(B)=\frac{2}{3}$ ; $P_B(E)=\frac{8}{11}$ ;\;
+b)~$P_A(T)=\frac{9}{10}$ ; $P_T(A)=\frac{36}{59}$ ;
+$P_T\big(\overline{A}\big)=\frac{23}{59}$.}
+\end{methodebox}
+
+\afaire{exercices 9 à 12}
+
+\partiecours{Formule des probabilités conditionnelles}
+
+Souvent, l'énoncé ne donne pas d'effectifs, seulement des pourcentages. On divise alors
+en haut et en bas par l'effectif total $N$ :
+\begin{calculs}
+P_A(B) &= \dfrac{\text{effectif de } A\cap B}{\text{effectif de } A} &\qquad& \rem{définition 3}\\
+P_A(B) &= \dfrac{P(A\cap B)}{P(A)} && \rem{en haut et en bas, on divise par $N$}
+\end{calculs}
+
+\begin{proprietebox}[Propriété 3 --- Formule des probabilités conditionnelles]
+Si $P(A)\neq 0$ :
+\begin{center}
+$P_A(B)=\dfrac{P(A\cap B)}{P(A)}$ \qquad et donc \qquad $P(A\cap B)=P(A)\times P_A(B)$.
+\end{center}
+\end{proprietebox}
+
+\begin{remarquebox}[Traduire un énoncé]
+On choisit un salarié au hasard ; $A$ : \og il a un abonnement de transport\fg{}, $V$ :
+\og il vient à vélo\fg{}.
+\begin{itemize}
+  \item \og $30\,\%$ des salariés ont un abonnement\fg{} : $P(A)=0{,}3$ ;
+  \item \og $12\,\%$ des salariés ont un abonnement \textbf{et} viennent à vélo\fg{} :
+        $P(A\cap V)=0{,}12$ ;
+  \item \og \textbf{parmi} les abonnés, $40\,\%$ viennent à vélo\fg{} : $P_A(V)=0{,}4$.
+\end{itemize}
+\end{remarquebox}
+
+\begin{remarquebox}[Rappel --- Diviser deux nombres décimaux]
+On multiplie en haut et en bas par $10$, $100$\dots{} pour n'avoir que des entiers, puis
+on simplifie :
+\begin{calculs}
+P_A(V) &= \dfrac{0{,}12}{0{,}3} &\qquad& \rem{$P_A(V)=\dfrac{P(A\cap V)}{P(A)}$}\\
+P_A(V) &= \dfrac{12}{30} && \rem{en haut et en bas $\times 100$}\\
+P_A(V) &= \dfrac{2\times\barre{6}}{5\times\barre{6}} && \rem{on simplifie par $6$}\\
+P_A(V) &= 0{,}4 && \rem{$\dfrac{2}{5}=\dfrac{4}{10}$}
+\end{calculs}
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 4 --- Traduire un énoncé et utiliser la formule]
+\etapeexemples
+\begin{questions}[label=\alph*)]
+  \item Dans une ville, $40\,\%$ des maisons ont des panneaux solaires, et $10\,\%$ des
+        maisons ont à la fois des panneaux solaires et une voiture électrique. On choisit
+        une maison au hasard ; on note $S$ \og la maison a des panneaux solaires\fg{} et $V$
+        \og la maison a une voiture électrique\fg{}. Traduire les données par des
+        probabilités, puis calculer $P_S(V)$ et traduire le résultat par une phrase.
+  \item Dans un club de théâtre, $60\,\%$ des membres sont lycéens ; parmi les lycéens,
+        $30\,\%$ jouent dans la pièce de fin d'année. On choisit un membre au hasard ; on
+        note $L$ \og le membre est lycéen\fg{} et $J$ \og le membre joue dans la pièce\fg{}.
+        Traduire les données par des probabilités, puis calculer $P(L\cap J)$ et traduire
+        le résultat par une phrase.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{$P(S)=\res{0{,}4}$ et $P(S\cap V)=\res{0{,}1}$.}{\og à la fois\fg{} : une
+intersection}
+\begin{calculs}
+P_S(V) &= \dfrac{P(S\cap V)}{P(S)} &\qquad& \rem{propriété 3}\\
+P_S(V) &= \dfrac{0{,}1}{0{,}4} &&\\
+P_S(V) &= \dfrac{1}{4} && \rem{en haut et en bas $\times 10$}\\
+P_S(V) &= \res{0{,}25} &&
+\end{calculs}
+\explique{$25\,\%$ des maisons équipées de panneaux solaires ont une voiture
+électrique.}{$P_S(V)$ : parmi les maisons à panneaux}
+\cas{b)}
+\explique{$P(L)=\res{0{,}6}$ et $P_L(J)=\res{0{,}3}$.}{\og parmi les lycéens\fg{} :
+sachant $L$}
+\begin{calculs}
+P(L\cap J) &= P(L)\times P_L(J) &\qquad& \rem{propriété 3}\\
+P(L\cap J) &= 0{,}6\times 0{,}3 &&\\
+P(L\cap J) &= \res{0{,}18} &&
+\end{calculs}
+\explique{$18\,\%$ des membres du club sont des lycéens qui jouent dans la pièce.}{$L$
+\textbf{et} $J$, sur tous les membres}
+\end{correction}
+
+\etape{À vous de jouer}
+\begin{questions}[label=\alph*)]
+  \item Dans un lycée, $70\,\%$ des élèves déjeunent à la cantine, et $14\,\%$ des élèves
+        déjeunent à la cantine et choisissent le menu végétarien. On choisit un élève au
+        hasard ; on note $C$ \og l'élève déjeune à la cantine\fg{} et $V$ \og l'élève choisit
+        le menu végétarien\fg{}. Traduire les données par des probabilités, puis calculer
+        $P_C(V)$ et traduire le résultat par une phrase.
+  \item Dans un lycée, $30\,\%$ des élèves sont inscrits à l'association sportive ; parmi
+        eux, $40\,\%$ font de l'escalade. On choisit un élève au hasard ; on note $A$
+        \og l'élève est inscrit à l'association sportive\fg{} et $E$ \og l'élève fait de
+        l'escalade\fg{}. Traduire les données par des probabilités, puis calculer
+        $P(A\cap E)$ et traduire le résultat par une phrase.
+\end{questions}
+\reponse{a) $P(C)=0{,}7$ et $P(C\cap V)=0{,}14$ ; $P_C(V)=0{,}2$ ;\; b)~$P(A)=0{,}3$ et
+$P_A(E)=0{,}4$ ; $P(A\cap E)=0{,}12$.}
+\end{methodebox}
+
+\afaire{exercices 13 à 16}
+
+\partiecours{Arbre pondéré}
+
+Quand une expérience se déroule en deux temps (le moyen de transport, puis la durée du
+trajet), on la représente par un arbre dont chaque branche porte une probabilité.
+
+\begin{definitionbox}[Définition 5 --- Arbre pondéré]
+\begin{itemize}
+  \item Au premier niveau, les branches portent $P(A)$ et $P\big(\overline{A}\big)$.
+  \item Au second niveau, des probabilités conditionnelles : après $A$, $P_A(B)$ et
+        $P_A\big(\overline{B}\big)$ ; après $\overline{A}$, $P_{\overline{A}}(B)$ et
+        $P_{\overline{A}}\big(\overline{B}\big)$.
+  \item Chaque \textbf{chemin} mène à une intersection : $A$ puis $B$ mène à $A\cap B$.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+  \arbre{A}{B}{}{}{}{}{}{}
+\end{tikzpicture}
+\end{center}
+\end{definitionbox}
+
+\begin{proprietebox}[Propriété 4 --- Règles de calcul sur un arbre]
+\begin{itemize}
+  \item Les branches issues d'un même nœud ont une somme égale à $1$ :
+        $P\big(\overline{A}\big)=1-P(A)$ et $P_A\big(\overline{B}\big)=1-P_A(B)$.
+  \item La probabilité d'un chemin est le \textbf{produit} des probabilités de ses
+        branches : $P(A\cap B)=P(A)\times P_A(B)$ (propriété 3).
+\end{itemize}
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 5 --- Construire un arbre pondéré, calculer la probabilité d'un chemin]
+\etapeexemples
+Dans une ville, $30\,\%$ des trajets domicile-travail se font à vélo, les autres en bus
+ou en tramway. $90\,\%$ des trajets à vélo durent moins de $20$ minutes, contre $60\,\%$
+des autres trajets. On choisit un trajet au hasard ; on note $V$ \og le trajet se fait à
+vélo\fg{} et $R$ \og le trajet dure moins de $20$ minutes\fg{}.
+\begin{questions}[label=\alph*)]
+  \item Traduire les données par des probabilités.
+  \item Construire l'arbre pondéré de la situation.
+  \item Calculer $P(V\cap R)$ et traduire le résultat par une phrase.
+  \item Calculer la probabilité qu'un trajet se fasse en bus ou en tramway et dure
+        $20$ minutes ou plus.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{$P(V)=\res{0{,}3}$ ; $P_V(R)=\res{0{,}9}$ ; $P_{\overline{V}}(R)=\res{0{,}6}$.}{\og des
+trajets à vélo\fg{} : sachant $V$ ; \og des autres\fg{} : sachant $\overline{V}$}
+\cas{b)}
+\explique{Les autres branches s'en déduisent : $P\big(\overline{V}\big)=1-0{,}3=\res{0{,}7}$ ;
+$P_V\big(\overline{R}\big)=1-0{,}9=0{,}1$ ;
+$P_{\overline{V}}\big(\overline{R}\big)=1-0{,}6=0{,}4$.}{branches d'un même nœud :
+somme $1$}
+\begin{center}
+\begin{tikzpicture}
+  \arbre{V}{R}{0{,}3}{0{,}7}{0{,}9}{0{,}1}{0{,}6}{0{,}4}
+\end{tikzpicture}
+\end{center}
+\cas{c)}
+\begin{calculs}
+P(V\cap R) &= P(V)\times P_V(R) &\qquad& \rem{chemin $V$ puis $R$ : on multiplie}\\
+P(V\cap R) &= 0{,}3\times 0{,}9 &&\\
+P(V\cap R) &= \res{0{,}27} &&
+\end{calculs}
+\explique{$27\,\%$ des trajets se font à vélo et durent moins de $20$ minutes.}{$V$
+\textbf{et} $R$, sur tous les trajets}
+\cas{d)}
+\explique{\og En bus ou en tramway\fg{} : $\overline{V}$ ; \og $20$ minutes ou plus\fg{} :
+$\overline{R}$.}{on traduit par des événements}
+\begin{calculs}
+P\big(\overline{V}\cap\overline{R}\big) &= P\big(\overline{V}\big)\times
+  P_{\overline{V}}\big(\overline{R}\big) &\qquad& \rem{chemin $\overline{V}$ puis
+  $\overline{R}$}\\
+P\big(\overline{V}\cap\overline{R}\big) &= 0{,}7\times 0{,}4 &&\\
+P\big(\overline{V}\cap\overline{R}\big) &= \res{0{,}28} &&
+\end{calculs}
+\end{correction}
+
+\etape{À vous de jouer}
+Dans une serre, $60\,\%$ des graines semées sont des graines de tomate, les autres des
+graines de poivron. $90\,\%$ des graines de tomate germent, contre $70\,\%$ des graines de
+poivron. On choisit une graine au hasard ; on note $T$ \og c'est une graine de tomate\fg{}
+et $G$ \og la graine germe\fg{}.
+\begin{questions}[label=\alph*)]
+  \item Traduire les données par des probabilités.
+  \item Construire l'arbre pondéré de la situation.
+  \item Calculer $P(T\cap G)$ et traduire le résultat par une phrase.
+  \item Calculer la probabilité qu'une graine soit une graine de poivron et ne germe pas.
+\end{questions}
+\reponse{a) $P(T)=0{,}6$ ; $P_T(G)=0{,}9$ ; $P_{\overline{T}}(G)=0{,}7$ ;\;
+b)~$P\big(\overline{T}\big)=0{,}4$ ; $P_T\big(\overline{G}\big)=0{,}1$ ;
+$P_{\overline{T}}\big(\overline{G}\big)=0{,}3$ ;\; c)~$P(T\cap G)=0{,}54$ ;\;
+d)~$P\big(\overline{T}\cap\overline{G}\big)=0{,}12$.}
+\end{methodebox}
+
+\afaire{exercices 17 à 20}
+
+\partiecours{Probabilité d'un événement avec un arbre}
+
+Un trajet peut durer moins de $20$ minutes de deux façons : à vélo, ou en bus et en
+tramway. Deux chemins de l'arbre mènent à $R$.
+
+\begin{proprietebox}[Propriété 5 --- Somme des chemins]
+La probabilité d'un événement est la \textbf{somme} des probabilités des chemins qui y
+mènent :
+\begin{calculs}
+P(B) &= P(A\cap B)+P\big(\overline{A}\cap B\big) &&\\
+P(B) &= P(A)\times P_A(B)+P\big(\overline{A}\big)\times P_{\overline{A}}(B) &&
+\end{calculs}
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 6 --- Calculer $P(B)$ avec un arbre, puis $P_B(A)$]
+\etapeexemples
+\begin{questions}[label=\alph*)]
+  \item \begin{minipage}[t]{0.42\linewidth}\raggedright
+        Dans une ville, on choisit un trajet domicile-travail au hasard ; on note $V$
+        \og le trajet se fait à vélo\fg{} et $R$ \og le trajet dure moins de $20$
+        minutes\fg{}. L'arbre ci-contre décrit la situation. Calculer $P(R)$. Un trajet a
+        duré moins de $20$ minutes : calculer la probabilité qu'il se soit fait à vélo.
+        \end{minipage}\hfill
+        \begin{minipage}[t]{0.56\linewidth}\centering\vspace{-8pt}
+        \begin{tikzpicture}[scale=0.78,every node/.append style={transform shape}]
+          \arbsansfeuilles
+          \arbre{V}{R}{0{,}3}{0{,}7}{0{,}9}{0{,}1}{0{,}6}{0{,}4}
+        \end{tikzpicture}
+        \end{minipage}
+  \item Dans un garage, $25\,\%$ des voitures entretenues sont électriques. $8\,\%$ des
+        voitures électriques ont besoin de pneus neufs, contre $12\,\%$ des autres. On
+        choisit une voiture au hasard ; on note $E$ \og la voiture est électrique\fg{} et
+        $N$ \og la voiture a besoin de pneus neufs\fg{}. Construire l'arbre pondéré, puis
+        calculer $P(N)$. Une voiture a besoin de pneus neufs : calculer la probabilité
+        qu'elle soit électrique.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{Deux chemins mènent à $R$ : $V$ puis $R$, et $\overline{V}$ puis $R$.}{à vélo,
+ou en bus et en tramway}
+\begin{calculs}
+P(R) &= P(V\cap R)+P\big(\overline{V}\cap R\big) &\qquad& \rem{somme des chemins}\\
+P(R) &= 0{,}3\times 0{,}9+0{,}7\times 0{,}6 && \rem{produit sur chaque chemin}\\
+P(R) &= 0{,}27+0{,}42 &&\\
+P(R) &= \res{0{,}69} &&
+\end{calculs}
+\explique{On sait que $R$ est réalisé : on cherche $P_R(V)$.}{\og un trajet a duré moins
+de $20$ minutes\fg{}}
+\begin{calculs}
+P_R(V) &= \dfrac{P(V\cap R)}{P(R)} &\qquad& \rem{propriété 3, la condition est $R$}\\
+P_R(V) &= \dfrac{0{,}27}{0{,}69} && \rem{$P(V\cap R)$ calculé juste avant}\\
+P_R(V) &= \dfrac{27}{69} && \rem{en haut et en bas $\times 100$}\\
+P_R(V) &= \dfrac{9\times\barre{3}}{23\times\barre{3}} && \rem{on simplifie par $3$}\\
+P_R(V) &= \res{\dfrac{9}{23}} &&
+\end{calculs}
+\explique{À ne pas confondre avec $P_V(R)=0{,}9$ : parmi les trajets à vélo, $90\,\%$ sont
+rapides ; parmi les trajets rapides, $9$ sur $23$ se font à vélo.}{l'ordre compte}
+\cas{b)}
+\begin{center}
+\begin{tikzpicture}
+  \arbfeuilles{0{,}02}{}{0{,}09}{}
+  \arbre{E}{N}{0{,}25}{0{,}75}{0{,}08}{0{,}92}{0{,}12}{0{,}88}
+\end{tikzpicture}
+\end{center}
+\begin{calculs}
+P(N) &= P(E\cap N)+P\big(\overline{E}\cap N\big) &\qquad& \rem{deux chemins mènent à $N$}\\
+P(N) &= 0{,}25\times 0{,}08+0{,}75\times 0{,}12 &&\\
+P(N) &= 0{,}02+0{,}09 &&\\
+P(N) &= \res{0{,}11} &&
+\end{calculs}
+\begin{calculs}
+P_N(E) &= \dfrac{P(E\cap N)}{P(N)} &\qquad& \rem{la condition est $N$}\\
+P_N(E) &= \dfrac{0{,}02}{0{,}11} &&\\
+P_N(E) &= \res{\dfrac{2}{11}} && \rem{en haut et en bas $\times 100$}
+\end{calculs}
+\end{correction}
+
+\etape{À vous de jouer}
+\begin{questions}[label=\alph*)]
+  \item \begin{minipage}[t]{0.42\linewidth}\raggedright
+        Dans une serre, on choisit une graine au hasard ; on note $T$ \og c'est une graine
+        de tomate\fg{} et $G$ \og la graine germe\fg{}. L'arbre ci-contre décrit la
+        situation. Calculer $P(G)$. Une graine a germé : calculer la probabilité que ce
+        soit une graine de tomate.
+        \end{minipage}\hfill
+        \begin{minipage}[t]{0.56\linewidth}\centering\vspace{-8pt}
+        \begin{tikzpicture}[scale=0.78,every node/.append style={transform shape}]
+          \arbsansfeuilles
+          \arbre{T}{G}{0{,}6}{0{,}4}{0{,}9}{0{,}1}{0{,}7}{0{,}3}
+        \end{tikzpicture}
+        \end{minipage}
+  \item Dans une bibliothèque, $20\,\%$ des livres empruntés sont des romans policiers.
+        $15\,\%$ des romans policiers sont rendus en retard, contre $5\,\%$ des autres
+        livres. On choisit un emprunt au hasard ; on note $L$ \og le livre est un roman
+        policier\fg{} et $R$ \og le livre est rendu en retard\fg{}. Construire l'arbre
+        pondéré, puis calculer $P(R)$. Un livre est rendu en retard : calculer la
+        probabilité que ce soit un roman policier.
+\end{questions}
+\reponse{a) $P(G)=0{,}82$ ; $P_G(T)=\frac{27}{41}$ ;\; b)~$P(R)=0{,}07$ ;
+$P_R(L)=\frac{3}{7}$.}
+\end{methodebox}
+
+\afaire{exercices 21 à 24}
+
+\partiecours{Événements indépendants}
+
+\textbf{But :} savoir si le fait que $A$ soit réalisé change la probabilité de $B$. Par
+exemple, le moment de la journée change-t-il la probabilité de suivre un cours collectif ?
+
+\begin{definitionbox}[Définition 6 --- Événements indépendants]
+Soit $A$ un événement de probabilité non nulle. Les événements $A$ et $B$ sont
+\textbf{indépendants} si $P_A(B)=P(B)$ : savoir que $A$ est réalisé ne change pas la
+probabilité de $B$.
+\end{definitionbox}
+
+\begin{proprietebox}[Propriété 6 --- Indépendance et produit]
+Si $A$ et $B$ sont indépendants, alors $P(A\cap B)=P(A)\times P(B)$.
+
+\smallskip
+\demo{d'après la propriété 3, $P(A\cap B)=P(A)\times P_A(B)$ ; or $P_A(B)=P(B)$, donc
+$P(A\cap B)=P(A)\times P(B)$.}
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 7 --- Justifier ou utiliser l'indépendance de deux événements]
+\etapeexemples
+\begin{questions}[label=\alph*)]
+  \item Une salle de sport compte $200$ adhérents. On choisit un adhérent au hasard ; on
+        note $M$ \og l'adhérent vient le matin\fg{} et $C$ \og l'adhérent suit un cours
+        collectif\fg{}. Les événements $M$ et $C$ sont-ils indépendants ?
+        \begin{center}
+        \renewcommand{\arraystretch}{1.4}
+        \begin{tabular}{|l|c|c|c|}
+        \hline
+         & Cours collectif & Pas de cours collectif & Total\\
+        \hline
+        Matin & $30$ & $50$ & $80$\\
+        \hline
+        Soir & $45$ & $75$ & $120$\\
+        \hline
+        Total & $75$ & $125$ & $200$\\
+        \hline
+        \end{tabular}
+        \end{center}
+  \item Dans une ville, $90\,\%$ des trajets domicile-travail à vélo durent moins de
+        $20$ minutes ; sur l'ensemble des trajets, $69\,\%$ durent moins de $20$ minutes.
+        On note $V$ \og le trajet se fait à vélo\fg{} et $R$ \og le trajet dure moins de
+        $20$ minutes\fg{}. Les événements $V$ et $R$ sont-ils indépendants ?
+  \item Au décollage d'un satellite, l'antenne se déploie avec une probabilité de
+        $0{,}95$ et les panneaux solaires avec une probabilité de $0{,}9$, indépendamment
+        l'un de l'autre. Calculer la probabilité que les deux se déploient, puis la
+        probabilité qu'au moins l'un des deux ne se déploie pas.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+P_M(C) &= \dfrac{30}{80} = \res{\dfrac{3}{8}} &\qquad& \rem{ligne \og Matin\fg{} ; on
+simplifie par $10$}\\
+P(C) &= \dfrac{75}{200} = \res{\dfrac{3}{8}} && \rem{sur les $200$ adhérents ; on
+simplifie par $25$}
+\end{calculs}
+\explique{$P_M(C)=P(C)$, donc \res{$M$ et $C$ sont indépendants} : venir le matin ne
+change pas la probabilité de suivre un cours collectif.}{on compare $P_M(C)$ et $P(C)$}
+\cas{b)}
+\explique{$P_V(R)=0{,}9$ et $P(R)=0{,}69$.}{\og des trajets à vélo\fg{} : sachant $V$ ;
+\og sur l'ensemble\fg{} : $P(R)$}
+\explique{$P_V(R)\neq P(R)$, donc \res{$V$ et $R$ ne sont pas indépendants} : le vélo
+augmente la probabilité d'un trajet rapide.}{une différence suffit}
+\cas{c)}
+\explique{On note $A$ \og l'antenne se déploie\fg{} et $D$ \og les panneaux se
+déploient\fg{}.}{on nomme les événements}
+\begin{calculs}
+P(A\cap D) &= P(A)\times P(D) &\qquad& \rem{$A$ et $D$ sont indépendants (propriété 6)}\\
+P(A\cap D) &= 0{,}95\times 0{,}9 &&\\
+P(A\cap D) &= \res{0{,}855} &&
+\end{calculs}
+\explique{\og Au moins l'un des deux ne se déploie pas\fg{} est le contraire de \og les deux
+se déploient\fg{} : sa probabilité vaut $1-0{,}855$, soit $\res{0{,}145}$.}{événement
+contraire}
+\end{correction}
+
+\etape{À vous de jouer}
+\begin{questions}[label=\alph*)]
+  \item Un train transporte $400$ voyageurs. On choisit un voyageur au hasard ; on note $F$
+        \og le voyageur est en première classe\fg{} et $A$ \og le voyageur a un
+        abonnement\fg{}. Les événements $F$ et $A$ sont-ils indépendants ?
+        \begin{center}
+        \renewcommand{\arraystretch}{1.4}
+        \begin{tabular}{|l|c|c|c|}
+        \hline
+         & Abonné & Non abonné & Total\\
+        \hline
+        Première classe & $20$ & $60$ & $80$\\
+        \hline
+        Seconde classe & $80$ & $240$ & $320$\\
+        \hline
+        Total & $100$ & $300$ & $400$\\
+        \hline
+        \end{tabular}
+        \end{center}
+  \item Dans une serre, $90\,\%$ des graines de tomate germent ; sur l'ensemble des
+        graines, $82\,\%$ germent. On note $T$ \og c'est une graine de tomate\fg{} et $G$
+        \og la graine germe\fg{}. Les événements $T$ et $G$ sont-ils indépendants ?
+  \item Lors du vol d'une fusée de modélisme, le parachute s'ouvre avec une probabilité de
+        $0{,}9$ et l'altimètre enregistre le vol avec une probabilité de $0{,}8$,
+        indépendamment l'un de l'autre. Calculer la probabilité que les deux fonctionnent,
+        puis la probabilité qu'au moins l'un des deux ne fonctionne pas.
+\end{questions}
+\reponse{a) $P_F(A)=\frac{1}{4}=P(A)$ : indépendants ;\; b)~$P_T(G)=0{,}9\neq 0{,}82$ :
+non indépendants ;\; c)~$0{,}72$ puis $0{,}28$.}
+\end{methodebox}
+
+\afaire{exercices 25 à 28}
+
+\partiecours{Répétition d'épreuves de Bernoulli}
+
+\begin{definitionbox}[Définition 7 --- Épreuve de Bernoulli, répétition]
+\begin{itemize}
+  \item Une \textbf{épreuve de Bernoulli} est une expérience aléatoire à deux issues : le
+        \textbf{succès} $S$, de probabilité $p$, et l'\textbf{échec} $\overline{S}$, de
+        probabilité $1-p$.
+  \item On peut \textbf{répéter} une épreuve de Bernoulli de façon \textbf{identique} (même
+        probabilité $p$ à chaque fois) et \textbf{indépendante} (un résultat n'influence
+        pas les autres) : lancers successifs, tirages \textbf{avec remise}.
+\end{itemize}
+\end{definitionbox}
+
+\begin{proprietebox}[Propriété 7 --- Arbre d'épreuves répétées]
+Sur l'arbre, chaque branche $S$ porte $p$ et chaque branche $\overline{S}$ porte $1-p$.
+\begin{itemize}
+  \item La probabilité d'une issue, comme $(S\,;\overline{S})$, est le produit des
+        probabilités de son chemin.
+  \item La probabilité d'un événement est la somme des probabilités des issues qui le
+        réalisent.
+\end{itemize}
+\end{proprietebox}
+
+\begin{remarquebox}[Simuler au tableur]
+La formule \texttt{=ALEA()<0,8} renvoie VRAI avec une probabilité de $0{,}8$ : elle simule
+une épreuve de Bernoulli de paramètre $0{,}8$. Recopiée vers le bas sur $1\,000$ lignes,
+elle donne une fréquence de VRAI proche de $0{,}8$ (loi des grands nombres, vue en
+seconde).
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 8 --- Calculer des probabilités avec des épreuves de Bernoulli répétées]
+\etapeexemples
+\begin{questions}[label=\alph*)]
+  \item Une basketteuse réussit un lancer franc avec une probabilité de $0{,}8$. Elle tire
+        deux lancers francs ; les résultats sont indépendants. Construire l'arbre, puis
+        calculer la probabilité qu'elle réussisse les deux lancers, qu'elle en réussisse
+        exactement un, et qu'elle en réussisse au moins un.
+  \item Un sac contient $2$ jetons rouges et $3$ jetons bleus, indiscernables au toucher.
+        On tire un jeton, on note sa couleur, on le remet dans le sac, et on recommence :
+        trois tirages en tout. Construire l'arbre, puis calculer la probabilité d'obtenir
+        trois jetons rouges, exactement deux jetons rouges, et au moins un jeton rouge.
+
+        \emph{Aide au calcul :} $0{,}4^{3}=0{,}064$ ; $0{,}4^{2}\times 0{,}6=0{,}096$ ;
+        $0{,}6^{3}=0{,}216$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{Un lancer est une épreuve de Bernoulli : succès $S$ \og le lancer est réussi\fg{},
+$p=0{,}8$ ; échec, $1-0{,}8=0{,}2$. Deux lancers identiques et indépendants.}{on nomme
+le succès}
+\begin{center}
+\begin{tikzpicture}
+  \arbval{11}{0{,}64}\arbval{10}{0{,}16}\arbval{01}{0{,}16}\arbval{00}{0{,}04}
+  \arbredeux{0{,}8}{0{,}2}
+\end{tikzpicture}
+\end{center}
+\begin{calculs}
+P\big((S\,;S)\big) &= 0{,}8\times 0{,}8 &\qquad& \rem{produit sur le chemin}\\
+P\big((S\,;S)\big) &= \res{0{,}64} &&
+\end{calculs}
+\explique{Exactement un succès : les issues $(S\,;\overline{S})$ et $(\overline{S}\,;S)$.}{deux
+chemins}
+\begin{calculs}
+P(\text{un succès}) &= 0{,}8\times 0{,}2+0{,}2\times 0{,}8 &\qquad& \rem{somme des deux
+chemins}\\
+P(\text{un succès}) &= 0{,}16+0{,}16 &&\\
+P(\text{un succès}) &= \res{0{,}32} &&
+\end{calculs}
+\explique{\og Au moins un succès\fg{} est le contraire de \og deux échecs\fg{}, l'issue
+$(\overline{S}\,;\overline{S})$ : sa probabilité vaut $1-0{,}2\times 0{,}2=1-0{,}04$, soit
+$\res{0{,}96}$.}{un seul chemin à retirer}
+\cas{b)}
+\explique{Un tirage est une épreuve de Bernoulli : succès $S$ \og le jeton est rouge\fg{},
+$p=\dfrac{2}{5}=0{,}4$ ; échec, $0{,}6$. Avec remise : tirages identiques et
+indépendants.}{le sac est le même à chaque tirage}
+\begin{center}
+\begin{tikzpicture}[yscale=0.92]
+  \arbval{111}{0{,}064}\arbval{110}{0{,}096}\arbval{101}{0{,}096}\arbval{011}{0{,}096}
+  \arbretrois{0{,}4}{0{,}6}
+\end{tikzpicture}
+\end{center}
+\begin{calculs}
+P(\text{trois rouges}) &= 0{,}4\times 0{,}4\times 0{,}4 &\qquad& \rem{un seul chemin}\\
+P(\text{trois rouges}) &= \res{0{,}064} && \rem{aide au calcul}
+\end{calculs}
+\explique{Exactement deux rouges : $(S\,;S\,;\overline{S})$, $(S\,;\overline{S}\,;S)$ et
+$(\overline{S}\,;S\,;S)$ ; chaque chemin a pour probabilité
+$0{,}4^{2}\times 0{,}6=0{,}096$.}{trois chemins}
+\begin{calculs}
+P(\text{deux rouges}) &= 3\times 0{,}096 &\qquad& \rem{somme de trois chemins égaux}\\
+P(\text{deux rouges}) &= \res{0{,}288} &&
+\end{calculs}
+\explique{\og Au moins un rouge\fg{} est le contraire de \og trois bleus\fg{} :
+$1-0{,}6^{3}=1-0{,}216$, soit $\res{0{,}784}$.}{événement contraire}
+\end{correction}
+
+\etape{À vous de jouer}
+\begin{questions}[label=\alph*)]
+  \item Une archère touche le centre de la cible avec une probabilité de $0{,}7$. Elle tire
+        deux flèches ; les résultats sont indépendants. Construire l'arbre, puis calculer
+        la probabilité qu'elle touche le centre deux fois, exactement une fois, et au
+        moins une fois.
+  \item Un sac contient $1$ jeton vert et $4$ jetons jaunes, indiscernables au toucher. On
+        tire un jeton, on note sa couleur, on le remet dans le sac, et on recommence :
+        trois tirages en tout. Construire l'arbre, puis calculer la probabilité d'obtenir
+        trois jetons verts, exactement deux jetons verts, et au moins un jeton vert.
+
+        \emph{Aide au calcul :} $0{,}2^{3}=0{,}008$ ; $0{,}2^{2}\times 0{,}8=0{,}032$ ;
+        $0{,}8^{3}=0{,}512$.
+\end{questions}
+\reponse{a) $0{,}49$ ; $0{,}42$ ; $0{,}91$ ;\; b)~$0{,}008$ ; $0{,}096$ ; $0{,}488$.}
+\end{methodebox}
+
+\afaire{exercices 29 à 32}
+
+\partiecours{Problème type épreuve anticipée}
+
+À l'épreuve, un exercice de probabilités enchaîne les questions des parties précédentes :
+traduire l'énoncé, compléter un arbre ou un tableau, calculer une intersection, une
+probabilité par la somme des chemins, une probabilité conditionnelle \og inverse\fg{}, et
+justifier l'indépendance. Chaque résultat s'interprète par une phrase.
+
+\begin{methodebox}[Méthode 9 --- Traiter un exercice de probabilités de l'épreuve]
+\etapeexemples
+Dans un club d'astronomie, $60\,\%$ des membres possèdent un télescope. Parmi eux, $50\,\%$
+ont déjà photographié une galaxie ; parmi les membres sans télescope, $20\,\%$. On choisit
+un membre au hasard ; on note $T$ \og le membre possède un télescope\fg{} et $G$ \og le
+membre a déjà photographié une galaxie\fg{}.
+
+\begin{minipage}[c]{0.4\linewidth}\raggedright
+\begin{questions}[label=\arabic*.]
+  \item Donner $P(T)$, $P_T(G)$ et $P_{\overline{T}}(G)$.
+  \item Recopier et compléter l'arbre ci-contre.
+\end{questions}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.58\linewidth}\centering
+\begin{tikzpicture}[scale=0.8,every node/.append style={transform shape}]
+  \arbsansfeuilles
+  \arbre{T}{G}{}{}{}{}{}{}
+\end{tikzpicture}
+\end{minipage}
+\begin{questions}[label=\arabic*.,start=3]
+  \item Calculer $P(T\cap G)$. Interpréter le résultat par une phrase.
+  \item Calculer $P(G)$.
+  \item Un membre a déjà photographié une galaxie. Calculer la probabilité qu'il possède un
+        télescope.
+  \item Les événements $T$ et $G$ sont-ils indépendants ? Justifier.
+\end{questions}
+\begin{correction}
+\cas{1.}
+\explique{$P(T)=\res{0{,}6}$ ; $P_T(G)=\res{0{,}5}$ ; $P_{\overline{T}}(G)=\res{0{,}2}$.}{\og parmi
+eux\fg{} : sachant $T$}
+\cas{2.}
+\explique{Somme $1$ à chaque nœud : $P\big(\overline{T}\big)=\res{0{,}4}$ ;
+$P_T\big(\overline{G}\big)=0{,}5$ ; $P_{\overline{T}}\big(\overline{G}\big)=0{,}8$.}{on
+complète chaque nœud}
+\begin{center}
+\begin{tikzpicture}
+  \arbfeuilles{0{,}3}{}{0{,}08}{}
+  \arbre{T}{G}{0{,}6}{0{,}4}{0{,}5}{0{,}5}{0{,}2}{0{,}8}
+\end{tikzpicture}
+\end{center}
+\cas{3.}
+\begin{calculs}
+P(T\cap G) &= 0{,}6\times 0{,}5 &\qquad& \rem{chemin $T$ puis $G$}\\
+P(T\cap G) &= \res{0{,}3} &&
+\end{calculs}
+\explique{$30\,\%$ des membres possèdent un télescope et ont déjà photographié une
+galaxie.}{on interprète}
+\cas{4.}
+\begin{calculs}
+P(G) &= P(T\cap G)+P\big(\overline{T}\cap G\big) &\qquad& \rem{somme des deux chemins}\\
+P(G) &= 0{,}3+0{,}4\times 0{,}2 &&\\
+P(G) &= 0{,}3+0{,}08 &&\\
+P(G) &= \res{0{,}38} &&
+\end{calculs}
+\cas{5.}
+\begin{calculs}
+P_G(T) &= \dfrac{P(T\cap G)}{P(G)} &\qquad& \rem{la condition est $G$}\\
+P_G(T) &= \dfrac{0{,}3}{0{,}38} &&\\
+P_G(T) &= \dfrac{30}{38} && \rem{en haut et en bas $\times 100$}\\
+P_G(T) &= \res{\dfrac{15}{19}} && \rem{on simplifie par $2$}
+\end{calculs}
+\explique{Parmi les membres qui ont photographié une galaxie, $15$ sur $19$ possèdent un
+télescope.}{on interprète}
+\cas{6.}
+\explique{$P_T(G)=0{,}5$ et $P(G)=0{,}38$ : $P_T(G)\neq P(G)$, donc \res{$T$ et $G$ ne
+sont pas indépendants}.}{définition 6}
+\end{correction}
+
+\etape{À vous de jouer}
+Dans une boutique de vélos, $70\,\%$ des clients achètent un vélo électrique. Parmi eux,
+$40\,\%$ prennent l'extension de garantie ; parmi les autres clients, $10\,\%$. On choisit
+un client au hasard ; on note $E$ \og le client achète un vélo électrique\fg{} et $G$ \og le
+client prend l'extension de garantie\fg{}.
+\begin{questions}[label=\arabic*.]
+  \item Donner $P(E)$, $P_E(G)$ et $P_{\overline{E}}(G)$.
+  \item Construire l'arbre pondéré de la situation.
+  \item Calculer $P(E\cap G)$. Interpréter le résultat par une phrase.
+  \item Calculer $P(G)$.
+  \item Un client a pris l'extension de garantie. Calculer la probabilité qu'il ait acheté
+        un vélo électrique.
+  \item Les événements $E$ et $G$ sont-ils indépendants ? Justifier.
+\end{questions}
+\reponse{1. $0{,}7$ ; $0{,}4$ ; $0{,}1$ ;\; 3.~$0{,}28$ ;\; 4.~$0{,}31$ ;\;
+5.~$\frac{28}{31}$ ;\; 6.~$0{,}4\neq 0{,}31$ : non indépendants.}
+\end{methodebox}
+
+\afaire{exercices 33 à 36}
+
+\end{document}
