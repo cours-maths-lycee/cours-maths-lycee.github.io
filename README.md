@@ -41,7 +41,8 @@ Les documents sont conçus par l'auteur avec l'aide d'une IA générative, puis 
 - `mesure.js` : mesure d'audience anonyme (événements envoyés à Umami, sans
   donnée personnelle ni texte libre) ;
 - `presentateur.js` : mode présentateur des pages de partie et d'exercices (projection en classe) ;
-- `katex/`, `umami.js` : composants tiers (voir LICENSE).
+- `katex/`, `umami.js` : composants tiers (voir LICENSE) ;
+- `.forge/` : pages de la Forge, qui renvoient vers https://faire-des-maths.fr/.
 
 Ce dépôt est produit automatiquement à partir des sources de l'auteur : ne
 pas le modifier à la main.
