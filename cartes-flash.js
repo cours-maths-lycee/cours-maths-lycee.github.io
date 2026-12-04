@@ -20,7 +20,8 @@
    de réussite, dans l'ordre de la série ou les moins réussies d'abord, réponse repliée
    (« Voir la réponse ») ; « Actualiser » pour les derniers résultats. Prénoms : fichier tableau-de-bord.json (python scripts/eleves.py
    tableau), chargé depuis l'ordinateur du professeur et gardé dans ce navigateur, jamais
-   envoyé ; élèves sans lien personnel : « Élève 1 », « Élève 2 »… dans l'ordre d'arrivée. */
+   envoyé ; élèves sans lien personnel : « Élève 1 », « Élève 2 »… dans l'ordre d'arrivée.
+   Lien du mode présentateur d'une partie du cours : #prof&chapitre=…&parties=… (fin du fichier). */
 (function () {
   'use strict';
   var R = document.getElementById('cf');
@@ -416,5 +417,27 @@
     if (!eleves.length) h = '<p class="cf-attente">En attente des élèves…</p>';
     $('vue').innerHTML = h;
   }
+
+  // ---------- lien du mode présentateur (presentateur.js) ----------
+  // cartes-flash.html#prof&chapitre=<adresse du chapitre>&parties=1,2,3 : volet Enseignant,
+  // chapitre choisi, ces parties cochées ; une série terminée laisse place à la préparation
+  // (une série encore ouverte reste affichée : « Nouvelle série » pour la quitter).
+  (function preselection() {
+    var h = location.hash.slice(1);
+    if (!/(^|&)chapitre=/.test(h)) return;
+    var q = new URLSearchParams(h), k = -1;
+    history.replaceState(null, '', location.pathname + location.search);
+    DONNEES.chapitres.forEach(function (c, i) { if (c.page === q.get('chapitre')) k = i; });
+    if (k < 0) return;
+    volet('prof');
+    choixChap.value = k;
+    majParties();
+    var l = (q.get('parties') || '').split(',').map(Number), cases = $('parties').querySelectorAll('input');
+    if ([].some.call(cases, function (x) { return l.indexOf(+x.value) >= 0; })) {
+      cases.forEach(function (x) { x.checked = l.indexOf(+x.value) >= 0; });
+    }
+    if (SERIE && SERIE.ferme) { SERIE = null; ecrire('fdm-cartes-flash:serie', null); }
+    mesurer('cartes flash depuis le cours', {page: q.get('chapitre'), parties: l.join(',')});
+  })();
   afficherSerie();
 })();

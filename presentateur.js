@@ -23,6 +23,15 @@
    (pas de \res dans les cases d'un tableau : % lint-ok). \res du cours : classe resc,
    sans couleur. À vous de jouer sans \res : les réponses courtes du \reponse
    (div.succinct-avj, tex2html.py).
+   Repère : de −5 à 5 sur chaque axe par défaut, pas de 1 ; bornes réglables dans le menu
+   (x de … à …, y de … à …, chaque intervalle contient 0 pour que les axes se voient),
+   retenues par le navigateur ; ↺ revient à −5 ; 5.
+   Cartes flash (chapitre qui a des cartes) : en tête de partie, un lien vers une série en
+   classe sur les parties précédentes (réactiver) ; en fin de partie, jusqu'à celle-ci. Liens
+   discrets, en petit à droite, affichés seulement dans ce mode ; ils ouvrent le tableau de bord
+   de cartes-flash.html (volet Enseignant, chapitre et parties cochés) dans un nouvel onglet.
+   Raccourcis clavier (hors champ de saisie) : P entre dans le mode ou le quitte, M affiche ou
+   masque le menu, ← et → changent de partie (cours) ; la liste : bouton ⌨ du menu.
    Styles : tex2html.css (html.presentateur). Les boutons ne sont créés qu'ici :
    sans script, rien ne change. */
 (function () {
@@ -37,6 +46,11 @@
   // côté des carreaux du quadrillage, en pixels
   var CARREAU = 40, CARREAU_PAS = 4, CARREAU_MIN = 16, CARREAU_MAX = 48;
   var CLE = 'presentateur';
+  // bornes du repère : par défaut, et extrêmes permis (au-delà, les nombres ne se lisent plus)
+  var REPERE = {xmin: -5, xmax: 5, ymin: -5, ymax: 5}, REPERE_MAX = 20;
+  var ROMAINS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
+  // racine du site, lue dans l'adresse de ce script (cartes-flash.html y est)
+  var racineSite = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
   var racine = document.documentElement;
   var page = document.querySelector('main.lecture');
   var surTitre = document.querySelector('h1.titre-partie .sur-titre');
@@ -86,8 +100,25 @@
     return Math.min(CARREAU_MAX, Math.max(CARREAU_MIN, Math.round(c / CARREAU_PAS) * CARREAU_PAS));
   }
 
+  // bornes entières, 0 compris (axes visibles), au moins une unité sur chaque axe ;
+  // une valeur refusée garde celle de ref (bornes en cours, ou par défaut)
+  function borneRepere(r, ref) {
+    function b(v, defaut, min, max) {
+      v = Math.round(+v);
+      return isFinite(v) && v >= min && v <= max ? v : defaut;
+    }
+    r = r || {};
+    ref = ref || REPERE;
+    var n = {xmin: b(r.xmin, ref.xmin, -REPERE_MAX, 0), xmax: b(r.xmax, ref.xmax, 0, REPERE_MAX),
+             ymin: b(r.ymin, ref.ymin, -REPERE_MAX, 0), ymax: b(r.ymax, ref.ymax, 0, REPERE_MAX)};
+    if (n.xmin === n.xmax) n.xmax = 1;
+    if (n.ymin === n.ymax) n.ymax = 1;
+    return n;
+  }
+
   // réglages retenus par le navigateur (facultatifs : stockage parfois bloqué)
-  var reglage = {demi: false, succinct: false, zoom: {plein: 1, demi: 1}, partage: 0.5, carreau: CARREAU};
+  var reglage = {demi: false, succinct: false, zoom: {plein: 1, demi: 1}, partage: 0.5, carreau: CARREAU,
+                 repere: borneRepere(REPERE)};
   try {
     var lu = JSON.parse(window.localStorage.getItem(CLE));
     if (lu) {
@@ -96,6 +127,7 @@
       if (lu.zoom) reglage.zoom = {plein: borne(lu.zoom.plein), demi: borne(lu.zoom.demi)};
       reglage.partage = bornePartage(lu.partage);
       reglage.carreau = borneCarreau(lu.carreau);
+      reglage.repere = borneRepere(lu.repere);
     }
   } catch (e) {}
 
@@ -123,6 +155,10 @@
     quadrillage.setAttribute('aria-pressed', fond === 'quadrillage');
     repere.setAttribute('aria-pressed', fond === 'repere');
     ligneCarreaux.hidden = !reglage.demi || fond !== 'quadrillage';
+    ligneRepere.hidden = !reglage.demi || fond !== 'repere';
+    ['xmin', 'xmax', 'ymin', 'ymax'].forEach(function (c) {
+      if (document.activeElement !== champsRepere[c]) champsRepere[c].value = reglage.repere[c];
+    });
     carreauMoins.disabled = reglage.carreau <= CARREAU_MIN;
     carreauPlus.disabled = reglage.carreau >= CARREAU_MAX;
     succinct.textContent = reglage.succinct ? 'Corrigé détaillé' : 'Corrigé succinct';
@@ -282,15 +318,25 @@
     return dessinTraits(chemin);
   }
 
-  // repère orthonormé de −5 à 5 sur chaque axe, le plus grand possible et centré ;
-  // marge plus large en haut : la flèche et le « y » échappent à l'image coupée
+  // repère orthonormé (bornes du menu, −5 à 5 par défaut), le plus grand possible et centré ;
+  // marge plus large en haut : la flèche et le « y » échappent à l'image coupée ; à gauche et
+  // en bas, de la place pour les nombres quand l'axe est au bord (bornes 0)
   function dessinRepere(l, h) {
+    var r = reglage.repere;
     var MARGE = 14, MARGE_HAUT = 48;
-    var u = Math.max(10, cale(Math.floor(Math.min(l - 2 * MARGE, h - MARGE_HAUT - MARGE) / 11.2)));
-    var ox = cale(l / 2), oy = cale(MARGE_HAUT + (h - MARGE_HAUT - MARGE) / 2);
+    var gauche = r.xmin === 0 ? 46 : MARGE, bas = r.ymin === 0 ? 36 : MARGE;
+    // étendue en unités : la grille, la flèche (une demi-unité au-delà du maximum), l'axe
+    // prolongé d'une demi-unité côté négatif, un peu d'air
+    var ex = r.xmax - r.xmin + 0.5 + (r.xmin < 0 ? 0.5 : 0) + 0.2;
+    var ey = r.ymax - r.ymin + 0.5 + (r.ymin < 0 ? 0.5 : 0) + 0.2;
+    var u = Math.max(10, cale(Math.floor(Math.min((l - gauche - MARGE) / ex, (h - MARGE_HAUT - bas) / ey))));
+    var ox = cale(gauche + (l - gauche - MARGE - ex * u) / 2 + (0.1 + (r.xmin < 0 ? 0.5 : 0) - r.xmin) * u);
+    var oy = cale(MARGE_HAUT + (h - MARGE_HAUT - bas - ey * u) / 2 + (0.1 + 0.5 + r.ymax) * u);
     var e = epaisseur(1), axe = epaisseur(2);
     var f = Math.max(12, Math.min(24, Math.round(u * 0.3)));   // taille des nombres
-    var bout = 5.5 * u, fleche = Math.max(6, Math.round(u * 0.14));
+    var fleche = Math.max(6, Math.round(u * 0.14));
+    var droite = (r.xmax + 0.5) * u, haut = (r.ymax + 0.5) * u;   // bouts des axes, depuis l'origine
+    var gaucheAxe = (r.xmin < 0 ? r.xmin - 0.5 : 0) * u, basAxe = (r.ymin < 0 ? r.ymin - 0.5 : 0) * u;
     var chemin = '', textes = '', i;
 
     function texte(x, y, ancre, contenu, classe) {
@@ -302,23 +348,31 @@
       textes += '<text x="' + x + '" y="' + y + '" text-anchor="' + ancre + '" font-size="' + f + '"'
         + (classe ? ' class="' + classe + '"' : '') + '>' + contenu + '</text>';
     }
+    function nombre(i) { return (i < 0 ? '−' : '') + Math.abs(i); }
 
-    for (i = -5; i <= 5; i++) {
-      chemin += verticale(ox + i * u, oy - 5 * u, oy + 5 * u + e, e);
-      chemin += horizontale(oy + i * u, ox - 5 * u, ox + 5 * u + e, e);
-      if (i !== 0) {
-        var nombre = (i < 0 ? '−' : '') + Math.abs(i);
-        texte(ox + i * u, oy + Math.round(f * 1.15), 'middle', nombre);
-        texte(ox - Math.round(f * 0.45), oy - i * u + Math.round(f * 0.35), 'end', nombre);
-      }
+    for (i = r.xmin; i <= r.xmax; i++) {
+      chemin += verticale(ox + i * u, oy - r.ymax * u, oy - r.ymin * u + e, e);
+      if (i !== 0) texte(ox + i * u, oy + Math.round(f * 1.15), 'middle', nombre(i));
+    }
+    for (i = r.ymin; i <= r.ymax; i++) {
+      chemin += horizontale(oy - i * u, ox + r.xmin * u, ox + r.xmax * u + e, e);
+      if (i !== 0) texte(ox - Math.round(f * 0.45), oy - i * u + Math.round(f * 0.35), 'end', nombre(i));
     }
     texte(ox - Math.round(f * 0.45), oy + Math.round(f * 1.15), 'end', 'O');
-    texte(ox + bout, oy - Math.round(f * 0.5), 'end', 'x', 'nom-axe');
-    texte(ox + Math.round(f * 0.6), oy - bout + Math.round(f * 0.7), 'start', 'y', 'nom-axe');
-    var pointes = 'M' + (ox + bout + fleche) + ' ' + oy + 'l' + (-2 * fleche) + ' ' + (-fleche) + 'v' + (2 * fleche) + 'z'
-      + 'M' + ox + ' ' + (oy - bout - fleche) + 'l' + (-fleche) + ' ' + (2 * fleche) + 'h' + (2 * fleche) + 'z';
-    chemin += horizontale(oy, ox - bout, ox + bout, axe) + verticale(ox, oy - bout, oy + bout, axe);
+    texte(ox + droite, oy - Math.round(f * 0.5), 'end', 'x', 'nom-axe');
+    texte(ox + Math.round(f * 0.6), oy - haut + Math.round(f * 0.7), 'start', 'y', 'nom-axe');
+    var pointes = 'M' + (ox + droite + fleche) + ' ' + oy + 'l' + (-2 * fleche) + ' ' + (-fleche) + 'v' + (2 * fleche) + 'z'
+      + 'M' + ox + ' ' + (oy - haut - fleche) + 'l' + (-fleche) + ' ' + (2 * fleche) + 'h' + (2 * fleche) + 'z';
+    chemin += horizontale(oy, ox + gaucheAxe, ox + droite, axe) + verticale(ox, oy - haut, oy - basAxe, axe);
     return dessinTraits(chemin) + '<path d="' + pointes + '" fill="#000"/>' + textes;
+  }
+
+  function changerRepere(nouveau) {
+    noter('bornes du repère');
+    reglage.repere = borneRepere(nouveau, reglage.repere);
+    dessiner();
+    libeller();
+    retenir();
   }
 
   function dessiner() {
@@ -392,6 +446,7 @@
     dessiner();
     libeller();
     boutons.classList.remove('ouvert');
+    aide.hidden = true;
   }
 
   var ouvrir = document.createElement('button');
@@ -485,12 +540,48 @@
       change = true;
       window.scrollTo(0, 0);
       majParties();
+      poserCartes();
       preparerSuccinct();
       libeller();
     }).catch(function () {
       location.href = adresse;   // hors ligne ou page locale : changement de page ordinaire
     }).then(function () { enChargement = false; });
   }
+  /* Cartes flash en classe : liens vers le tableau de bord (cartes-flash.html, volet Enseignant),
+     chapitre et parties cochés. En tête : les parties précédentes (aucun lien à la partie I) ;
+     en fin : jusqu'à celle-ci. Chapitre sans cartes (pas de bloc « Cartes flash » en bas de
+     la partie, d'où l'adresse est tirée) : aucun lien. */
+  function poserCartes() {
+    var a = page.querySelector('.telecharger.cartes a[href]');
+    var titre = page.querySelector('h1.titre-partie[id^="partie-"]');
+    if (!a || !titre || !racineSite || pageExercices) return;
+    var k = +titre.id.slice('partie-'.length);
+    var chemin = decodeURIComponent(new URL(a.href).pathname);
+    var base = decodeURIComponent(new URL(racineSite, location.href).pathname);
+    if (!k || chemin.indexOf(base) !== 0) return;
+    var chapitre = chemin.slice(base.length).replace(/\/cartes\.html$/, '');
+    function lien(jusqua, avant, repere) {
+      var parties = [];
+      for (var i = 1; i <= jusqua; i++) parties.push(i);
+      var p = document.createElement('p');
+      p.className = 'presentateur-cartes';
+      var l = document.createElement('a');
+      l.href = racineSite + 'cartes-flash.html#prof&chapitre=' + encodeURIComponent(chapitre) + '&parties=' + parties.join(',');
+      l.target = '_blank';
+      l.rel = 'noopener';
+      l.textContent = 'Cartes flash : ' + (jusqua === 1 ? 'partie I' : jusqua === 2 ? 'parties I et II'
+        : 'parties I à ' + (ROMAINS[jusqua] || jusqua));
+      l.title = 'Préparer une série en classe sur ' + (jusqua === 1 ? 'cette partie' : 'ces parties')
+        + ' (nouvel onglet)';
+      l.onclick = function () { noter('cartes flash'); };
+      p.appendChild(l);
+      repere.parentNode.insertBefore(p, avant ? repere : repere.nextSibling);
+    }
+    if (k > 1) lien(k - 1, false, page.querySelector('nav.parties:not(.bas)') || titre);
+    var fin = page.querySelector('nav.parties.bas');
+    if (fin) lien(k, true, fin);
+  }
+
   var ligneParties = null, precedente = null, suivante = null;
   if (!pageExercices && page.querySelector('nav.parties')) {
     ligneParties = ligne();
@@ -521,15 +612,67 @@
   var carreauPlus = bouton(ligneCarreaux, 'Carreaux +', 'Agrandir les carreaux', function () { changerCarreau(1); });
   var repere = bouton(menu, 'Repère', 'Afficher ou retirer le repère de la zone blanche',
     function () { changerFond('repere'); });
-  bouton(menu, 'Quitter', 'Quitter le mode présentateur', quitter);
+  // bornes du repère : x de … à …, y de … à … ; redessiné à chaque chiffre tapé ou flèche du champ
+  var ligneRepere = ligne(), champsRepere = {};
+  [['x', 'xmin', 'xmax'], ['y', 'ymin', 'ymax']].forEach(function (axe) {
+    var etiquette = document.createElement('label');
+    etiquette.appendChild(document.createTextNode(axe[0]));
+    [axe[1], axe[2]].forEach(function (c, j) {
+      var champ = document.createElement('input');
+      champ.type = 'number';
+      champ.className = 'borne';
+      champ.step = 1;
+      champ.min = j ? 0 : -REPERE_MAX;
+      champ.max = j ? REPERE_MAX : 0;
+      champ.title = (j ? 'Plus grande ' : 'Plus petite ') + (axe[0] === 'x' ? 'abscisse' : 'ordonnée') + ' du repère';
+      champ.oninput = function () {
+        if (champ.value === '' || champ.value === '-') return;   // en cours de frappe
+        var n = {};
+        for (var k in reglage.repere) n[k] = reglage.repere[k];
+        n[c] = champ.value;
+        changerRepere(n);
+      };
+      champ.onchange = function () { champ.value = reglage.repere[c]; };   // valeur refusée : celle retenue
+      if (j) etiquette.appendChild(document.createTextNode('à'));
+      etiquette.appendChild(champ);
+      champsRepere[c] = champ;
+    });
+    ligneRepere.appendChild(etiquette);
+  });
+  bouton(ligneRepere, '↺', 'Revenir au repère de −5 à 5 sur chaque axe', function () { changerRepere(REPERE); });
+
+  // raccourcis clavier : liste repliée, ouverte par ⌨
+  var aide = document.createElement('ul');
+  aide.className = 'presentateur-aide';
+  aide.hidden = true;
+  [['P', 'entrer dans le mode présentateur ou le quitter'], ['M', 'afficher ou masquer ce menu']]
+    .concat(pageExercices ? [] : [['← →', 'partie précédente, partie suivante']])
+    .concat([['Échap', 'sortir du plein écran, puis du mode']])
+    .forEach(function (r) {
+      var li = document.createElement('li'), k = document.createElement('kbd');
+      k.textContent = r[0];
+      li.appendChild(k);
+      li.appendChild(document.createTextNode(' ' + r[1]));
+      aide.appendChild(li);
+    });
+  menu.appendChild(aide);
+  var ligneFin = ligne();
+  var clavier = bouton(ligneFin, '⌨', 'Raccourcis clavier', function () {
+    aide.hidden = !aide.hidden;
+    clavier.setAttribute('aria-pressed', !aide.hidden);
+  });
+  clavier.setAttribute('aria-pressed', 'false');
+  bouton(ligneFin, 'Quitter', 'Quitter le mode présentateur (P)', quitter);
   boutons.appendChild(menu);
 
   var icone = bouton(boutons, '☰', 'Menu du mode présentateur', function () {
     boutons.classList.toggle('ouvert');   // clic ou doigt, sans survol possible
   });
   icone.className = 'presentateur-icone';
+  icone.title = 'Menu du mode présentateur (M)';
   libeller();
   placerTrait();
+  poserCartes();
 
   document.body.appendChild(tableau);
   document.body.appendChild(trait);
@@ -554,8 +697,28 @@
   });
   document.addEventListener('fullscreenchange', agrandir);
   window.addEventListener('resize', dessiner);
-  // Échap sort d'abord du plein écran (navigateur) ; une seconde fois, du mode présentateur
+  // Échap sort d'abord du plein écran (navigateur) ; une seconde fois, du mode présentateur.
+  // P, M, ← et → : ni dans un champ de saisie, ni avec Ctrl, Alt ou Cmd (raccourcis du navigateur)
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && avant && !document.fullscreenElement) quitter();
+    if (e.key === 'Escape' && avant && !document.fullscreenElement) { quitter(); return; }
+    var t = e.target;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat
+        || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
+    var touche = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (touche === 'p') {
+      if (avant) quitter();
+      else { entrer(); noter('clavier'); }
+    } else if (!avant) {
+      return;
+    } else if (touche === 'm') {
+      boutons.classList.toggle('ouvert');
+      noter('clavier');
+    } else if ((touche === 'ArrowLeft' || touche === 'ArrowRight') && ligneParties) {
+      noter('clavier');
+      changerPartie(touche === 'ArrowLeft' ? voisine('prec', 'précédente') : voisine('suiv', 'suivante'));
+    } else {
+      return;
+    }
+    e.preventDefault();
   });
 })();
