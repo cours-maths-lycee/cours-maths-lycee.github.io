@@ -1,0 +1,1529 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.2}
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\ifeleve
+\elevefalse
+
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\newcommand{\res}[1]{#1}
+\geometry{top=2cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage{tkz-tab}
+
+\newcounter{partiecours}
+\renewcommand{\thepartiecours}{\Roman{partiecours}}
+\newcommand{\partiecours}[1]{%
+  \refstepcounter{partiecours}%
+  \Needspace*{8\baselineskip}%
+  \bigskip
+  \noindent\begin{tcolorbox}[enhanced,colback=coulPart,colframe=coulPart,
+      boxrule=0pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+      before skip=6pt,after skip=10pt]
+    \color{white}\bfseries\large \thepartiecours{} --- #1%
+    \signet[partie-\arabic{partiecours}]{1}{\thepartiecours{} --- #1}
+  \end{tcolorbox}%
+  \addcontentsline{toc}{section}{\thepartiecours{} --- #1}%
+}
+
+\newtcolorbox{boitecours}[3][]{%
+  enhanced,breakable,
+  colback=white,colframe=#2,coltitle=white,
+  fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=#2,arc=2pt,boxrule=0pt},
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  title={#3},#1}
+
+\newcounter{methode}
+\newenvironment{definitionbox}[1][Définition]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulDef}{#1}}{\end{boitecours}}
+\newenvironment{proprietebox}[1][Propriété]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulProp}{#1}}{\end{boitecours}}
+\newenvironment{methodebox}[1][Méthode]{\stepcounter{methode}%
+  \begin{boitecours}[phantom={\signet[methode-\arabic{methode}]{2}{#1}}]{coulMeth}{#1}}%
+  {\end{boitecours}}
+
+\newcommand{\etape}[1]{\par\smallskip\textbf{\color{coulMeth}#1}\par\nobreak\smallskip}
+\newcommand{\enonce}[1]{\emph{#1}\par\smallskip}
+\newcommand{\reponse}[1]{\par\smallskip
+  {\footnotesize\itshape\color{black!55}Réponses : #1}}
+\newcommand{\demo}[1]{\textbf{\color{coulMeth}Démonstration.} #1}
+\newcommand{\afaire}[1]{%
+  \par\smallskip
+  \noindent{\small\color{coulExo}$\blacktriangleright$\ \textbf{À faire :}
+    fiche d'exercices du chapitre, #1.}\par\smallskip}
+
+\newenvironment{calculs}{\setlength{\jot}{5pt}\@fleqntrue\@mathmargin\retraitcalculs
+  \setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}%
+  \setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}%
+  \csname alignat*\endcsname{2}}%
+  {\csname endalignat*\endcsname}
+\newcommand{\rem}[1]{\text{\small\itshape\color{black!60}#1}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.57\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.40\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\calc}[1]{\par\smallskip\textbf{\color{coulExo}#1}\par\nobreak}
+
+\newtcolorbox{remarquebox}[1][Remarque]{%
+  enhanced,breakable,colback=white,colframe=coulRem,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulRem}#1}\par\smallskip}}
+
+\newtcolorbox{demobox}[1][Démonstration]{%
+  enhanced,breakable,colback=white,colframe=coulProp,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulProp}#1}\par\smallskip}}
+
+\newtcolorbox{exemplebox}[1][Exemple]{%
+  enhanced,breakable,colback=white,colframe=coulEx,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulEx}#1}\par\smallskip}}
+
+\pgfplotsset{
+  repere/.style={
+    axis lines=middle,
+    axis line style={-{Stealth[length=2.4mm]},thick},
+    every axis x label/.style={at={(ticklabel* cs:1.0)},anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1.0)},anchor=south},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    major grid style={grille},
+    minor tick num=0,
+    tick align=inside,
+    clip mode=individual,
+  },
+}
+\tikzset{
+  courbe/.style={coulCourbe,line width=1.1pt,smooth},
+  courbeB/.style={coulCourbeB,line width=1.1pt,smooth},
+  courbeC/.style={coulCourbeC,line width=1.1pt,smooth},
+}
+
+\newlist{etapes}{enumerate}{1}
+\setlist[etapes]{label=\textbf{\arabic*.},leftmargin=*,itemsep=1pt,topsep=2pt}
+
+\newlist{expressions}{enumerate}{1}
+\setlist[expressions]{label={\Alph*\ $=$},leftmargin=*,itemsep=3pt,topsep=3pt}
+
+\newcounter{exo}
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\newtcolorbox{exercice}[1][]{%
+  enhanced,breakable,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt},
+  phantom={\signet{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+  \newenvironment{correction}{\par}{\par}
+  \newcommand{\autableau}{}
+  \newcommand{\etapeexemples}{\etape{Exemples corrigés}}
+  \newcommand{\etapetableau}[1]{\etape{#1}}
+  \newenvironment{exempletableau}[1][Exemple]%
+    {\begin{exemplebox}[#1]}{\end{exemplebox}}
+
+\RequirePackage{comment}
+\excludecomment{correctionavj}
+
+\newcommand{\coursEntete}{}
+\newcommand{\coursNiveau}{}
+\newcommand{\coursTitre}{}
+\newcommand{\coursSurTitre}{}
+\newcommand{\coursSousTitre}{}
+
+\newcommand{\enteteCours}[1]{\renewcommand{\coursEntete}{#1}}
+\newcommand{\chapitrecours}[2]{\enteteCours{Chapitre #1 --- #2}}
+\newcommand{\niveaucours}[1]{\renewcommand{\coursNiveau}{#1}}
+\newcommand{\titrecours}[3][]{%
+  \renewcommand{\coursTitre}{#2}%
+  \renewcommand{\coursSurTitre}{#1}%
+  \renewcommand{\coursSousTitre}{#3}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{coulPart}\textbf{\coursEntete}}
+\fancyhead[R]{\footnotesize\color{coulPart}\textbf{\coursNiveau}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}
+
+\setlength{\parskip}{2pt}
+
+\newcommand{\lycee@mentioneleve}{\\[2pt]{\small\itshape Version élève}}
+\AtBeginDocument{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.72\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.6pt,arc=3pt,halign=center,top=10pt,bottom=10pt]
+      \ifx\coursSurTitre\empty
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[4pt]
+      \else
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[3pt]
+        {\Large\bfseries\color{coulPart} \coursSurTitre}\\[5pt]
+      \fi
+      {\normalsize \coursSousTitre}%
+      
+    \end{tcolorbox}
+  \end{center}%
+}
+
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+
+\usetikzlibrary{decorations.text}
+\definecolor{lycee@metal}{HTML}{1F4E79}
+\definecolor{lycee@manche}{HTML}{8A5A2B}
+\definecolor{lycee@etincelle}{HTML}{F28C28}
+\newcommand{\lycee@pluriel}[2]{#1 #2\ifnum#1>1 s\fi}
+\newcommand{\lycee@sceau}{%
+  \edef\lycee@bas{\lycee@pluriel{\lyceerelectures}{relecture} et
+    \lycee@pluriel{\lyceerodages}{rodage}}%
+  \begin{tikzpicture}[line join=round]
+    \fill[coulPart!10,draw=coulPart,line width=.8pt] (0:2.2)
+      \foreach \i in {1,...,71}{ -- (\i*5:{isodd(\i)?2.1:2.2}) } -- cycle;
+    \draw[coulPart,line width=1.2pt] (0,0) circle (1.93);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.85);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.2);
+    \path[decorate,decoration={text along path,text align=center,
+        text={|\fontsize{9.5}{11}\selectfont\bfseries\color{coulPart}|TEST{\'E} AVEC MES {\'E}L{\`E}VES}}]
+      (180:1.45) arc (180:0:1.45);
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8.5}{10}\noexpand\selectfont\noexpand\color{coulPart}|\lycee@bas}}]
+      (195:1.68) arc (195:345:1.68);
+    \begin{scope}[x=.25mm,y=-.25mm]
+      \begin{scope}[shift={(-32,-40)}]%
+        \fill[lycee@metal] (23,31) rectangle (41,49);
+        \draw[lycee@etincelle,line width=.5pt,line cap=round]
+          (20,30)--(15,27) (19,34)--(14,35) (44,30)--(49,27) (45,34)--(50,35);
+        \fill[lycee@manche,rounded corners=.3mm] (38,24.6) rectangle (60,27.6);
+        \fill[lycee@metal,rounded corners=.4mm] (25,20) rectangle (39,31);
+        \fill[lycee@etincelle,rounded corners=.2mm] (25,20) rectangle (28,31);
+      \end{scope}
+    \end{scope}
+    \ifdefined\lyceesceauplusieurs\def\lycee@annee{Ann{\'e}es~:}\else
+      \def\lycee@annee{Ann{\'e}e}\fi
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8}{10}\noexpand\selectfont\noexpand\color{coulPart}|%
+          \unexpanded\expandafter{\lycee@annee} \unexpanded\expandafter{\lyceesceauannees}}}]
+      (95:1.08) arc (95:445:1.08);
+  \end{tikzpicture}}
+\AtEndDocument{\ifdefined\lyceesceauannees
+  \par\besoinplace{5cm}\vspace{1.5em}%
+  \begin{center}\lycee@sceau\end{center}\fi}
+\makeatother
+
+\chapitrecours{11}{Calcul intégral}
+\niveaucours{T\textsuperscript{le} spécialité}
+\titrecours{CALCUL INTÉGRAL}{Cours --- Terminale spécialité}
+
+\begin{document}
+
+\newcommand{\e}{\mathrm{e}}
+
+\newtcblisting{python}{%
+  listing only,enhanced,breakable,
+  colback=black!3,colframe=black!35,boxrule=0.5pt,arc=1pt,
+  left=6pt,right=6pt,top=2pt,bottom=2pt,
+  listing options={language=Python,basicstyle=\ttfamily\small,
+    keywordstyle=\color{coulMeth}\bfseries,columns=fullflexible,
+    keepspaces=true,showstringspaces=false,aboveskip=0pt,belowskip=0pt}}
+
+\begin{remarquebox}[Durée du chapitre]
+À titre indicatif, ce chapitre est prévu pour un volume de $14$~h d'enseignement
+($7$ séances de $2$~h). Une partie importante des exercices est à faire en autonomie.
+\end{remarquebox}
+
+\partiecours{Intégrale et aire}
+
+Une cycliste roule à $20$~km/h pendant $2$~h : elle parcourt $20\times 2=40$~km.
+Dans un repère où l'on place le temps en abscisse et la vitesse en ordonnée, ce
+produit est l'aire du rectangle situé sous la courbe de la vitesse (figure de gauche).
+Quand la vitesse varie, la distance parcourue reste l'aire sous la courbe (figure de
+droite) : c'est une \textbf{intégrale}. Il faut donc savoir calculer l'aire sous une
+courbe, et pas seulement celle d'un rectangle : c'est l'objet de ce chapitre.
+
+\begin{center}
+\begin{minipage}[t]{0.47\linewidth}\centering
+\begin{tikzpicture}[x=2cm,y=0.075cm]
+  \fill[coulCourbe!18] (0,0) rectangle (2,20);
+  \draw[-{Stealth[length=2mm]},thick] (-0.1,0)--(2.6,0) node[below left=-1pt,font=\footnotesize]{$t$ (h)};
+  \draw[-{Stealth[length=2mm]},thick] (0,-2)--(0,35) node[above,font=\footnotesize]{$v$ (km/h)};
+  \foreach \t in {1,2} \draw (\t,0.8)--(\t,-0.8) node[below,font=\footnotesize]{$\t$};
+  \foreach \v in {10,20,30} \draw (0.04,\v)--(-0.04,\v) node[left,font=\footnotesize]{$\v$};
+  \draw[coulCourbe,line width=1.1pt] (0,20)--(2.4,20);
+  \draw[dashed] (2,0)--(2,20);
+  \node[font=\footnotesize,align=center] at (1,10) {aire $=20\times 2$\\$=40$};
+\end{tikzpicture}
+
+{\footnotesize vitesse constante : $40$~km parcourus}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}\centering
+\begin{tikzpicture}[x=2cm,y=0.075cm]
+  \fill[coulCourbe!18] (0,0) -- (0,8) .. controls (0.4,22) and (0.8,27) .. (1.2,27) .. controls (1.5,27) and (1.8,20) .. (2,16) -- (2,0) -- cycle;
+  \draw[-{Stealth[length=2mm]},thick] (-0.1,0)--(2.6,0) node[below left=-1pt,font=\footnotesize]{$t$ (h)};
+  \draw[-{Stealth[length=2mm]},thick] (0,-2)--(0,35) node[above,font=\footnotesize]{$v$ (km/h)};
+  \foreach \t in {1,2} \draw (\t,0.8)--(\t,-0.8) node[below,font=\footnotesize]{$\t$};
+  \foreach \v in {10,20,30} \draw (0.04,\v)--(-0.04,\v) node[left,font=\footnotesize]{$\v$};
+  \draw[coulCourbe,line width=1.1pt] (0,8) .. controls (0.4,22) and (0.8,27) .. (1.2,27) .. controls (1.5,27) and (1.8,20) .. (2,16) .. controls (2.1,14) and (2.2,13) .. (2.4,13);
+  \draw[dashed] (2,0)--(2,16);
+  \node[font=\footnotesize,align=center] at (1,10) {distance\\$=$ aire};
+\end{tikzpicture}
+
+{\footnotesize vitesse variable : la distance est l'aire sous la courbe}
+\end{minipage}
+\end{center}
+
+\begin{definitionbox}[Définition 1 --- Unité d'aire]
+\begin{minipage}[c]{0.62\linewidth}\raggedright
+Dans un repère orthogonal, l'\textbf{unité d'aire} (u.a.) est l'aire du rectangle
+dont les côtés mesurent une unité sur chaque axe.
+
+\smallskip
+Si l'unité est de $2$~cm sur l'axe des abscisses et de $3$~cm sur l'axe des
+ordonnées, alors $1$~u.a.$\,=2\times 3=6$~cm$^{2}$ (figure, en vraie grandeur).
+\end{minipage}\hfill
+\begin{minipage}[c]{0.34\linewidth}\centering
+\begin{tikzpicture}[x=2cm,y=3cm]
+  \fill[coulCourbe!18] (0,0) rectangle (1,1);
+  \draw (0,0) rectangle (1,1);
+  \draw[-{Stealth[length=2mm]},thick] (-0.15,0)--(1.5,0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-0.1)--(0,1.3) node[below left=-1pt]{$y$};
+  \node[below left,font=\footnotesize] at (0,0) {$0$};
+  \node[below,font=\footnotesize] at (1,0) {$1$};
+  \node[left,font=\footnotesize] at (0,1) {$1$};
+  \node[font=\footnotesize] at (0.5,0.5) {$1$~u.a.};
+  \node[above,font=\footnotesize] at (0.5,1) {$2$~cm};
+  \node[right,font=\footnotesize] at (1,0.5) {$3$~cm};
+\end{tikzpicture}
+\end{minipage}
+\end{definitionbox}
+
+\begin{definitionbox}[Définition 2 --- Intégrale d'une fonction continue et positive]
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+Soit $f$ une fonction continue et positive sur un intervalle $\intff{a}{b}$, et $\Cf$
+sa courbe dans un repère orthogonal.
+
+\smallskip
+L'\textbf{intégrale} de $f$ sur $\intff{a}{b}$ est l'aire, en unités d'aire, du
+domaine compris entre $\Cf$, l'axe des abscisses et les droites d'équations $x=a$
+et $x=b$. On la note
+\begin{center}
+$\displaystyle\int_{a}^{b} f(x)\,\mathrm{d}x$
+\end{center}
+et on lit \og intégrale de $a$ à $b$ de $f(x)\,\mathrm{d}x$\fg.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.75cm,y=0.75cm]
+  \fill[coulCourbe!18] (1,0) -- plot[domain=1:5,samples=40] (\x,{0.08*\x*\x*\x-0.6*\x*\x+1.2*\x+1.5}) -- (5,0) -- cycle;
+  \draw[-{Stealth[length=2mm]},thick] (-0.3,0)--(6,0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-0.3)--(0,3.4) node[below left=-1pt]{$y$};
+  \draw[coulCourbe,line width=1.1pt] plot[domain=0.4:5.6,samples=50] (\x,{0.08*\x*\x*\x-0.6*\x*\x+1.2*\x+1.5});
+  \draw[dashed] (1,0)--(1,2.18) (5,0)--(5,2.5);
+  \node[below,font=\small] at (1,0) {$a$};
+  \node[below,font=\small] at (5,0) {$b$};
+  \node[coulCourbe,font=\footnotesize] at (5.5,3.1) {$\Cf$};
+  \node[font=\footnotesize] at (3,0.9) {$\displaystyle\int_{a}^{b} f(x)\,\mathrm{d}x$};
+\end{tikzpicture}
+\end{minipage}
+\end{definitionbox}
+
+\begin{remarquebox}[Vocabulaire et notation]
+\begin{itemize}
+  \item $a$ et $b$ sont les \textbf{bornes} de l'intégrale.
+  \item $x$ est une variable \og muette\fg{} : on peut la remplacer par une autre
+        lettre, $\displaystyle\int_{a}^{b} f(x)\,\mathrm{d}x=\int_{a}^{b} f(t)\,\mathrm{d}t$.
+        Le symbole $\mathrm{d}x$ (ou $\mathrm{d}t$) indique la variable.
+  \item Une aire est positive : si $f$ est continue et positive sur $\intff{a}{b}$,
+        alors $\displaystyle\int_{a}^{b} f(x)\,\mathrm{d}x\geq 0$.
+\end{itemize}
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 1 --- Calculer une intégrale avec des aires connues]
+\etapeexemples
+Le repère est orthonormé. Calculer les intégrales suivantes en les interprétant comme
+des aires.
+\begin{questions}[label=\alph*)]
+  \item $\displaystyle A=\int_{0}^{4}\left(0{,}5x+1\right)\mathrm{d}x$.
+  \item $\displaystyle B=\int_{-2}^{2}\sqrt{4-x^{2}}\,\mathrm{d}x$.
+\end{questions}
+\begin{correction}
+\cas{a)}\par\nopagebreak
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+La fonction $f$ définie par $f(x)=0{,}5x+1$ est affine, donc continue, et positive sur
+$\intff{0}{4}$ : $A$ est l'aire du domaine coloré. Ce domaine est un trapèze, formé
+d'un rectangle de côtés $4$ et $1$ et d'un triangle rectangle de côtés $4$ et $2$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.5cm,y=0.5cm]
+  \fill[coulCourbe!18] (0,0)--(4,0)--(4,3)--(0,1)--cycle;
+  \repere{-1}{-1}{5}{4}
+  \gradx{1,2,3,4} \grady{1,2,3}
+  \draw[dashed] (0,1)--(4,1);
+  \draw[coulCourbe,line width=1.1pt] plot[domain=-1:5,samples=2] (\x,{0.5*\x+1});
+  \node[coulCourbe,font=\footnotesize] at (1.4,2.5) {$\Cf$};
+\end{tikzpicture}
+\end{minipage}
+\begin{calculs}
+A &= 4\times 1+\frac{4\times 2}{2} &\qquad& \rem{aire du rectangle, puis du triangle}\\
+A &= \res{8} && \rem{en unités d'aire}
+\end{calculs}
+\cas{b)}\par\nopagebreak
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+Rappel : le cercle de centre $A(x_{A}\,;y_{A})$ et de rayon $r$ a pour équation
+$(x-x_{A})^{2}+(y-y_{A})^{2}=r^{2}$.
+
+\smallskip
+Soit $x\in\intff{-2}{2}$ et $y=\sqrt{4-x^{2}}$. Alors $y\geq 0$ et $y^{2}=4-x^{2}$,
+c'est-à-dire $x^{2}+y^{2}=2^{2}$ : c'est l'équation du cercle de centre $O(0\,;0)$ et de
+rayon $2$. La courbe est le demi-cercle situé au-dessus de l'axe des abscisses
+($y\geq 0$), et $B$ est l'aire du demi-disque.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.5cm,y=0.5cm]
+  \fill[coulCourbe!18] (2,0) arc (0:180:2) -- cycle;
+  \repere{-3}{-1}{3}{3}
+  \gradx{-2,-1,1,2} \grady{1,2}
+  \draw[coulCourbe,line width=1.1pt] (2,0) arc (0:180:2);
+\end{tikzpicture}
+\end{minipage}
+\begin{calculs}
+B &= \frac{\pi\times 2^{2}}{2} &\qquad& \rem{la moitié de l'aire d'un disque de rayon $2$}\\
+B &= \res{2\pi} && \rem{en unités d'aire}
+\end{calculs}
+\end{correction}
+
+\etape{À vous de jouer}
+Le repère est orthonormé. Calculer les intégrales suivantes en les interprétant comme
+des aires.
+\begin{questions}[label=\alph*)]
+  \item $\displaystyle C=\int_{1}^{5}\left(2x-1\right)\mathrm{d}x$.
+  \item $\displaystyle D=\int_{0}^{3}\sqrt{9-x^{2}}\,\mathrm{d}x$.
+\end{questions}
+\reponse{a) $C=20$ ;\; b)~$D=\frac{9\pi}{4}$.}
+\end{methodebox}
+
+\afaire{exercices 1 à 4}
+
+\partiecours{Méthode des rectangles}
+
+La plupart des aires ne se calculent pas avec des formules de géométrie. Historiquement,
+une première méthode a été de faire des sommes d'aires de rectangles pour approcher l'aire
+sous la courbe : on l'encadre ainsi de plus en plus finement.
+
+\begin{proprietebox}[Propriété 1 --- Encadrement par des rectangles]
+\begin{minipage}[c]{0.56\linewidth}\raggedright
+Soit $f$ une fonction continue, positive et \textbf{monotone} sur $\intff{a}{b}$, et
+$n\in\Ns$. On partage $\intff{a}{b}$ en $n$ intervalles de même longueur
+$h=\dfrac{b-a}{n}$, d'extrémités $x_{0}=a$, $x_{1}=a+h$, \dots, $x_{n}=b$.
+
+\smallskip
+Sur chaque petit intervalle, l'aire sous la courbe est comprise entre celle du
+rectangle \og sous la courbe\fg{} et celle du rectangle \og au-dessus\fg. En
+additionnant, on obtient $s_{n}\leq\displaystyle\int_{a}^{b} f(x)\,\mathrm{d}x\leq S_{n}$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.40\linewidth}\centering
+\begin{tikzpicture}[x=0.85cm,y=0.75cm]
+  \foreach \k in {0,1,2,3}{
+    \fill[coulCourbe!18] ({1+\k},0) rectangle ({2+\k},{0.5+0.6*\k+0.1*\k*\k});
+    \draw ({1+\k},0) rectangle ({2+\k},{0.5+0.6*(\k+1)+0.1*(\k+1)*(\k+1)});}
+  \foreach \k in {0,...,4}{
+    \draw[densely dotted] (0,{0.5+0.6*\k+0.1*\k*\k}) -- ({1+\k},{0.5+0.6*\k+0.1*\k*\k});
+    \node[left,font=\footnotesize] at (0,{0.5+0.6*\k+0.1*\k*\k}) {$f(x_{\k})$};
+    \node[below,font=\footnotesize] at ({1+\k},0) {$x_{\k}$};}
+  \draw[-{Stealth[length=2mm]},thick] (-0.2,0)--(6.1,0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-0.2)--(0,5.2) node[below left=-1pt]{$y$};
+  \draw[coulCourbe,line width=1.1pt] plot[domain=0.6:5.3,samples=40] (\x,{0.5+0.6*(\x-1)+0.1*(\x-1)*(\x-1)});
+  \node[below=9pt,font=\footnotesize] at (1,0) {$=a$};
+  \node[below=9pt,font=\footnotesize] at (5,0) {$=b$};
+  \draw[decorate,decoration={brace,amplitude=3pt,mirror}] (2,-0.95)--(3,-0.95) node[midway,below=2pt,font=\footnotesize]{$h$};
+  \node[coulCourbe,font=\footnotesize] at (5.1,5.0) {$\Cf$};
+\end{tikzpicture}
+
+{\footnotesize $f$ croissante : en couleur les rectangles de $s_{4}$, au trait ceux de $S_{4}$}
+\end{minipage}
+
+\smallskip
+Si $f$ est \textbf{croissante}, la hauteur du rectangle sous la courbe est l'image de
+l'extrémité gauche :
+\begin{center}
+$s_{n}=h\big(f(x_{0})+f(x_{1})+\dots+f(x_{n-1})\big)$ \qquad
+$S_{n}=h\big(f(x_{1})+f(x_{2})+\dots+f(x_{n})\big)$
+\end{center}
+Si $f$ est \textbf{décroissante}, les rôles sont échangés.
+
+\smallskip
+\textbf{L'écart entre les deux sommes}, pour $f$ croissante : les termes $f(x_{1})$,
+\dots, $f(x_{n-1})$ sont dans les deux sommes et s'éliminent.
+\begin{calculs}
+S_{n}-s_{n} &= h\big(f(x_{1})+\dots+f(x_{n})\big)-h\big(f(x_{0})+\dots+f(x_{n-1})\big) &\qquad& \\
+S_{n}-s_{n} &= h\big(f(x_{n})-f(x_{0})\big) && \rem{il reste le dernier terme de $S_{n}$ et le premier de $s_{n}$}\\
+S_{n}-s_{n} &= \frac{(b-a)\big(f(b)-f(a)\big)}{n} && \rem{$h=\frac{b-a}{n}$, $x_{0}=a$ et $x_{n}=b$}
+\end{calculs}
+Sur la figure, c'est la somme des petits rectangles au trait : empilés, ils forment un
+rectangle de largeur $h$ et de hauteur $f(b)-f(a)$. Quand $n$ tend vers $+\infty$, on
+partage le même intervalle en morceaux de plus en plus nombreux : leur largeur
+$h=\frac{b-a}{n}$ tend vers $0$. Comme $(b-a)\big(f(b)-f(a)\big)$ ne dépend pas de $n$,
+l'écart $S_{n}-s_{n}$ tend vers $0$ : l'encadrement se resserre autour de l'intégrale.
+Si $f$ est décroissante, $S_{n}-s_{n}=\dfrac{(b-a)\big(f(a)-f(b)\big)}{n}$, qui tend aussi
+vers $0$.
+\end{proprietebox}
+
+\begin{remarquebox}[Une somme qui devient une intégrale]
+Avec le symbole $\Sigma$, $s_{n}=\displaystyle\sum_{k=0}^{n-1} f(x_{k})\times h$. Quand
+$n$ devient très grand, les rectangles deviennent très fins et la somme se rapproche de
+l'aire : le symbole $\displaystyle\int$ est un S allongé (comme \og somme\fg), et
+$\mathrm{d}x$ rappelle la largeur $h$, devenue infiniment petite.
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 2 --- Encadrer une intégrale par la méthode des rectangles]
+\etapeexemples
+Soit la fonction $f$ définie sur $\intff{1}{2}$ par $f(x)=\dfrac{1}{x}$, et
+$\displaystyle I=\int_{1}^{2}\frac{1}{x}\,\mathrm{d}x$.
+\begin{questions}[label=\alph*)]
+  \item Justifier que $f$ est continue, positive et décroissante sur $\intff{1}{2}$.
+  \item Avec $n=4$ rectangles, calculer $s_{4}$ et $S_{4}$, puis en déduire un
+        encadrement de $I$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{La fonction inverse est continue et strictement positive sur $\intff{1}{2}$, et
+elle y est \res{décroissante} (elle l'est sur $\intoo{0}{+\infty}$).}{fonction de
+référence}
+\cas{b)}\par\nopagebreak
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+$h=\dfrac{2-1}{4}=0{,}25$ : les points du partage sont $1$ ; $1{,}25$ ; $1{,}5$ ;
+$1{,}75$ ; $2$.
+
+\smallskip
+$f$ est décroissante : le rectangle sous la courbe a pour hauteur l'image de
+l'extrémité \emph{droite}, celui au-dessus l'image de l'extrémité \emph{gauche}.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=3cm,y=3cm]
+  \foreach \k in {0,1,2,3}{
+    \fill[coulCourbe!18] ({1+\k/4},0) rectangle ({1.25+\k/4},{1/(1.25+\k/4)});
+    \draw ({1+\k/4},0) rectangle ({1.25+\k/4},{1/(1+\k/4)});}
+  \draw[-{Stealth[length=2mm]},thick] (0.85,0)--(2.25,0) node[below left=-1pt]{$x$};
+  \draw[coulCourbe,line width=1.1pt] plot[domain=0.9:2.15,samples=40] (\x,{1/\x});
+  \foreach \k/\l in {1/1,1.5/{1{,}5},2/2}{\node[below,font=\scriptsize] at (\k,0) {$\l$};}
+  \node[coulCourbe,font=\footnotesize] at (1.95,0.72) {$\Cf$};
+\end{tikzpicture}
+\end{minipage}
+\begin{calculs}
+s_{4} &= 0{,}25\left(f(1{,}25)+f(1{,}5)+f(1{,}75)+f(2)\right) &\qquad& \rem{hauteurs : extrémités droites}\\
+s_{4} &= 0{,}25\left(\frac{4}{5}+\frac{2}{3}+\frac{4}{7}+\frac{1}{2}\right) && \rem{$f(1{,}25)=\frac{1}{1{,}25}=\frac{4}{5}$\dots}\\
+s_{4} &= \frac{533}{840} && \rem{calculatrice}\\
+S_{4} &= 0{,}25\left(f(1)+f(1{,}25)+f(1{,}5)+f(1{,}75)\right) && \rem{hauteurs : extrémités gauches}\\
+S_{4} &= \frac{319}{420} &&
+\end{calculs}
+\explique{$\dfrac{533}{840}\approx 0{,}6345$ et $\dfrac{319}{420}\approx 0{,}7595$, donc
+\res{$0{,}634\leq I\leq 0{,}760$}.}{on arrondit $s_{4}$ par défaut et $S_{4}$ par excès}
+\end{correction}
+
+\etape{À vous de jouer}
+Soit la fonction $g$ définie sur $\intff{0}{2}$ par $g(x)=x^{2}+1$, et
+$\displaystyle J=\int_{0}^{2}\left(x^{2}+1\right)\mathrm{d}x$.
+\begin{questions}[label=\alph*)]
+  \item Justifier que $g$ est continue, positive et croissante sur $\intff{0}{2}$.
+  \item Avec $n=4$ rectangles, calculer $s_{4}$ et $S_{4}$, puis en déduire un
+        encadrement de $J$.
+\end{questions}
+\reponse{a) polynôme, $g(x)\geq 1$, croissante sur $\intfo{0}{+\infty}$ ;\;
+b)~$s_{4}=3{,}75$, $S_{4}=5{,}75$, $3{,}75\leq J\leq 5{,}75$.}
+\end{methodebox}
+
+\begin{remarquebox}[Avec un programme]
+La fonction \texttt{rectangles} ci-dessous renvoie $s_{n}$ et $S_{n}$ pour
+$\displaystyle\int_{1}^{2}\frac{1}{x}\,\mathrm{d}x$. À chaque tour de boucle, $x$ est
+l'extrémité gauche d'un petit intervalle.
+
+\smallskip
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}
+\begin{python}
+def f(x):
+    return 1/x
+
+def rectangles(n):
+    h = (2 - 1)/n
+    s = 0
+    S = 0
+    for k in range(n):
+        x = 1 + k*h
+        s = s + h*f(x + h)
+        S = S + h*f(x)
+    return s, S
+\end{python}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}
+\begin{center}
+{\renewcommand{\arraystretch}{1.4}\setlength{\tabcolsep}{8pt}%
+\begin{tabular}{|c|c|c|}
+\hline
+$n$ & $s_{n}$ & $S_{n}$\\ \hline
+$4$ & $0{,}6345$ & $0{,}7595$\\ \hline
+$10$ & $0{,}6688$ & $0{,}7188$\\ \hline
+$100$ & $0{,}6907$ & $0{,}6957$\\ \hline
+$1\,000$ & $0{,}6929$ & $0{,}6934$\\ \hline
+\end{tabular}}
+\end{center}
+L'écart $S_{n}-s_{n}=\dfrac{0{,}5}{n}$ diminue : on verra en partie~III que
+$I=\ln(2)\approx 0{,}6931$.
+\end{minipage}
+\end{remarquebox}
+
+\afaire{exercices 5 à 7}
+
+\partiecours{Intégrale et primitive}
+
+L'idée géniale est d'introduire la variable $x$ dans les bornes de l'intégrale. On fait
+varier la borne de droite : l'aire sous la courbe entre $a$ et $x$ devient une fonction
+de $x$,
+\begin{center}
+$\displaystyle x\longmapsto\int_{a}^{x} f(t)\,\mathrm{d}t$.
+\end{center}
+La lettre $x$ est prise par la borne : la variable d'intégration est notée $t$. On
+démontre ensuite que cette fonction est une primitive de $f$.
+
+\begin{proprietebox}[Théorème 1 --- Fonction aire]
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+Soit $f$ une fonction continue et positive sur $\intff{a}{b}$. La fonction $F_{a}$
+définie sur $\intff{a}{b}$ par
+\begin{center}
+$\displaystyle F_{a}(x)=\int_{a}^{x} f(t)\,\mathrm{d}t$
+\end{center}
+est dérivable sur $\intff{a}{b}$ et $F_{a}'=f$ : c'est la primitive de $f$ sur
+$\intff{a}{b}$ qui s'annule en $a$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.75cm,y=0.75cm]
+  \fill[coulCourbe!18] (1,0) -- plot[domain=1:3.4,samples=30] (\x,{0.12*\x*\x+0.5}) -- (3.4,0) -- cycle;
+  \draw[-{Stealth[length=2mm]},thick] (-0.3,0)--(5.6,0) node[below left=-1pt]{$t$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-0.3)--(0,3.8) node[below left=-1pt]{$y$};
+  \draw[coulCourbe,line width=1.1pt] plot[domain=0.5:5,samples=40] (\x,{0.12*\x*\x+0.5});
+  \draw[dashed] (1,0)--(1,0.62) (3.4,0)--(3.4,1.89) (5,0)--(5,3.5);
+  \node[below,font=\small] at (1,0) {$a$};
+  \node[below,font=\small] at (3.4,0) {$x$};
+  \node[below,font=\small] at (5,0) {$b$};
+  \node[font=\footnotesize] at (2.2,0.5) {$F_{a}(x)$};
+  \node[coulCourbe,font=\footnotesize] at (4.2,3.4) {$\Cf$};
+\end{tikzpicture}
+\end{minipage}
+\end{proprietebox}
+
+\begin{demobox}[Démonstration du théorème 1 (exigible), si $f$ est de plus croissante\autableau]
+\textbf{Rappel (1re).} Une fonction $F$ est dérivable en $x$ quand son \textbf{taux
+d'accroissement} entre $x$ et $x+h$, $\dfrac{F(x+h)-F(x)}{h}$, a une limite finie quand
+$h$ tend vers $0$ ; cette limite est le \textbf{nombre dérivé} $F'(x)$. Pour démontrer
+que $F_{a}'(x)=f(x)$, on montre donc que $\dfrac{F_{a}(x+h)-F_{a}(x)}{h}$ tend vers
+$f(x)$ quand $h$ tend vers $0$.
+
+\smallskip
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+Soit $x\in\intfo{a}{b}$ et $h>0$ tel que $x+h\leq b$.
+
+\smallskip
+\textbf{Étape 1 : la différence est une aire.} $F_{a}(x+h)$ est l'aire du domaine sous
+$\Cf$ entre $a$ et $x+h$. Ce domaine se découpe en deux morceaux : celui entre $a$
+et $x$, d'aire $F_{a}(x)$ (clair), et la bande entre $x$ et $x+h$ (foncée). Les aires
+s'ajoutent : $F_{a}(x+h)=F_{a}(x)+\text{aire de la bande}$. Donc
+$F_{a}(x+h)-F_{a}(x)$ est l'aire de la bande sous $\Cf$ entre $x$ et $x+h$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.75cm,y=0.75cm]
+  \fill[coulCourbe!15] (1,0) -- plot[domain=1:2.4,samples=20] (\x,{0.15*\x*\x+0.4}) -- (2.4,0) -- cycle;
+  \fill[coulCourbe!45] (2.4,0) -- plot[domain=2.4:4,samples=20] (\x,{0.15*\x*\x+0.4}) -- (4,0) -- cycle;
+  \draw[-{Stealth[length=2mm]},thick] (-0.2,0)--(5.4,0) node[below left=-1pt]{$t$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-0.2)--(0,4.6) node[below left=-1pt]{$y$};
+  \draw[coulCourbe,line width=1.1pt] plot[domain=0.5:5,samples=40] (\x,{0.15*\x*\x+0.4});
+  \node[below,font=\footnotesize] at (1,0) {$a$};
+  \node[below,font=\footnotesize] at (2.4,0) {$x$};
+  \node[below,font=\footnotesize] at (4,0) {$x+h$};
+  \node[font=\footnotesize] at (1.7,0.45) {$F_{a}(x)$};
+  \draw[-{Stealth[length=1.5mm]}] (4.25,1.55)--(3.3,0.9);
+  \node[right,font=\footnotesize,align=left,inner sep=1pt] at (4.3,1.75) {$F_{a}(x+h)$\\$-F_{a}(x)$};
+  \draw[decorate,decoration={brace,amplitude=4pt,raise=1pt}] (1,3.0)--(4,3.0)
+    node[midway,above=5pt,font=\footnotesize]{$F_{a}(x+h)$};
+  \draw[densely dotted] (1,0.55)--(1,3.0) (4,2.8)--(4,3.0);
+  \node[coulCourbe,font=\footnotesize] at (4.6,4.4) {$\Cf$};
+\end{tikzpicture}
+\end{minipage}
+
+\smallskip
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+\textbf{Étape 2 : encadrer la bande par deux rectangles.} Comme $f$ est croissante, la
+bande contient le rectangle de hauteur $f(x)$ (le plus foncé) et elle est contenue
+dans le rectangle de hauteur $f(x+h)$ (au trait), tous deux de largeur $h$ :
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.75cm,y=0.75cm]
+  \fill[coulCourbe!15] (2.4,0) -- plot[domain=2.4:4,samples=20] (\x,{0.15*\x*\x+0.4}) -- (4,0) -- cycle;
+  \fill[coulCourbe!40] (2.4,0) rectangle (4,{0.15*2.4*2.4+0.4});
+  \draw (2.4,0) rectangle (4,{0.15*4*4+0.4});
+  \draw[densely dotted] (0,{0.15*2.4*2.4+0.4})--(2.4,{0.15*2.4*2.4+0.4}) (0,{0.15*4*4+0.4})--(2.4,{0.15*4*4+0.4});
+  \node[left,font=\footnotesize] at (0,{0.15*2.4*2.4+0.4}) {$f(x)$};
+  \node[left,font=\footnotesize] at (0,{0.15*4*4+0.4}) {$f(x+h)$};
+  \draw[-{Stealth[length=2mm]},thick] (-0.2,0)--(5.4,0) node[below left=-1pt]{$t$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-0.2)--(0,4.6) node[below left=-1pt]{$y$};
+  \draw[coulCourbe,line width=1.1pt] plot[domain=0.5:5,samples=40] (\x,{0.15*\x*\x+0.4});
+  \node[below,font=\footnotesize] at (2.4,0) {$x$};
+  \node[below,font=\footnotesize] at (4,0) {$x+h$};
+  \node[coulCourbe,font=\footnotesize] at (4.6,4.4) {$\Cf$};
+\end{tikzpicture}
+\end{minipage}
+\begin{calculs}
+h\times f(x) &\leq F_{a}(x+h)-F_{a}(x)\leq h\times f(x+h) &\qquad& \rem{comparaison des aires}\\
+\text{donc}\ f(x) &\leq \frac{F_{a}(x+h)-F_{a}(x)}{h}\leq f(x+h) && \rem{on divise par $h>0$}
+\end{calculs}
+$f$ est continue en $x$, donc $\displaystyle\lim_{h\to 0} f(x+h)=f(x)$. D'après le
+théorème des gendarmes, $\displaystyle\lim_{h\to 0^{+}}\frac{F_{a}(x+h)-F_{a}(x)}{h}=f(x)$.
+Le cas $h<0$ se traite de même (les inégalités sont renversées par la division par
+$h<0$, l'encadrement reste le même). Donc $F_{a}$ est dérivable en $x$ et
+$F_{a}'(x)=f(x)$. Enfin, $F_{a}(a)=0$ : le domaine entre $a$ et $a$ est un segment,
+d'aire nulle.
+
+\end{demobox}
+
+\begin{proprietebox}[Théorème 2 --- Calcul d'une intégrale par une primitive]
+Soit $f$ une fonction continue et positive sur $\intff{a}{b}$ et $F$ \textbf{une}
+primitive quelconque de $f$ sur $\intff{a}{b}$. Alors
+\begin{center}
+$\displaystyle\int_{a}^{b} f(x)\,\mathrm{d}x=F(b)-F(a)$, \qquad que l'on note
+$\Big[F(x)\Big]_{a}^{b}$.
+\end{center}
+\end{proprietebox}
+
+\begin{demobox}[Démonstration du théorème 2 (exigible)\autableau]
+
+$F$ et $F_{a}$ sont deux primitives de $f$ sur $\intff{a}{b}$ : elles diffèrent d'une
+constante (chapitre~10). Il existe un nombre réel $C$ tel que, pour tout
+$x\in\intff{a}{b}$, $F(x)=F_{a}(x)+C$. Donc :
+\begin{calculs}
+F(b)-F(a) &= \big(F_{a}(b)+C\big)-\big(F_{a}(a)+C\big) &\qquad& \\
+F(b)-F(a) &= F_{a}(b)-F_{a}(a) && \rem{les constantes s'éliminent}\\
+F(b)-F(a) &= \int_{a}^{b} f(x)\,\mathrm{d}x-0 && \rem{théorème~1 ; $F_{a}(a)=0$, aire nulle}
+\end{calculs}
+Pourquoi $F_{a}(a)=0$ ? $F_{a}(a)=\int_{a}^{a}f(t)\,\mathrm{d}t$ est l'aire du domaine
+sous $\Cf$ entre $a$ et $a$ : ce domaine est réduit au segment vertical d'abscisse $a$,
+de largeur nulle, donc d'aire nulle.
+
+\end{demobox}
+
+\begin{proprietebox}[Théorème 3 --- Existence des primitives]
+Toute fonction continue sur un intervalle admet des primitives sur cet intervalle
+(admis au chapitre~10).
+\end{proprietebox}
+
+\begin{demobox}[Démonstration du théorème 3 sur un intervalle $\intff{a}{b}$\autableau]
+On admet qu'une fonction continue sur $\intff{a}{b}$ y admet un minimum $m$.
+
+\smallskip
+La fonction $g=f-m$ est continue et positive sur $\intff{a}{b}$ : d'après le
+théorème~1, elle a une primitive $G$. Alors la fonction $x\longmapsto G(x)+mx$ est
+dérivable, de dérivée $g(x)+m=f(x)$ : c'est une primitive de $f$.
+
+\end{demobox}
+
+\begin{definitionbox}[Définition 3 --- Intégrale d'une fonction continue de signe quelconque]
+Soit $f$ une fonction continue sur un intervalle $I$, $a$ et $b$ deux nombres réels de
+$I$, et $F$ une primitive de $f$ sur $I$. L'intégrale de $f$ de $a$ à $b$ est le
+nombre réel
+\begin{center}
+$\displaystyle\int_{a}^{b} f(x)\,\mathrm{d}x=\Big[F(x)\Big]_{a}^{b}=F(b)-F(a)$.
+\end{center}
+Il ne dépend pas de la primitive choisie : une autre primitive $F+C$ donne la même
+différence. Quand $f$ est positive et $a\leq b$, c'est l'aire du théorème~2.
+\end{definitionbox}
+
+\begin{remarquebox}[Pour calculer]
+On cherche une primitive avec les tableaux du chapitre~10 (fonctions de référence,
+formes $u'\e^{u}$, $\frac{u'}{u}$, $u'u^{n}$), puis on remplace $x$ par $b$, puis par
+$a$, en gardant des parenthèses autour de $F(a)$.
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 3 --- Calculer une intégrale avec une primitive]
+\etapeexemples
+Calculer les intégrales suivantes.
+\begin{questions}[label=\alph*)]
+  \item $\displaystyle A=\int_{-1}^{2}\left(3x^{2}-4x+1\right)\mathrm{d}x$.
+  \item $\displaystyle B=\int_{1}^{\e}\frac{3}{x}\,\mathrm{d}x$.
+  \item $\displaystyle C=\int_{0}^{1} 4x\,\e^{x^{2}}\,\mathrm{d}x$.
+  \item $\displaystyle D=\int_{0}^{\pi}\sin(x)\,\mathrm{d}x$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{Une primitive de $x\longmapsto 3x^{2}-4x+1$ sur $\R$ est
+$x\longmapsto x^{3}-2x^{2}+x$.}{une primitive de $x^{n}$ est $\frac{x^{n+1}}{n+1}$}
+\begin{calculs}
+A &= \Big[x^{3}-2x^{2}+x\Big]_{-1}^{2} &\qquad& \\
+A &= \left(2^{3}-2\times 2^{2}+2\right)-\left((-1)^{3}-2\times(-1)^{2}+(-1)\right) && \rem{$F(2)-F(-1)$}\\
+A &= 2-(-4) &&\\
+A &= \res{6} &&
+\end{calculs}
+\cas{b)}
+\explique{Une primitive de $x\longmapsto\dfrac{3}{x}$ sur $\intoo{0}{+\infty}$ est
+$x\longmapsto 3\ln(x)$.}{$1$ et $\e$ sont dans $\intoo{0}{+\infty}$}
+\begin{calculs}
+B &= \Big[3\ln(x)\Big]_{1}^{\e} &\qquad& \\
+B &= 3\ln(\e)-3\ln(1) &&\\
+B &= \res{3} && \rem{$\ln(\e)=1$ et $\ln(1)=0$}
+\end{calculs}
+\cas{c)}
+\explique{$4x\,\e^{x^{2}}=2\times 2x\,\e^{x^{2}}$ est de la forme $2u'\e^{u}$ avec
+$u(x)=x^{2}$ : une primitive sur $\R$ est $x\longmapsto 2\e^{x^{2}}$.}{une primitive de
+$u'\e^{u}$ est $\e^{u}$}
+\begin{calculs}
+C &= \Big[2\e^{x^{2}}\Big]_{0}^{1} &\qquad& \\
+C &= 2\e^{1}-2\e^{0} &&\\
+C &= \res{2\e-2} &&
+\end{calculs}
+\cas{d)}
+\explique{La dérivée de $-\cos$ est $\sin$ : une primitive de $\sin$ sur $\R$ est
+$x\longmapsto-\cos(x)$.}{chapitre~6 : $\bigl(\cos(x)\bigr)'=-\sin(x)$}
+\begin{calculs}
+D &= \Big[-\cos(x)\Big]_{0}^{\pi} &\qquad& \\
+D &= -\cos(\pi)-\bigl(-\cos(0)\bigr) &&\\
+D &= 1+1 && \rem{$\cos(\pi)=-1$ et $\cos(0)=1$}\\
+D &= \res{2} &&
+\end{calculs}
+\explique{Comme $\sin(x)\geq 0$ sur $\intff{0}{\pi}$, l'aire sous une arche de la courbe
+de $\sin$ vaut $2$~u.a.}{}
+\end{correction}
+
+\etape{À vous de jouer}
+Calculer les intégrales suivantes.
+\begin{questions}[label=\alph*)]
+  \item $\displaystyle A=\int_{0}^{2}\left(6x^{2}-2x+3\right)\mathrm{d}x$.
+  \item $\displaystyle B=\int_{1}^{\e^{2}}\frac{4}{x}\,\mathrm{d}x$.
+  \item $\displaystyle C=\int_{0}^{1} 6x\,\e^{x^{2}}\,\mathrm{d}x$.
+  \item $\displaystyle D=\int_{0}^{\frac{\pi}{3}}\sin(x)\,\mathrm{d}x$.
+\end{questions}
+\reponse{a) $A=18$ ;\; b)~$B=8$ ;\; c)~$C=3\e-3$ ;\; d)~$D=\frac{1}{2}$.}
+\end{methodebox}
+
+\begin{proprietebox}[Propriété 2 --- Fonction définie par une intégrale]
+Soit $f$ une fonction continue sur un intervalle $I$ et $a\in I$. La fonction
+$\displaystyle x\longmapsto\int_{a}^{x} f(t)\,\mathrm{d}t$ est la primitive de $f$ sur $I$
+qui s'annule en $a$ : elle est dérivable sur $I$ et sa dérivée est $f$.
+
+\smallskip
+En effet, si $F$ est une primitive de $f$ sur $I$, $\displaystyle\int_{a}^{x}
+f(t)\,\mathrm{d}t=F(x)-F(a)$, de dérivée $F'(x)=f(x)$. Cette propriété sert même quand
+on ne sait pas écrire de primitive de $f$ (chapitre~10, propriété~1).
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 4 --- Étudier une fonction définie par une intégrale]
+\etapeexemples
+Soit la fonction $G$ définie sur $\R$ par $\displaystyle G(x)=\int_{0}^{x}\e^{-t^{2}}\,\mathrm{d}t$.
+\begin{questions}[label=\alph*)]
+  \item Calculer $G(0)$.
+  \item Étudier les variations de $G$ sur $\R$.
+  \item En déduire le signe de $G(x)$ selon les valeurs de $x$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{$G(0)=\displaystyle\int_{0}^{0}\e^{-t^{2}}\,\mathrm{d}t$, donc \res{$G(0)=0$}.}{les
+deux bornes sont égales}
+\cas{b)}
+\explique{La fonction $t\longmapsto\e^{-t^{2}}$ est continue sur $\R$ ; d'après la
+propriété~2, $G$ est sa primitive qui s'annule en $0$. $G$ est dérivable sur $\R$ et,
+pour tout nombre réel $x$, $G'(x)=\e^{-x^{2}}$.}{on ne connaît pas de primitive
+explicite}
+\explique{Une exponentielle est strictement positive : $G'(x)>0$, donc \res{$G$ est
+strictement croissante sur $\R$}.}{}
+\cas{c)}
+\explique{$G$ est strictement croissante et $G(0)=0$ : \res{$G(x)<0$ si $x<0$, et
+$G(x)>0$ si $x>0$}.}{on compare $G(x)$ à $G(0)$}
+\end{correction}
+
+\etape{À vous de jouer}
+Soit la fonction $H$ définie sur $\R$ par $\displaystyle H(x)=\int_{2}^{x}(t-2)\,\e^{-t^{2}}\,\mathrm{d}t$.
+\begin{questions}[label=\alph*)]
+  \item Calculer $H(2)$.
+  \item Étudier les variations de $H$ sur $\R$.
+  \item En déduire le signe de $H(x)$ selon les valeurs de $x$.
+\end{questions}
+\reponse{a) $H(2)=0$ ;\; b)~$H$ décroissante sur $\intof{-\infty}{2}$, croissante sur
+$\intfo{2}{+\infty}$ ;\; c)~$H(x)\geq 0$ pour tout $x$.}
+\end{methodebox}
+
+\afaire{exercices 8 à 13}
+
+\partiecours{Propriétés de l'intégrale}
+
+\begin{proprietebox}[Propriété 3 --- Bornes, relation de Chasles, linéarité]
+Soit $f$ et $g$ deux fonctions continues sur un intervalle $I$, $a$, $b$, $c$ trois
+nombres réels de $I$ et $k$ un nombre réel.
+\begin{itemize}
+  \item $\displaystyle\int_{a}^{a} f(x)\,\mathrm{d}x=0$ \quad et \quad
+        $\displaystyle\int_{b}^{a} f(x)\,\mathrm{d}x=-\int_{a}^{b} f(x)\,\mathrm{d}x$.
+  \item Relation de Chasles :
+        $\displaystyle\int_{a}^{c} f(x)\,\mathrm{d}x+\int_{c}^{b} f(x)\,\mathrm{d}x=\int_{a}^{b} f(x)\,\mathrm{d}x$.
+  \item Linéarité :
+        $\displaystyle\int_{a}^{b}\big(f(x)+g(x)\big)\mathrm{d}x=\int_{a}^{b} f(x)\,\mathrm{d}x+\int_{a}^{b} g(x)\,\mathrm{d}x$
+        \quad et \quad
+        $\displaystyle\int_{a}^{b} kf(x)\,\mathrm{d}x=k\int_{a}^{b} f(x)\,\mathrm{d}x$.
+\end{itemize}
+\end{proprietebox}
+
+\begin{demobox}[Démonstration de la propriété 3]
+Avec une primitive $F$ de $f$ :
+$\big(F(c)-F(a)\big)+\big(F(b)-F(c)\big)=F(b)-F(a)$, et $F(a)-F(b)=-\big(F(b)-F(a)\big)$.
+La linéarité vient de celle des primitives (chapitre~10, propriété~3).
+\end{demobox}
+
+\begin{proprietebox}[Propriété 4 --- Intégrale et aire, cas d'une fonction négative]
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+Soit $a\leq b$ et $f$ une fonction continue sur $\intff{a}{b}$.
+\begin{itemize}
+  \item Si $f$ est \textbf{négative} sur $\intff{a}{b}$, $\displaystyle\int_{a}^{b}
+        f(x)\,\mathrm{d}x$ est l'\textbf{opposé} de l'aire du domaine compris entre
+        $\Cf$, l'axe des abscisses et les droites d'équations $x=a$ et $x=b$.
+  \item Si $f$ change de signe, l'intégrale est la somme des aires au-dessus de l'axe,
+        moins la somme des aires au-dessous : $\mathcal{A}_{1}-\mathcal{A}_{2}$
+        ci-contre.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.7cm,y=0.7cm]
+  \fill[coulCourbe!18] (0,0) -- plot[domain=0:2,samples=30] (\x,{0.5*\x*(\x-2)*(\x-4)}) -- cycle;
+  \fill[coulCourbeB!18] (2,0) -- plot[domain=2:4,samples=30] (\x,{0.5*\x*(\x-2)*(\x-4)}) -- cycle;
+  \draw[-{Stealth[length=2mm]},thick] (-0.5,0)--(4.8,0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-2.3)--(0,2.4) node[below left=-1pt]{$y$};
+  \draw[coulCourbe,line width=1.1pt] plot[domain=-0.2:4.2,samples=50] (\x,{0.5*\x*(\x-2)*(\x-4)});
+  \node[font=\footnotesize] at (1,0.6) {$\mathcal{A}_{1}$};
+  \node[font=\footnotesize] at (3,-0.6) {$\mathcal{A}_{2}$};
+  \node[coulCourbe,font=\footnotesize] at (4.4,1.9) {$\Cf$};
+\end{tikzpicture}
+\end{minipage}
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 5 --- Calculer une aire quand la fonction change de signe]
+\etapeexemples
+Soit la fonction $f$ définie sur $\R$ par $f(x)=x^{2}-1$. Le repère est orthonormé.
+\begin{questions}[label=\alph*)]
+  \item Calculer $\displaystyle I=\int_{0}^{2} f(x)\,\mathrm{d}x$.
+  \item Étudier le signe de $f(x)$ sur $\intff{0}{2}$.
+  \item Calculer l'aire $\mathcal{A}$, en unités d'aire, du domaine compris entre $\Cf$,
+        l'axe des abscisses et les droites d'équations $x=0$ et $x=2$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+I &= \Big[\frac{x^{3}}{3}-x\Big]_{0}^{2} &\qquad& \rem{une primitive de $f$ sur $\R$}\\
+I &= \left(\frac{8}{3}-2\right)-0 &&\\
+I &= \res{\frac{2}{3}} &&
+\end{calculs}
+\cas{b)}\par\nopagebreak
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+$f(x)=(x-1)(x+1)$ et, sur $\intff{0}{2}$, $x+1>0$ : $f(x)$ est du signe de $x-1$.
+\res{$f(x)\leq 0$ sur $\intff{0}{1}$ et $f(x)\geq 0$ sur $\intff{1}{2}$}.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.6cm,y=0.6cm]
+  \fill[coulCourbeB!18] (0,0) -- plot[domain=0:1,samples=20] (\x,{\x*\x-1}) -- cycle;
+  \fill[coulCourbe!18] (1,0) -- plot[domain=1:2,samples=20] (\x,{\x*\x-1}) -- (2,0) -- cycle;
+  \repere{-1}{-2}{3}{4}
+  \gradx{1,2} \grady{-1,1,2,3}
+  \draw[coulCourbe,line width=1.1pt] plot[domain=-1:2.2,samples=40] (\x,{\x*\x-1});
+  \node[coulCourbe,font=\footnotesize] at (2.7,3.4) {$\Cf$};
+\end{tikzpicture}
+\end{minipage}
+\cas{c)}
+\explique{Sur $\intff{0}{1}$, $f$ est négative : l'aire est l'opposé de l'intégrale. On
+coupe en $1$ (relation de Chasles).}{propriété~4}
+\begin{calculs}
+\mathcal{A} &= -\int_{0}^{1} f(x)\,\mathrm{d}x+\int_{1}^{2} f(x)\,\mathrm{d}x &\qquad& \\
+\mathcal{A} &= -\Big[\frac{x^{3}}{3}-x\Big]_{0}^{1}+\Big[\frac{x^{3}}{3}-x\Big]_{1}^{2} &&\\
+\mathcal{A} &= -\left(\frac{1}{3}-1\right)+\left(\frac{8}{3}-2\right)-\left(\frac{1}{3}-1\right) &&\\
+\mathcal{A} &= \frac{2}{3}+\frac{2}{3}+\frac{2}{3} &&\\
+\mathcal{A} &= \res{2} && \rem{en unités d'aire}
+\end{calculs}
+\explique{L'aire ($2$~u.a.) n'est pas l'intégrale ($\frac{2}{3}$) : les parties sous l'axe
+comptent négativement dans l'intégrale.}{}
+\end{correction}
+
+\etape{À vous de jouer}
+Soit la fonction $g$ définie sur $\R$ par $g(x)=x^{2}-4$. Le repère est orthonormé.
+\begin{questions}[label=\alph*)]
+  \item Calculer $\displaystyle J=\int_{0}^{3} g(x)\,\mathrm{d}x$.
+  \item Étudier le signe de $g(x)$ sur $\intff{0}{3}$.
+  \item Calculer l'aire $\mathcal{A}$, en unités d'aire, du domaine compris entre $\Cg$,
+        l'axe des abscisses et les droites d'équations $x=0$ et $x=3$.
+\end{questions}
+\reponse{a) $J=-3$ ;\; b)~$g(x)\leq 0$ sur $\intff{0}{2}$, $g(x)\geq 0$ sur $\intff{2}{3}$ ;\;
+c)~$\mathcal{A}=\frac{23}{3}$.}
+\end{methodebox}
+
+\afaire{exercices 14 à 18}
+
+\partiecours{Intégration des inégalités}
+
+\begin{proprietebox}[Propriété 5 --- Positivité, intégration des inégalités]
+Soit $f$ et $g$ deux fonctions continues sur un intervalle $\intff{a}{b}$, avec
+$\boldsymbol{a\leq b}$.
+\begin{itemize}
+  \item Positivité : si, pour tout $x\in\intff{a}{b}$, $f(x)\geq 0$, alors
+        $\displaystyle\int_{a}^{b} f(x)\,\mathrm{d}x\geq 0$.
+  \item Intégration d'une inégalité : si, pour tout $x\in\intff{a}{b}$,
+        $f(x)\leq g(x)$, alors
+        $\displaystyle\int_{a}^{b} f(x)\,\mathrm{d}x\leq\int_{a}^{b} g(x)\,\mathrm{d}x$.
+\end{itemize}
+Attention : la condition $a\leq b$ est indispensable, et la réciproque est fausse
+(une intégrale positive ne dit pas que la fonction est positive).
+\end{proprietebox}
+
+\begin{demobox}[Démonstration de la propriété 5]
+Si $f\geq 0$, une primitive $F$ de $f$ a une
+dérivée positive : elle est croissante, donc $F(b)\geq F(a)$ puisque $a\leq b$. Si
+$f\leq g$, on applique la positivité à $g-f\geq 0$, puis la linéarité.
+\end{demobox}
+
+\begin{methodebox}[Méthode 6 --- Encadrer une intégrale à partir d'un encadrement de la fonction]
+\etapeexemples
+Soit $\displaystyle I=\int_{0}^{1}\e^{-x^{2}}\,\mathrm{d}x$ (on ne connaît pas de
+primitive de $x\longmapsto\e^{-x^{2}}$).
+\begin{questions}[label=\alph*)]
+  \item Montrer que, pour tout $x\in\intff{0}{1}$, $\e^{-x}\leq\e^{-x^{2}}\leq 1$.
+  \item En déduire que $1-\e^{-1}\leq I\leq 1$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{Soit $x\in\intff{0}{1}$. Comme $0\leq x\leq 1$, en multipliant par $x\geq 0$ :
+$x^{2}\leq x$, donc $-x\leq -x^{2}$. De plus, $-x^{2}\leq 0$.}{}
+\begin{calculs}
+-x &\leq -x^{2}\leq 0 &\qquad& \\
+\text{donc}\ \e^{-x} &\leq \e^{-x^{2}}\leq \e^{0} && \rem{la fonction exponentielle est croissante}
+\end{calculs}
+\explique{Donc \res{$\e^{-x}\leq\e^{-x^{2}}\leq 1$} pour tout $x\in\intff{0}{1}$.}{$\e^{0}=1$}
+\cas{b)}
+\explique{Les trois fonctions sont continues sur $\intff{0}{1}$ et $0\leq 1$ : par
+intégration de l'inégalité,}{propriété~5}
+\begin{calculs}
+\int_{0}^{1}\e^{-x}\,\mathrm{d}x &\leq I\leq\int_{0}^{1}1\,\mathrm{d}x &\qquad&
+\end{calculs}
+\explique{On calcule les deux bornes :}{}
+\begin{calculs}
+\int_{0}^{1}\e^{-x}\,\mathrm{d}x &= \Big[-\e^{-x}\Big]_{0}^{1} &\qquad& \rem{une primitive de $\e^{-x}$ est $-\e^{-x}$}\\
+\int_{0}^{1}\e^{-x}\,\mathrm{d}x &= -\e^{-1}+1 &&
+\end{calculs}
+\begin{calculs}
+\int_{0}^{1}1\,\mathrm{d}x &= \Big[x\Big]_{0}^{1} &\qquad& \\
+\int_{0}^{1}1\,\mathrm{d}x &= 1 &&
+\end{calculs}
+\explique{Donc \res{$1-\e^{-1}\leq I\leq 1$}, soit environ $0{,}63\leq I\leq 1$.}{}
+\end{correction}
+
+\etape{À vous de jouer}
+Soit $\displaystyle J=\int_{0}^{1}\e^{x^{2}}\,\mathrm{d}x$.
+\begin{questions}[label=\alph*)]
+  \item Montrer que, pour tout $x\in\intff{0}{1}$, $1\leq\e^{x^{2}}\leq\e^{x}$.
+  \item En déduire que $1\leq J\leq\e-1$.
+\end{questions}
+\reponse{a) $0\leq x^{2}\leq x$, puis l'exponentielle croissante ;\; b)~intégration de
+l'inégalité, $\int_{0}^{1}\e^{x}\,\mathrm{d}x=\e-1$.}
+\end{methodebox}
+
+\afaire{exercices 19 à 22}
+
+\besoinplace{9cm}
+\partiecours{Aire entre deux courbes}
+
+\begin{proprietebox}[Propriété 6 --- Aire entre deux courbes]
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+Soit $a\leq b$, et $f$, $g$ deux fonctions continues sur $\intff{a}{b}$ telles que,
+pour tout $x\in\intff{a}{b}$, $g(x)\leq f(x)$ ($\Cf$ est au-dessus de $\Cg$).
+
+\smallskip
+L'aire, en unités d'aire, du domaine compris entre $\Cf$, $\Cg$ et les droites
+d'équations $x=a$ et $x=b$ est
+\begin{center}
+$\displaystyle\mathcal{A}=\int_{a}^{b}\big(f(x)-g(x)\big)\,\mathrm{d}x$.
+\end{center}
+Si les deux fonctions sont positives, c'est la différence des aires sous $\Cf$ et sous
+$\Cg$ ; sinon, on ajoute une même constante aux deux fonctions, ce qui ne change pas
+le domaine.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.7cm,y=0.7cm]
+  \fill[coulCourbe!18] plot[domain=1:4,samples=30] (\x,{-0.4*(\x-2.5)*(\x-2.5)+3.5}) -- plot[domain=4:1,samples=30] (\x,{0.3*\x+0.4}) -- cycle;
+  \draw[-{Stealth[length=2mm]},thick] (-0.3,0)--(5.2,0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-0.3)--(0,4.2) node[below left=-1pt]{$y$};
+  \draw[coulCourbe,line width=1.1pt] plot[domain=0.5:4.5,samples=40] (\x,{-0.4*(\x-2.5)*(\x-2.5)+3.5});
+  \draw[coulCourbeB,line width=1.1pt] plot[domain=0.3:4.8,samples=2] (\x,{0.3*\x+0.4});
+  \draw[dashed] (1,0)--(1,2.6) (4,0)--(4,2.6);
+  \node[below,font=\small] at (1,0) {$a$};
+  \node[below,font=\small] at (4,0) {$b$};
+  \node[coulCourbe,font=\footnotesize] at (2.5,3.9) {$\Cf$};
+  \node[coulCourbeB,font=\footnotesize] at (4.6,1.4) {$\Cg$};
+\end{tikzpicture}
+\end{minipage}
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 7 --- Calculer l'aire entre deux courbes]
+\etapeexemples
+Soit les fonctions $f$ et $g$ définies sur $\R$ par $f(x)=-x^{2}+4x$ et $g(x)=x$. Le
+repère est orthonormé.
+\begin{questions}[label=\alph*)]
+  \item Étudier la position relative de $\Cf$ et $\Cg$ sur $\intff{0}{3}$.
+  \item Calculer l'aire $\mathcal{A}$, en unités d'aire, du domaine compris entre $\Cf$,
+        $\Cg$ et les droites d'équations $x=0$ et $x=3$.
+\end{questions}
+\begin{correction}
+\cas{a)}\par\nopagebreak
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+On étudie le signe de la différence.
+\begin{calculs}
+f(x)-g(x) &= -x^{2}+4x-x &\qquad& \\
+f(x)-g(x) &= -x^{2}+3x &&\\
+f(x)-g(x) &= x(3-x) && \rem{on factorise}
+\end{calculs}
+Sur $\intff{0}{3}$, $x\geq 0$ et $3-x\geq 0$, donc $f(x)-g(x)\geq 0$ : \res{$\Cf$ est
+au-dessus de $\Cg$ sur $\intff{0}{3}$}.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.5cm,y=0.5cm]
+  \fill[coulCourbe!18] plot[domain=0:3,samples=30] (\x,{-\x*\x+4*\x}) -- plot[domain=3:0,samples=2] (\x,\x) -- cycle;
+  \repere{-1}{-1}{5}{5}
+  \gradx{1,2,3,4} \grady{1,2,3,4}
+  \draw[coulCourbe,line width=1.1pt] plot[domain=-0.2:4.2,samples=40] (\x,{-\x*\x+4*\x});
+  \draw[coulCourbeB,line width=1.1pt] plot[domain=-1:5,samples=2] (\x,\x);
+  \node[coulCourbe,font=\footnotesize] at (1.1,4.4) {$\Cf$};
+  \node[coulCourbeB,font=\footnotesize] at (4.6,3.9) {$\Cg$};
+\end{tikzpicture}
+\end{minipage}
+\cas{b)}
+\explique{$f$ et $g$ sont continues et $g(x)\leq f(x)$ sur $\intff{0}{3}$ :}{propriété~6}
+\begin{calculs}
+\mathcal{A} &= \int_{0}^{3}\left(-x^{2}+3x\right)\mathrm{d}x &\qquad& \rem{intégrale de $f-g$}\\
+\mathcal{A} &= \Big[-\frac{x^{3}}{3}+\frac{3x^{2}}{2}\Big]_{0}^{3} &&\\
+\mathcal{A} &= \left(-9+\frac{27}{2}\right)-0 &&\\
+\mathcal{A} &= \res{\frac{9}{2}} && \rem{en unités d'aire}
+\end{calculs}
+\end{correction}
+
+\etape{À vous de jouer}
+Soit les fonctions $f$ et $g$ définies sur $\R$ par $f(x)=-x^{2}+5x$ et $g(x)=x$. Le
+repère est orthonormé.
+\begin{questions}[label=\alph*)]
+  \item Étudier la position relative de $\Cf$ et $\Cg$ sur $\intff{0}{4}$.
+  \item Calculer l'aire $\mathcal{A}$, en unités d'aire, du domaine compris entre $\Cf$,
+        $\Cg$ et les droites d'équations $x=0$ et $x=4$.
+\end{questions}
+\reponse{a) $\Cf$ au-dessus de $\Cg$ ;\; b)~$\mathcal{A}=\frac{32}{3}$.}
+\end{methodebox}
+
+\afaire{exercices 23 à 25}
+
+\besoinplace{9cm}
+\partiecours{Valeur moyenne d'une fonction}
+
+\begin{definitionbox}[Définition 4 --- Valeur moyenne]
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+Soit $f$ une fonction continue sur $\intff{a}{b}$, avec $a<b$. La \textbf{valeur
+moyenne} de $f$ sur $\intff{a}{b}$ est le nombre réel
+\begin{center}
+$\displaystyle m=\frac{1}{b-a}\int_{a}^{b} f(x)\,\mathrm{d}x$.
+\end{center}
+Si $f$ est positive : le rectangle de base $\intff{a}{b}$ et de hauteur $m$ a la même
+aire que le domaine sous $\Cf$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.7cm,y=0.7cm]
+  \fill[coulCourbe!18] (1,0) -- plot[domain=1:4,samples=30] (\x,{-0.4*(\x-2.5)*(\x-2.5)+2.8}) -- (4,0) -- cycle;
+  \draw[coulCourbeB,thick] (1,0) rectangle (4,2.5);
+  \draw[-{Stealth[length=2mm]},thick] (-0.3,0)--(5.2,0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-0.3)--(0,3.6) node[below left=-1pt]{$y$};
+  \draw[coulCourbe,line width=1.1pt] plot[domain=0.5:4.5,samples=40] (\x,{-0.4*(\x-2.5)*(\x-2.5)+2.8});
+  \draw[dashed] (0,2.5)--(1,2.5);
+  \node[left,font=\small] at (0,2.5) {$m$};
+  \node[below,font=\small] at (1,0) {$a$};
+  \node[below,font=\small] at (4,0) {$b$};
+  \node[coulCourbe,font=\footnotesize] at (2.5,3.25) {$\Cf$};
+\end{tikzpicture}
+\end{minipage}
+\end{definitionbox}
+
+\begin{methodebox}[Méthode 8 --- Calculer et interpréter une valeur moyenne]
+\etapeexemples
+Par une journée claire, la puissance produite par les panneaux solaires d'une maison
+est modélisée, entre $6$~h et $18$~h, par $P(t)=-0{,}05t^{2}+1{,}2t-5{,}4$ (en
+kilowatts), où $t$ est l'heure de la journée.
+\begin{questions}[label=\alph*)]
+  \item Calculer la puissance moyenne produite entre $6$~h et $18$~h.
+  \item L'énergie produite (en kilowattheures) est l'intégrale de la puissance.
+        L'interpréter à l'aide de la question a).
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{Une primitive de $P$ sur $\intff{6}{18}$ est $F(t)=-\dfrac{t^{3}}{60}+0{,}6t^{2}-5{,}4t$.}{$0{,}05\times\frac{t^{3}}{3}=\frac{t^{3}}{60}$}
+\begin{calculs}
+m &= \frac{1}{18-6}\int_{6}^{18} P(t)\,\mathrm{d}t &\qquad& \rem{définition~4}\\
+m &= \frac{1}{12}\big(F(18)-F(6)\big) &&\\
+m &= \frac{1}{12}\big(0-(-14{,}4)\big) && \rem{$F(18)=-97{,}2+194{,}4-97{,}2$}\\
+m &= \res{1{,}2} &&
+\end{calculs}
+\explique{La puissance moyenne entre $6$~h et $18$~h est de $1{,}2$~kW.}{}
+\cas{b)}
+\explique{$\displaystyle\int_{6}^{18} P(t)\,\mathrm{d}t=12\times 1{,}2=14{,}4$ : les panneaux
+produisent \res{$14{,}4$~kWh}, autant que s'ils fournissaient $1{,}2$~kW sans varier
+pendant $12$~h.}{rectangle de hauteur $m$}
+\end{correction}
+
+\etape{À vous de jouer}
+Lors d'une sortie de deux heures, la vitesse d'une cycliste est modélisée par
+$v(t)=-3t^{2}+12t+10$ (en km/h), où $t\in\intff{0}{2}$ est le temps en heures.
+\begin{questions}[label=\alph*)]
+  \item Calculer sa vitesse moyenne sur ces deux heures.
+  \item La distance parcourue (en km) est l'intégrale de la vitesse. L'interpréter à
+        l'aide de la question a).
+\end{questions}
+\reponse{a) $18$~km/h ;\; b)~$36$~km.}
+\end{methodebox}
+
+\afaire{exercices 26 à 28}
+
+\partiecours{Intégration par parties}
+
+\begin{proprietebox}[Théorème 4 --- Intégration par parties]
+Soit $u$ et $v$ deux fonctions dérivables sur $\intff{a}{b}$, de dérivées $u'$ et $v'$
+continues sur $\intff{a}{b}$. Alors
+\begin{center}
+$\displaystyle\int_{a}^{b} u(x)v'(x)\,\mathrm{d}x=\Big[u(x)v(x)\Big]_{a}^{b}-\int_{a}^{b} u'(x)v(x)\,\mathrm{d}x$.
+\end{center}
+\end{proprietebox}
+
+\begin{demobox}[Démonstration du théorème 4 (exigible)\autableau]
+
+$uv$ est dérivable sur $\intff{a}{b}$, de dérivée $(uv)'=u'v+uv'$, continue : $uv$ est
+une primitive de $u'v+uv'$.
+\begin{calculs}
+\Big[u(x)v(x)\Big]_{a}^{b} &= \int_{a}^{b}\big(u'(x)v(x)+u(x)v'(x)\big)\mathrm{d}x &\qquad& \rem{théorème~2 et définition~3}\\
+\Big[u(x)v(x)\Big]_{a}^{b} &= \int_{a}^{b} u'(x)v(x)\,\mathrm{d}x+\int_{a}^{b} u(x)v'(x)\,\mathrm{d}x && \rem{linéarité}
+\end{calculs}
+On isole $\displaystyle\int_{a}^{b} u(x)v'(x)\,\mathrm{d}x$ pour obtenir la formule.
+
+\end{demobox}
+
+\begin{remarquebox}[Bien choisir $u$ et $v'$]
+On intègre par parties un \textbf{produit} dont on ne connaît pas de primitive. On
+choisit pour $u$ le facteur qui se simplifie quand on le dérive ($x$, $2x+1$,
+$\ln(x)$\dots) et pour $v'$ celui dont on connaît une primitive ($\e^{x}$, $x^{2}$, $\cos(x)$\dots).
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 9 --- Calculer une intégrale par parties]
+\etapeexemples
+Calculer les intégrales suivantes à l'aide d'une intégration par parties.
+\begin{questions}[label=\alph*)]
+  \item $\displaystyle A=\int_{0}^{1}(2x+1)\,\e^{x}\,\mathrm{d}x$.
+  \item $\displaystyle B=\int_{1}^{\e} x^{2}\ln(x)\,\mathrm{d}x$.
+  \item $\displaystyle C=\int_{0}^{\frac{\pi}{2}} x\cos(x)\,\mathrm{d}x$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{On pose $u(x)=2x+1$ et $v'(x)=\e^{x}$, donc $u'(x)=2$ et $v(x)=\e^{x}$. Les
+fonctions $u$ et $v$ sont dérivables sur $\intff{0}{1}$, de dérivées continues ;
+d'après la formule d'intégration par parties :}{on dérive $2x+1$, on primitive $\e^{x}$}
+\begin{calculs}
+A &= \Big[(2x+1)\e^{x}\Big]_{0}^{1}-\int_{0}^{1} 2\e^{x}\,\mathrm{d}x &\qquad& \rem{$\big[uv\big]_{0}^{1}-\int_{0}^{1}u'v$}\\
+A &= \left(3\e^{1}-1\times\e^{0}\right)-\Big[2\e^{x}\Big]_{0}^{1} &&\\
+A &= 3\e-1-(2\e-2) &&\\
+A &= \res{\e+1} &&
+\end{calculs}
+\cas{b)}
+\explique{On pose $u(x)=\ln(x)$ et $v'(x)=x^{2}$, donc $u'(x)=\dfrac{1}{x}$ et
+$v(x)=\dfrac{x^{3}}{3}$. Les fonctions $u$ et $v$ sont dérivables sur $\intff{1}{\e}$, de
+dérivées continues ; d'après la formule d'intégration par parties :}{on dérive $\ln$,
+dont on ne connaît pas de primitive}
+\begin{calculs}
+B &= \Big[\frac{x^{3}}{3}\ln(x)\Big]_{1}^{\e}-\int_{1}^{\e}\frac{1}{x}\times\frac{x^{3}}{3}\,\mathrm{d}x &\qquad& \\
+B &= \left(\frac{\e^{3}}{3}\times 1-\frac{1}{3}\times 0\right)-\int_{1}^{\e}\frac{x^{2}}{3}\,\mathrm{d}x && \rem{$\ln(\e)=1$, $\ln(1)=0$}\\
+B &= \frac{\e^{3}}{3}-\Big[\frac{x^{3}}{9}\Big]_{1}^{\e} &&\\
+B &= \frac{\e^{3}}{3}-\frac{\e^{3}-1}{9} &&\\
+B &= \res{\frac{2\e^{3}+1}{9}} && \rem{au même dénominateur $9$}
+\end{calculs}
+\cas{c)}
+\explique{On pose $u(x)=x$ et $v'(x)=\cos(x)$, donc $u'(x)=1$ et $v(x)=\sin(x)$. Les
+fonctions $u$ et $v$ sont dérivables sur $\intff{0}{\frac{\pi}{2}}$, de dérivées continues ;
+d'après la formule d'intégration par parties :}{on dérive $x$, on primitive $\cos(x)$}
+\begin{calculs}
+C &= \Big[x\sin(x)\Big]_{0}^{\frac{\pi}{2}}-\int_{0}^{\frac{\pi}{2}}\sin(x)\,\mathrm{d}x &\qquad& \\
+C &= \frac{\pi}{2}\sin\left(\frac{\pi}{2}\right)-0-\Big[-\cos(x)\Big]_{0}^{\frac{\pi}{2}} && \rem{une primitive de $\sin$ est $-\cos$}\\
+C &= \frac{\pi}{2}-\left(-\cos\left(\frac{\pi}{2}\right)+\cos(0)\right) && \rem{$\sin\left(\frac{\pi}{2}\right)=1$}\\
+C &= \res{\frac{\pi}{2}-1} && \rem{$\cos\left(\frac{\pi}{2}\right)=0$, $\cos(0)=1$}
+\end{calculs}
+\end{correction}
+
+\etape{À vous de jouer}
+Calculer les intégrales suivantes à l'aide d'une intégration par parties.
+\begin{questions}[label=\alph*)]
+  \item $\displaystyle A=\int_{0}^{1}(3x-1)\,\e^{x}\,\mathrm{d}x$.
+  \item $\displaystyle B=\int_{1}^{\e} x^{3}\ln(x)\,\mathrm{d}x$.
+  \item $\displaystyle C=\int_{0}^{\pi} x\sin(x)\,\mathrm{d}x$.
+\end{questions}
+\reponse{a) $A=4-\e$ ;\; b)~$B=\frac{3\e^{4}+1}{16}$ ;\; c)~$C=\pi$.}
+\end{methodebox}
+
+\afaire{exercices 29 à 32}
+
+\partiecours{Suites d'intégrales}
+
+Une intégrale peut dépendre d'un entier $n$ : on obtient une suite. On en étudie le
+signe, le sens de variation et la limite avec les propriétés des parties~IV et~V, sans
+calculer chaque terme.
+
+\begin{methodebox}[Méthode 10 --- Étudier une suite d'intégrales]
+\etapeexemples
+Pour tout $n\in\N$, on pose $\displaystyle I_{n}=\int_{0}^{1}x^{n}\e^{x}\,\mathrm{d}x$.
+\begin{questions}[label=\alph*)]
+  \item Calculer $I_{0}$.
+  \item Montrer que, pour tout $n\in\N$, $0\leq I_{n+1}\leq I_{n}$.
+  \item En déduire que la suite $(I_{n})$ converge.
+  \item Montrer que, pour tout $n\in\N$, $I_{n}\leq\dfrac{\e}{n+1}$, puis déterminer la
+        limite de la suite $(I_{n})$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+I_{0} &= \int_{0}^{1}\e^{x}\,\mathrm{d}x &\qquad& \rem{$x^{0}=1$}\\
+I_{0} &= \Big[\e^{x}\Big]_{0}^{1} &&\\
+I_{0} &= \res{\e-1} &&
+\end{calculs}
+\cas{b)}
+\explique{Soit $n\in\N$ et $x\in\intff{0}{1}$. En multipliant $0\leq x\leq 1$ par
+$x^{n}\geq 0$ : $0\leq x^{n+1}\leq x^{n}$.}{}
+\begin{calculs}
+0 &\leq x^{n+1}\e^{x}\leq x^{n}\e^{x} &\qquad& \rem{on multiplie par $\e^{x}>0$}\\
+\text{donc}\ \int_{0}^{1}0\,\mathrm{d}x &\leq \int_{0}^{1}x^{n+1}\e^{x}\,\mathrm{d}x\leq\int_{0}^{1}x^{n}\e^{x}\,\mathrm{d}x && \rem{fonctions continues, $0\leq 1$ : intégration de l'inégalité}
+\end{calculs}
+\explique{Donc \res{$0\leq I_{n+1}\leq I_{n}$} pour tout $n\in\N$.}{}
+\cas{c)}
+\explique{La suite $(I_{n})$ est décroissante et minorée par $0$ : d'après le théorème de
+convergence monotone, \res{elle converge}.}{}
+\cas{d)}
+\explique{Soit $n\in\N$ et $x\in\intff{0}{1}$ : $\e^{x}\leq\e^{1}$ (l'exponentielle est
+croissante), donc $x^{n}\e^{x}\leq\e x^{n}$ car $x^{n}\geq 0$.}{}
+\begin{calculs}
+I_{n} &\leq \int_{0}^{1}\e x^{n}\,\mathrm{d}x &\qquad& \rem{intégration de l'inégalité}\\
+I_{n} &\leq \e\Big[\frac{x^{n+1}}{n+1}\Big]_{0}^{1} && \rem{linéarité}\\
+I_{n} &\leq \frac{\e}{n+1} &&
+\end{calculs}
+\explique{Pour tout $n\in\N$, $0\leq I_{n}\leq\dfrac{\e}{n+1}$, et
+$\displaystyle\lim_{n\to+\infty}\frac{\e}{n+1}=0$. D'après le théorème des gendarmes,
+\res{$\displaystyle\lim_{n\to+\infty}I_{n}=0$}.}{}
+\end{correction}
+
+\etape{À vous de jouer}
+Pour tout $n\in\N$, on pose $\displaystyle J_{n}=\int_{0}^{1}x^{n}\e^{2x}\,\mathrm{d}x$.
+\begin{questions}[label=\alph*)]
+  \item Calculer $J_{0}$.
+  \item Montrer que, pour tout $n\in\N$, $0\leq J_{n+1}\leq J_{n}$.
+  \item En déduire que la suite $(J_{n})$ converge.
+  \item Montrer que, pour tout $n\in\N$, $J_{n}\leq\dfrac{\e^{2}}{n+1}$, puis déterminer la
+        limite de la suite $(J_{n})$.
+\end{questions}
+\reponse{a) $J_{0}=\frac{\e^{2}-1}{2}$ ;\; b)~$0\leq x^{n+1}\e^{2x}\leq x^{n}\e^{2x}$ ;\;
+c)~décroissante, minorée par $0$ ;\; d)~$\lim J_{n}=0$.}
+\end{methodebox}
+
+\afaire{exercices 33 à 35, puis les exercices type bac 36 à 38}
+
+\end{document}
