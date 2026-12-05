@@ -1,0 +1,1164 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.0}
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\ifeleve
+\elevefalse
+
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\newcommand{\res}[1]{#1}
+\geometry{top=2cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage{tkz-tab}
+
+\newcounter{partiecours}
+\renewcommand{\thepartiecours}{\Roman{partiecours}}
+\newcommand{\partiecours}[1]{%
+  \refstepcounter{partiecours}%
+  \Needspace*{8\baselineskip}%
+  \bigskip
+  \noindent\begin{tcolorbox}[enhanced,colback=coulPart,colframe=coulPart,
+      boxrule=0pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+      before skip=6pt,after skip=10pt]
+    \color{white}\bfseries\large \thepartiecours{} --- #1%
+    \signet[partie-\arabic{partiecours}]{1}{\thepartiecours{} --- #1}
+  \end{tcolorbox}%
+  \addcontentsline{toc}{section}{\thepartiecours{} --- #1}%
+}
+
+\newtcolorbox{boitecours}[3][]{%
+  enhanced,breakable,
+  colback=white,colframe=#2,coltitle=white,
+  fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=#2,arc=2pt,boxrule=0pt},
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  title={#3},#1}
+
+\newcounter{methode}
+\newenvironment{definitionbox}[1][Définition]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulDef}{#1}}{\end{boitecours}}
+\newenvironment{proprietebox}[1][Propriété]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulProp}{#1}}{\end{boitecours}}
+\newenvironment{methodebox}[1][Méthode]{\stepcounter{methode}%
+  \begin{boitecours}[phantom={\signet[methode-\arabic{methode}]{2}{#1}}]{coulMeth}{#1}}%
+  {\end{boitecours}}
+
+\newcommand{\etape}[1]{\par\smallskip\textbf{\color{coulMeth}#1}\par\nobreak\smallskip}
+\newcommand{\enonce}[1]{\emph{#1}\par\smallskip}
+\newcommand{\reponse}[1]{\par\smallskip
+  {\footnotesize\itshape\color{black!55}Réponses : #1}}
+\newcommand{\demo}[1]{\textbf{\color{coulMeth}Démonstration.} #1}
+\newcommand{\afaire}[1]{%
+  \par\smallskip
+  \noindent{\small\color{coulExo}$\blacktriangleright$\ \textbf{À faire :}
+    fiche d'exercices du chapitre, #1.}\par\smallskip}
+
+\newenvironment{calculs}{\setlength{\jot}{5pt}\@fleqntrue\@mathmargin\retraitcalculs
+  \setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}%
+  \setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}%
+  \csname alignat*\endcsname{2}}%
+  {\csname endalignat*\endcsname}
+\newcommand{\rem}[1]{\text{\small\itshape\color{black!60}#1}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.57\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.40\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\calc}[1]{\par\smallskip\textbf{\color{coulExo}#1}\par\nobreak}
+
+\newtcolorbox{remarquebox}[1][Remarque]{%
+  enhanced,breakable,colback=white,colframe=coulRem,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulRem}#1}\par\smallskip}}
+
+\newtcolorbox{demobox}[1][Démonstration]{%
+  enhanced,breakable,colback=white,colframe=coulProp,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulProp}#1}\par\smallskip}}
+
+\newtcolorbox{exemplebox}[1][Exemple]{%
+  enhanced,breakable,colback=white,colframe=coulEx,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulEx}#1}\par\smallskip}}
+
+\pgfplotsset{
+  repere/.style={
+    axis lines=middle,
+    axis line style={-{Stealth[length=2.4mm]},thick},
+    every axis x label/.style={at={(ticklabel* cs:1.0)},anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1.0)},anchor=south},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    major grid style={grille},
+    minor tick num=0,
+    tick align=inside,
+    clip mode=individual,
+  },
+}
+\tikzset{
+  courbe/.style={coulCourbe,line width=1.1pt,smooth},
+  courbeB/.style={coulCourbeB,line width=1.1pt,smooth},
+  courbeC/.style={coulCourbeC,line width=1.1pt,smooth},
+}
+
+\newlist{etapes}{enumerate}{1}
+\setlist[etapes]{label=\textbf{\arabic*.},leftmargin=*,itemsep=1pt,topsep=2pt}
+
+\newlist{expressions}{enumerate}{1}
+\setlist[expressions]{label={\Alph*\ $=$},leftmargin=*,itemsep=3pt,topsep=3pt}
+
+\newcounter{exo}
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\newtcolorbox{exercice}[1][]{%
+  enhanced,breakable,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt},
+  phantom={\signet{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+  \newenvironment{correction}{\par}{\par}
+  \newcommand{\autableau}{}
+  \newcommand{\etapeexemples}{\etape{Exemples corrigés}}
+  \newcommand{\etapetableau}[1]{\etape{#1}}
+  \newenvironment{exempletableau}[1][Exemple]%
+    {\begin{exemplebox}[#1]}{\end{exemplebox}}
+
+\RequirePackage{comment}
+\excludecomment{correctionavj}
+
+\newcommand{\coursEntete}{}
+\newcommand{\coursNiveau}{}
+\newcommand{\coursTitre}{}
+\newcommand{\coursSurTitre}{}
+\newcommand{\coursSousTitre}{}
+
+\newcommand{\enteteCours}[1]{\renewcommand{\coursEntete}{#1}}
+\newcommand{\chapitrecours}[2]{\enteteCours{Chapitre #1 --- #2}}
+\newcommand{\niveaucours}[1]{\renewcommand{\coursNiveau}{#1}}
+\newcommand{\titrecours}[3][]{%
+  \renewcommand{\coursTitre}{#2}%
+  \renewcommand{\coursSurTitre}{#1}%
+  \renewcommand{\coursSousTitre}{#3}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{coulPart}\textbf{\coursEntete}}
+\fancyhead[R]{\footnotesize\color{coulPart}\textbf{\coursNiveau}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}
+
+\setlength{\parskip}{2pt}
+
+\newcommand{\lycee@mentioneleve}{\\[2pt]{\small\itshape Version élève}}
+\AtBeginDocument{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.72\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.6pt,arc=3pt,halign=center,top=10pt,bottom=10pt]
+      \hyphenpenalty=10000\exhyphenpenalty=10000
+      \ifx\coursSurTitre\empty
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[4pt]
+      \else
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[3pt]
+        {\Large\bfseries\color{coulPart} \coursSurTitre}\\[5pt]
+      \fi
+      {\normalsize \coursSousTitre}%
+      
+    \end{tcolorbox}
+  \end{center}%
+}
+
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+
+\usetikzlibrary{decorations.text}
+\definecolor{lycee@metal}{HTML}{1F4E79}
+\definecolor{lycee@manche}{HTML}{8A5A2B}
+\definecolor{lycee@etincelle}{HTML}{F28C28}
+\newcommand{\lycee@pluriel}[2]{#1 #2\ifnum#1>1 s\fi}
+\newcommand{\lycee@sceau}{%
+  \edef\lycee@bas{\lycee@pluriel{\lyceerelectures}{relecture} et
+    \lycee@pluriel{\lyceerodages}{rodage}}%
+  \begin{tikzpicture}[line join=round]
+    \fill[coulPart!10,draw=coulPart,line width=.8pt] (0:2.2)
+      \foreach \i in {1,...,71}{ -- (\i*5:{isodd(\i)?2.1:2.2}) } -- cycle;
+    \draw[coulPart,line width=1.2pt] (0,0) circle (1.93);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.85);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.2);
+    \path[decorate,decoration={text along path,text align=center,
+        text={|\fontsize{9.5}{11}\selectfont\bfseries\color{coulPart}|TEST{\'E} AVEC MES {\'E}L{\`E}VES}}]
+      (180:1.45) arc (180:0:1.45);
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8.5}{10}\noexpand\selectfont\noexpand\color{coulPart}|\lycee@bas}}]
+      (195:1.68) arc (195:345:1.68);
+    \begin{scope}[x=.25mm,y=-.25mm]
+      \begin{scope}[shift={(-32,-40)}]%
+        \fill[lycee@metal] (23,31) rectangle (41,49);
+        \draw[lycee@etincelle,line width=.5pt,line cap=round]
+          (20,30)--(15,27) (19,34)--(14,35) (44,30)--(49,27) (45,34)--(50,35);
+        \fill[lycee@manche,rounded corners=.3mm] (38,24.6) rectangle (60,27.6);
+        \fill[lycee@metal,rounded corners=.4mm] (25,20) rectangle (39,31);
+        \fill[lycee@etincelle,rounded corners=.2mm] (25,20) rectangle (28,31);
+      \end{scope}
+    \end{scope}
+    \ifdefined\lyceesceauplusieurs\def\lycee@annee{Ann{\'e}es~:}\else
+      \def\lycee@annee{Ann{\'e}e}\fi
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8}{10}\noexpand\selectfont\noexpand\color{coulPart}|%
+          \unexpanded\expandafter{\lycee@annee} \unexpanded\expandafter{\lyceesceauannees}}}]
+      (95:1.08) arc (95:445:1.08);
+  \end{tikzpicture}}
+\AtEndDocument{\ifdefined\lyceesceauannees
+  \par\besoinplace{5cm}\vspace{1.5em}%
+  \begin{center}\lycee@sceau\end{center}\fi}
+\makeatother
+
+\chapitrecours{12}{Sommes de variables aléatoires}
+\niveaucours{T\textsuperscript{le} spécialité}
+\titrecours{SOMMES DE VARIABLES ALÉATOIRES}{Cours --- Terminale spécialité}
+
+\begin{document}
+
+\newcommand{\axecentre}[5]{%
+\begin{tikzpicture}[x=0.7cm,y=0.55cm]
+  \draw[->] (-0.3,0)--(8.4,0);
+  \draw[blue,line width=1.6pt] (0,0)--(2,0) (6,0)--(8,0);
+  \draw[red,line width=1.6pt] (2,0)--(6,0);
+  \draw (2,0.15)--(2,-0.15) node[below,font=\footnotesize]{$#1$};
+  \draw (4,0.15)--(4,-0.15) node[below,font=\footnotesize]{$#2$};
+  \draw (6,0.15)--(6,-0.15) node[below,font=\footnotesize]{$#3$};
+  \path (5.2,0) node[croix]{} node[below=3pt,font=\footnotesize]{$#4$};
+  \draw[<->] (4,1.2)--(5.2,1.2) node[midway,above,font=\footnotesize]{$|#4-#2|$};
+  \draw[dashed,black!50] (4,0)--(4,1.2) (5.2,0)--(5.2,1.2);
+  \draw[<->] (4,-1.3)--(6,-1.3) node[midway,below,font=\footnotesize]{rayon $#5$};
+\end{tikzpicture}}
+
+\begin{remarquebox}[Durée du chapitre]
+À titre indicatif, ce chapitre est prévu pour un volume de $8$~h d'enseignement
+($4$ séances de $2$~h). Une partie importante des exercices est à faire en autonomie.
+\end{remarquebox}
+
+\partiecours{Loi d'une somme de deux variables aléatoires}
+
+Un jeu se joue souvent en plusieurs étapes, une journée de travail en plusieurs
+périodes : le total est la \textbf{somme} des résultats de chaque étape. Ce chapitre
+étudie ces sommes de variables aléatoires, leur espérance et leur variance, puis montre
+pourquoi la moyenne d'un grand nombre de résultats est presque toujours proche de
+l'espérance.
+
+\begin{definitionbox}[Définition 1 --- Somme de deux variables aléatoires, variables indépendantes]
+Soit $X$ et $Y$ deux variables aléatoires définies sur une même expérience. La
+variable aléatoire $X+Y$ associe à chaque issue la somme des valeurs de $X$ et de $Y$.
+Pour tout nombre réel $k$, l'événement $\{X+Y=k\}$ est la réunion des événements
+$\{X=a\}\cap\{Y=b\}$ pour tous les couples de valeurs $(a\,;b)$ tels que $a+b=k$.
+
+\smallskip
+Quand $X$ et $Y$ sont associées à deux épreuves d'une succession d'épreuves
+indépendantes, elles sont \textbf{indépendantes} : pour toutes valeurs $a$ de $X$ et
+$b$ de $Y$,
+\[P\big(\{X=a\}\cap\{Y=b\}\big)=P(X=a)\times P(Y=b).\]
+\end{definitionbox}
+
+\begin{remarquebox}[Indépendance]
+L'indépendance fait partie de la situation : l'énoncé la donne (\og les deux étapes
+sont indépendantes\fg, \og on admet que les variables sont indépendantes\fg) ; on ne la
+démontre jamais. On la cite au moment où l'on s'en sert.
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 1 --- Déterminer la loi d'une somme de deux variables aléatoires indépendantes]
+\etapeexemples
+À la fête d'un club de sciences, un jeu se joue en deux étapes indépendantes. On fait
+tourner une roue de six secteurs égaux : trois secteurs rapportent $0$ point, deux
+secteurs $1$ point et un secteur $2$ points ; on note $X$ ce nombre de points. On tire
+ensuite une carte parmi quatre : une carte rapporte $1$ point, les trois autres
+$2$ points ; on note $Y$ ce nombre de points. Le score total est $S=X+Y$.
+\begin{questions}[label=\alph*)]
+  \item Dresser un tableau des valeurs possibles de $S$.
+  \item Déterminer la loi de probabilité de $S$.
+  \item Calculer $E(S)$, puis comparer avec $E(X)+E(Y)$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{$X$ prend les valeurs $0$, $1$ et $2$ avec les probabilités $\frac{3}{6}=\frac{1}{2}$,
+$\frac{2}{6}=\frac{1}{3}$ et $\frac{1}{6}$ ; $Y$ prend les valeurs $1$ et $2$ avec les
+probabilités $\frac{1}{4}$ et $\frac{3}{4}$.}{secteurs et cartes équiprobables}
+\begin{center}
+\renewcommand{\arraystretch}{1.6}\setlength{\tabcolsep}{10pt}
+\begin{tabular}{|c|c|c|c|}
+\hline
+ & $X=0$ & $X=1$ & $X=2$\\\hline
+$Y=1$ & $1$ & $2$ & $3$\\\hline
+$Y=2$ & $2$ & $3$ & $4$\\\hline
+\end{tabular}
+\end{center}
+\explique{$S$ prend les valeurs $1$, $2$, $3$ et $4$.}{une case par couple $(a\,;b)$}
+\cas{b)}
+\explique{On cherche, pour chaque valeur $k$, les cases où la somme vaut $k$ ; les
+variables $X$ et $Y$ étant indépendantes, chaque case a pour probabilité
+$P(X=a)\times P(Y=b)$.}{indépendance citée}
+\begin{calculs}
+P(S=1) &= P(X=0)\times P(Y=1) = \frac{1}{2}\times\frac{1}{4} = \frac{3}{24} &\qquad& \rem{une seule case}\\[3pt]
+P(S=2) &= P(X=1)\times P(Y=1)+P(X=0)\times P(Y=2) && \rem{deux cases}\\
+P(S=2) &= \frac{1}{3}\times\frac{1}{4}+\frac{1}{2}\times\frac{3}{4} = \frac{2}{24}+\frac{9}{24} = \frac{11}{24} && \rem{dénominateur commun $24$}\\[3pt]
+P(S=3) &= P(X=2)\times P(Y=1)+P(X=1)\times P(Y=2) && \rem{deux cases}\\
+P(S=3) &= \frac{1}{6}\times\frac{1}{4}+\frac{1}{3}\times\frac{3}{4} = \frac{1}{24}+\frac{6}{24} = \frac{7}{24} &&\\[3pt]
+P(S=4) &= P(X=2)\times P(Y=2) = \frac{1}{6}\times\frac{3}{4} = \frac{3}{24} && \rem{une seule case}
+\end{calculs}
+\begin{center}
+\renewcommand{\arraystretch}{2.4}\setlength{\tabcolsep}{10pt}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$k$ & $1$ & $2$ & $3$ & $4$\\\hline
+$P(S=k)$ & $\dfrac{3}{24}$ & $\dfrac{11}{24}$ & $\dfrac{7}{24}$ & $\dfrac{3}{24}$\\\hline
+\end{tabular}
+\end{center}
+\explique{Vérification : $3+11+7+3=24$, la somme des probabilités vaut \res{$1$}.}{on
+contrôle la loi}
+\cas{c)}
+\begin{calculs}
+E(S) &= 1\times\frac{3}{24}+2\times\frac{11}{24}+3\times\frac{7}{24}+4\times\frac{3}{24} &\qquad& \rem{somme des $p_{i}x_{i}$}\\
+E(S) &= \frac{3+22+21+12}{24} = \frac{58}{24} = \res{\frac{29}{12}} && \rem{on simplifie par $2$}
+\end{calculs}
+\explique{On calcule à part $E(X)$ et $E(Y)$ :}{pour comparer}
+\begin{calculs}
+E(X)+E(Y) &= \Big(0\times\frac{1}{2}+1\times\frac{1}{3}+2\times\frac{1}{6}\Big)+\Big(1\times\frac{1}{4}+2\times\frac{3}{4}\Big) &&\\
+E(X)+E(Y) &= \frac{2}{3}+\frac{7}{4} = \frac{8}{12}+\frac{21}{12} = \frac{29}{12} &&
+\end{calculs}
+\explique{On trouve \res{$E(S)=E(X)+E(Y)$} : l'espérance d'une somme est la somme des
+espérances (partie suivante).}{une propriété générale}
+\end{correction}
+
+\etape{À vous de jouer}
+Dans un jeu de société, on lance un dé à six faces dont quatre faces portent $1$ et
+deux faces portent $2$ ; on note $X$ le nombre obtenu. On tire ensuite un jeton dans un
+sac de quatre jetons, un marqué $0$, un marqué $1$ et deux marqués $2$ ; on note $Y$ le
+nombre lu. Le lancer et le tirage sont indépendants, et $S=X+Y$.
+\begin{questions}[label=\alph*)]
+  \item Dresser un tableau des valeurs possibles de $S$.
+  \item Déterminer la loi de probabilité de $S$.
+  \item Calculer $E(S)$, puis comparer avec $E(X)+E(Y)$.
+\end{questions}
+\reponse{a) $S$ prend les valeurs $1$, $2$, $3$ et $4$.\; b)~$P(S=1)=\frac{2}{12}$ ;
+$P(S=2)=\frac{3}{12}$ ; $P(S=3)=\frac{5}{12}$ ; $P(S=4)=\frac{2}{12}$.\;
+c)~$E(S)=\frac{31}{12}=E(X)+E(Y)$.}
+\end{methodebox}
+
+\afaire{exercices 1 à 4}
+
+\partiecours{Linéarité de l'espérance}
+
+\begin{proprietebox}[Propriété 1 --- Linéarité de l'espérance]
+Soit $X$ et $Y$ deux variables aléatoires, $a$ et $b$ deux nombres réels.
+\[E(X+Y)=E(X)+E(Y)\qquad\qquad E(aX+b)=aE(X)+b\]
+Plus généralement, pour des variables aléatoires $X_{1}$, \dots, $X_{n}$ :
+$E(X_{1}+\dots+X_{n})=E(X_{1})+\dots+E(X_{n})$.
+\end{proprietebox}
+
+\begin{remarquebox}[Sans hypothèse d'indépendance]
+La linéarité de l'espérance vaut pour \textbf{toutes} les variables aléatoires,
+indépendantes ou non. Elle est admise pour une somme (vérifiée sur l'exemple de la
+méthode~1) ; elle évite de déterminer la loi de $X+Y$ quand on ne veut que son
+espérance.
+\end{remarquebox}
+
+\begin{demobox}[Démonstration de $E(aX+b)=aE(X)+b$]
+Si $X$ prend les valeurs $x_{1}$, \dots, $x_{n}$ avec les probabilités $p_{1}$, \dots,
+$p_{n}$, alors $aX+b$ prend les valeurs $ax_{1}+b$, \dots, $ax_{n}+b$ avec les mêmes
+probabilités.
+\begin{calculs}
+E(aX+b) &= p_{1}(ax_{1}+b)+\dots+p_{n}(ax_{n}+b) &\qquad& \rem{définition de l'espérance}\\
+E(aX+b) &= a(p_{1}x_{1}+\dots+p_{n}x_{n})+b(p_{1}+\dots+p_{n}) && \rem{on regroupe}\\
+E(aX+b) &= aE(X)+b && \rem{la somme des $p_{i}$ vaut $1$}
+\end{calculs}
+\end{demobox}
+
+\begin{methodebox}[Méthode 2 --- Calculer une espérance par linéarité]
+\etapeexemples
+Un atelier répare des vélos électriques. Le nombre $X$ de vélos réparés le matin a pour
+espérance $6$, le nombre $Y$ de vélos réparés l'après-midi a pour espérance $8$. Chaque
+réparation rapporte $25$\,€ et l'atelier a $60$\,€ de frais fixes par jour.
+\begin{questions}[label=\alph*)]
+  \item Calculer $E(X+Y)$ et interpréter le résultat.
+  \item Exprimer le bénéfice journalier $B$ en fonction de $X$ et $Y$, puis calculer
+        $E(B)$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+E(X+Y) &= E(X)+E(Y) &\qquad& \rem{par linéarité de l'espérance}\\
+E(X+Y) &= 6+8 = \res{14} &&
+\end{calculs}
+\explique{Sur un grand nombre de jours, l'atelier répare en moyenne $14$ vélos par
+jour.}{interprétation}
+\cas{b)}
+\explique{Le bénéfice est la recette moins les frais : \res{$B=25(X+Y)-60$}.}{on
+traduit l'énoncé}
+\begin{calculs}
+E(B) &= 25\,E(X+Y)-60 &\qquad& \rem{$E(aZ+b)=aE(Z)+b$ avec $Z=X+Y$}\\
+E(B) &= 25\times 14-60 &&\\
+E(B) &= \res{290} &&
+\end{calculs}
+\explique{Le bénéfice moyen est de $290$\,€ par jour. On n'a pas eu besoin de savoir si
+$X$ et $Y$ sont indépendantes.}{la linéarité n'en a pas besoin}
+\end{correction}
+
+\etape{À vous de jouer}
+Un camion de restauration vend $X$ repas le midi et $Y$ repas le soir, avec $E(X)=40$
+et $E(Y)=25$. Chaque repas rapporte $6$\,€ de marge et les frais fixes sont de $80$\,€
+par jour.
+\begin{questions}[label=\alph*)]
+  \item Calculer $E(X+Y)$ et interpréter le résultat.
+  \item Exprimer le bénéfice journalier $B$ en fonction de $X$ et $Y$, puis calculer
+        $E(B)$.
+\end{questions}
+\reponse{a) $E(X+Y)=65$ repas par jour en moyenne.\; b)~$B=6(X+Y)-80$ ; $E(B)=310$\,€.}
+\end{methodebox}
+
+\afaire{exercices 5 à 8}
+
+\partiecours{Variance d'une combinaison de variables aléatoires}
+
+\textbf{Rappel (1re, chapitre~7).} Si $X$ prend les valeurs $x_{1}$, \dots, $x_{n}$
+avec les probabilités $p_{1}$, \dots, $p_{n}$, sa variance est
+$V(X)=p_{1}\big(x_{1}-E(X)\big)^{2}+\dots+p_{n}\big(x_{n}-E(X)\big)^{2}$, et son
+écart-type $\sigma(X)=\sqrt{V(X)}$ mesure la dispersion des valeurs autour de $E(X)$.
+Inversement, $V(X)=\sigma(X)^{2}$.
+
+\begin{proprietebox}[Propriété 2 --- Variance de $aX+b$ et de $X+Y$]
+Soit $X$ et $Y$ deux variables aléatoires, $a$ et $b$ deux nombres réels.
+\begin{itemize}
+  \item $V(aX+b)=a^{2}\,V(X)$ et $\sigma(aX+b)=|a|\,\sigma(X)$.
+  \item Si $X$ et $Y$ sont \textbf{indépendantes} : $V(X+Y)=V(X)+V(Y)$ (admis).
+\end{itemize}
+\end{proprietebox}
+
+\begin{demobox}[Démonstration de $V(aX+b)=a^{2}V(X)$]
+$aX+b$ prend les valeurs $ax_{i}+b$ avec les probabilités $p_{i}$, et son espérance est
+$aE(X)+b$ (propriété~1). Chaque écart à l'espérance vaut donc
+$(ax_{i}+b)-\big(aE(X)+b\big)=a\big(x_{i}-E(X)\big)$.
+\begin{calculs}
+V(aX+b) &= p_{1}\,a^{2}\big(x_{1}-E(X)\big)^{2}+\dots+p_{n}\,a^{2}\big(x_{n}-E(X)\big)^{2} &\qquad& \rem{définition}\\
+V(aX+b) &= a^{2}\,V(X) && \rem{on factorise par $a^{2}$}
+\end{calculs}
+Enfin $\sigma(aX+b)=\sqrt{a^{2}V(X)}=|a|\,\sigma(X)$.
+\end{demobox}
+
+\begin{remarquebox}[Trois pièges]
+\begin{itemize}
+  \item Ajouter $b$ décale toutes les valeurs sans changer leur dispersion : $b$
+        disparaît de la variance.
+  \item Les variances s'ajoutent, les écarts-types non :
+        $\sigma(X+Y)=\sqrt{V(X)+V(Y)}$. Et pour $X$ et $Y$ indépendantes,
+        $V(X-Y)=V(X)+V(-Y)=V(X)+V(Y)$ : une variance ne se soustrait jamais.
+  \item $2X$ n'est pas la somme de deux résultats indépendants : $V(2X)=4V(X)$, alors
+        que si $X_{1}$ et $X_{2}$ sont indépendantes et de même loi que $X$,
+        $V(X_{1}+X_{2})=2V(X)$. Doubler un seul tirage disperse plus que d'en
+        additionner deux.
+\end{itemize}
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 3 --- Calculer la variance et l'écart-type d'une somme ou de $aX+b$]
+\etapeexemples
+Un minibus électrique relie deux villages. La durée $T_{1}$ (en minutes) du trajet du
+matin a pour espérance $25$ et pour écart-type $4$ ; la durée $T_{2}$ du trajet du soir a
+pour espérance $35$ et pour écart-type $3$. On admet que $T_{1}$ et $T_{2}$ sont
+indépendantes et on note $T=T_{1}+T_{2}$ la durée totale de la journée.
+\begin{questions}[label=\alph*)]
+  \item Calculer $E(T)$, $V(T)$ et $\sigma(T)$.
+  \item Le coût $C$ (en euros) d'une journée pour l'exploitant est $C=0{,}5\,T+3$.
+        Calculer $E(C)$, $V(C)$ et $\sigma(C)$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+E(T) &= E(T_{1})+E(T_{2}) = 25+35 = \res{60} &\qquad& \rem{par linéarité de l'espérance}
+\end{calculs}
+\explique{Les variables aléatoires $T_{1}$ et $T_{2}$ étant indépendantes :}{hypothèse citée}
+\begin{calculs}
+V(T) &= V(T_{1})+V(T_{2}) &\qquad& \rem{additivité de la variance}\\
+V(T) &= 4^{2}+3^{2} && \rem{$V=\sigma^{2}$}\\
+V(T) &= \res{25} &&\\[3pt]
+\sigma(T) &= \sqrt{25} = \res{5} && \rem{et non $4+3=7$}
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+E(C) &= 0{,}5\,E(T)+3 = 0{,}5\times 60+3 = \res{33} &\qquad& \rem{$E(aT+b)=aE(T)+b$}\\
+V(C) &= 0{,}5^{2}\times V(T) = 0{,}25\times 25 = \res{6{,}25} && \rem{$V(aT+b)=a^{2}V(T)$}\\
+\sigma(C) &= 0{,}5\times\sigma(T) = 0{,}5\times 5 = \res{2{,}5} && \rem{$\sigma(aT+b)=|a|\,\sigma(T)$}
+\end{calculs}
+\explique{Une journée coûte en moyenne $33$\,€ à l'exploitant, avec un écart-type de
+$2{,}50$\,€.}{interprétation}
+\end{correction}
+
+\etape{À vous de jouer}
+Une voiture électrique est rechargée deux fois par semaine. La durée $R_{1}$ (en minutes)
+de la première recharge a pour espérance $50$ et pour écart-type $8$ ; la durée $R_{2}$
+de la seconde a pour espérance $30$ et pour écart-type $6$. On admet que $R_{1}$ et
+$R_{2}$ sont indépendantes et on note $R=R_{1}+R_{2}$.
+\begin{questions}[label=\alph*)]
+  \item Calculer $E(R)$, $V(R)$ et $\sigma(R)$.
+  \item Le coût $C$ (en euros) des recharges de la semaine est $C=0{,}2\,R+1$.
+        Calculer $E(C)$, $V(C)$ et $\sigma(C)$.
+\end{questions}
+\reponse{a) $E(R)=80$ ; $V(R)=100$ ; $\sigma(R)=10$.\; b)~$E(C)=17$ ; $V(C)=4$ ;
+$\sigma(C)=2$.}
+\end{methodebox}
+
+\afaire{exercices 9 à 12}
+
+\partiecours{Échantillon d'une loi}
+
+\begin{definitionbox}[Définition 2 --- Échantillon de taille $n$]
+Soit $n\in\Ns$. Un \textbf{échantillon de taille $n$} d'une loi de probabilité est une
+liste $(X_{1},X_{2},\dots,X_{n})$ de $n$ variables aléatoires \textbf{indépendantes} qui
+suivent toutes cette loi.
+
+\smallskip
+Exemple : on répète $n$ fois, de façon identique et indépendante, une même expérience,
+et $X_{i}$ est le résultat de la $i$-ième. On note $S_{n}=X_{1}+X_{2}+\dots+X_{n}$ leur
+somme.
+\end{definitionbox}
+
+\begin{proprietebox}[Propriété 3 --- Somme d'un échantillon]
+Soit $(X_{1},\dots,X_{n})$ un échantillon de la loi d'une variable aléatoire $X$, et
+$S_{n}=X_{1}+\dots+X_{n}$. Alors
+\[E(S_{n})=n\,E(X)\qquad\quad V(S_{n})=n\,V(X)\qquad\quad \sigma(S_{n})=\sqrt{n}\,\sigma(X).\]
+\end{proprietebox}
+
+\begin{demobox}[Démonstration de la propriété 3]
+Les $X_{i}$ ont toutes la loi de $X$, donc la même espérance $E(X)$ et la même
+variance $V(X)$.
+\begin{calculs}
+E(S_{n}) &= E(X_{1})+\dots+E(X_{n}) = n\,E(X) &\qquad& \rem{par linéarité de l'espérance}\\
+V(S_{n}) &= V(X_{1})+\dots+V(X_{n}) = n\,V(X) && \rem{les $X_{i}$ sont indépendantes}\\
+\sigma(S_{n}) &= \sqrt{n\,V(X)} = \sqrt{n}\,\sigma(X) &&
+\end{calculs}
+\end{demobox}
+
+\begin{methodebox}[Méthode 4 --- Écrire une variable comme la somme d'un échantillon]
+\etapeexemples
+Une archère tire $20$ flèches. Chaque flèche rapporte $X$ points, avec
+$P(X=0)=0{,}2$, $P(X=5)=0{,}5$ et $P(X=10)=0{,}3$ ; les tirs sont indépendants. On note
+$S$ le total des points des $20$ flèches.
+\begin{questions}[label=\alph*)]
+  \item Calculer $E(X)$ et $V(X)$.
+  \item Écrire $S$ comme la somme d'un échantillon, puis calculer $E(S)$, $V(S)$ et
+        $\sigma(S)$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+E(X) &= 0\times 0{,}2+5\times 0{,}5+10\times 0{,}3 = \res{5{,}5} &\qquad& \rem{somme des $p_{i}x_{i}$}\\
+V(X) &= 0{,}2\times(0-5{,}5)^{2}+0{,}5\times(5-5{,}5)^{2}+0{,}3\times(10-5{,}5)^{2} && \rem{définition}\\
+V(X) &= 6{,}05+0{,}125+6{,}075 = \res{12{,}25} &&
+\end{calculs}
+\cas{b)}
+\explique{On note $X_{i}$ le nombre de points de la $i$-ième flèche. Les tirs étant
+indépendants et de même loi que $X$, $(X_{1},\dots,X_{20})$ est un échantillon de taille
+$20$ de la loi de $X$, et \res{$S=X_{1}+X_{2}+\dots+X_{20}$}.}{on décompose le total}
+\begin{calculs}
+E(S) &= 20\times E(X) = 20\times 5{,}5 = \res{110} &\qquad& \rem{par linéarité de l'espérance}\\
+V(S) &= 20\times V(X) = 20\times 12{,}25 = \res{245} && \rem{les $X_{i}$ sont indépendantes}\\
+\sigma(S) &= \sqrt{245} \approx \res{15{,}7} &&
+\end{calculs}
+\explique{Sur un grand nombre de séries de $20$ flèches, l'archère marque en moyenne
+$110$ points par série.}{interprétation de $E(S)$}
+\end{correction}
+
+\etape{À vous de jouer}
+Une application propose chaque jour un défi de langue. Un défi rapporte $X$ points, avec
+$P(X=0)=0{,}1$, $P(X=10)=0{,}3$ et $P(X=20)=0{,}6$ ; les jours sont indépendants. On
+note $S$ le total des points sur $30$ jours.
+\begin{questions}[label=\alph*)]
+  \item Calculer $E(X)$ et $V(X)$.
+  \item Écrire $S$ comme la somme d'un échantillon, puis calculer $E(S)$, $V(S)$ et
+        $\sigma(S)$.
+\end{questions}
+\reponse{a) $E(X)=15$ ; $V(X)=45$.\; b)~$E(S)=450$ ; $V(S)=1\,350$ ;
+$\sigma(S)\approx 36{,}7$.}
+\end{methodebox}
+
+\afaire{exercices 13 à 15}
+
+\partiecours{Application à la loi binomiale}
+
+On répète $n$ fois, de façon identique et indépendante, une épreuve de Bernoulli de
+paramètre $p$ (chapitre~7). La variable $X_{i}$, qui vaut $1$ si la $i$-ième épreuve
+est un succès et $0$ sinon, suit la loi de Bernoulli de paramètre $p$ :
+$E(X_{i})=p$ et $V(X_{i})=p(1-p)$. La somme $X_{1}+\dots+X_{n}$ compte les succès.
+
+\begin{proprietebox}[Propriété 4 --- Loi binomiale et somme de variables de Bernoulli]
+Si $(X_{1},\dots,X_{n})$ est un échantillon de taille $n$ de la loi de Bernoulli de
+paramètre $p$, alors $S_{n}=X_{1}+\dots+X_{n}$ suit la loi binomiale $\mathcal{B}(n\,;p)$.
+\end{proprietebox}
+
+\begin{proprietebox}[Théorème 1 --- Espérance, variance et écart-type de la loi binomiale]
+Si $X$ suit la loi binomiale $\mathcal{B}(n\,;p)$, alors
+\[E(X)=np\qquad\quad V(X)=np(1-p)\qquad\quad \sigma(X)=\sqrt{np(1-p)}.\]
+\end{proprietebox}
+
+\begin{demobox}[Démonstration du théorème 1 (exigible)\autableau]
+
+$X$ a la même loi que $S_{n}=X_{1}+\dots+X_{n}$, où $(X_{1},\dots,X_{n})$ est un
+échantillon de la loi de Bernoulli de paramètre $p$ (propriété~4). Chaque $X_{i}$ a pour
+espérance $p$ et pour variance $p(1-p)$.
+\begin{calculs}
+E(X) &= E(X_{1})+\dots+E(X_{n}) &\qquad& \rem{par linéarité de l'espérance}\\
+E(X) &= p+\dots+p = np && \rem{$n$ termes égaux à $p$}\\[3pt]
+V(X) &= V(X_{1})+\dots+V(X_{n}) && \rem{les $X_{i}$ sont indépendantes}\\
+V(X) &= p(1-p)+\dots+p(1-p) = np(1-p) && \rem{$n$ termes égaux à $p(1-p)$}
+\end{calculs}
+Enfin $\sigma(X)=\sqrt{V(X)}=\sqrt{np(1-p)}$.
+
+\end{demobox}
+
+\begin{methodebox}[Méthode 5 --- Calculer l'espérance, la variance et l'écart-type d'une loi binomiale]
+\etapeexemples
+Dans une usine, $2\,\%$ des panneaux solaires fabriqués ont un défaut. On contrôle
+$400$ panneaux, choix assimilé à un tirage avec remise, et on note $X$ le nombre de
+panneaux défectueux.
+\begin{questions}[label=\alph*)]
+  \item Justifier que $X$ suit une loi binomiale dont on précisera les paramètres.
+  \item Calculer $E(X)$, $V(X)$ et $\sigma(X)$, puis interpréter $E(X)$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{On répète $400$ fois, de façon identique et indépendante, l'épreuve de
+Bernoulli dont le succès \og le panneau a un défaut\fg{} a pour probabilité $0{,}02$.
+$X$ compte le nombre de succès, donc $X$ suit la loi binomiale de paramètres
+\res{$n=400$ et $p=0{,}02$}.}{rédaction attendue au bac}
+\cas{b)}
+\begin{calculs}
+E(X) &= np = 400\times 0{,}02 = \res{8} &\qquad& \rem{théorème~1}\\
+V(X) &= np(1-p) = 8\times 0{,}98 = \res{7{,}84} && \rem{$np=8$ déjà calculé}\\
+\sigma(X) &= \sqrt{7{,}84} = \res{2{,}8} &&
+\end{calculs}
+\explique{Sur un grand nombre de contrôles de $400$ panneaux, on trouve en moyenne
+$8$ panneaux défectueux.}{interprétation}
+\end{correction}
+
+\etape{À vous de jouer}
+Un nouveau traitement guérit $90\,\%$ des patients. On suit $100$ patients, choix
+assimilé à un tirage avec remise, et on note $Y$ le nombre de patients guéris.
+\begin{questions}[label=\alph*)]
+  \item Justifier que $Y$ suit une loi binomiale dont on précisera les paramètres.
+  \item Calculer $E(Y)$, $V(Y)$ et $\sigma(Y)$, puis interpréter $E(Y)$.
+\end{questions}
+\reponse{a) $\mathcal{B}(100\,;0{,}9)$.\; b)~$E(Y)=90$ ; $V(Y)=9$ ; $\sigma(Y)=3$.}
+\end{methodebox}
+
+\afaire{exercices 16 à 19}
+
+\partiecours{Moyenne d'un échantillon}
+
+\begin{definitionbox}[Définition 3 --- Moyenne d'un échantillon]
+Soit $n\in\Ns$ et $(X_{1},\dots,X_{n})$ un échantillon de taille $n$ de la loi d'une
+variable aléatoire $X$. La \textbf{variable aléatoire moyenne} de cet échantillon est
+\[M_{n}=\frac{X_{1}+X_{2}+\dots+X_{n}}{n}=\frac{S_{n}}{n}.\]
+\end{definitionbox}
+
+\begin{proprietebox}[Propriété 5 --- Espérance et variance de la moyenne]
+\[E(M_{n})=E(X)\qquad\quad V(M_{n})=\frac{V(X)}{n}\qquad\quad \sigma(M_{n})=\frac{\sigma(X)}{\sqrt{n}}\]
+\end{proprietebox}
+
+\begin{demobox}[Démonstration de la propriété 5]
+$M_{n}=\frac{1}{n}S_{n}$, avec $E(S_{n})=nE(X)$ et $V(S_{n})=nV(X)$ (propriété~3).
+\begin{calculs}
+E(M_{n}) &= \frac{1}{n}\,E(S_{n}) = \frac{1}{n}\times nE(X) = E(X) &\qquad& \rem{$E(aZ)=aE(Z)$}\\
+V(M_{n}) &= \frac{1}{n^{2}}\,V(S_{n}) = \frac{1}{n^{2}}\times nV(X) = \frac{V(X)}{n} && \rem{$V(aZ)=a^{2}V(Z)$}\\
+\sigma(M_{n}) &= \sqrt{\frac{V(X)}{n}} = \frac{\sigma(X)}{\sqrt{n}} &&
+\end{calculs}
+\end{demobox}
+
+\begin{remarquebox}[Ce que disent ces formules]
+La moyenne d'un échantillon a le même centre que $X$, mais elle est moins dispersée :
+son écart-type est divisé par $\sqrt{n}$. Pour diviser l'écart-type par $2$, il faut
+un échantillon $4$ fois plus grand.
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 6 --- Calculer l'espérance et la variance de la moyenne d'un échantillon]
+\etapeexemples
+Dans un verger, la masse $X$ (en grammes) d'une pomme a pour espérance $150$ et pour
+écart-type $20$. On cueille $25$ pommes, dont les masses $X_{1}$, \dots, $X_{25}$ forment
+un échantillon de la loi de $X$, et on pose $M_{25}=\dfrac{X_{1}+\dots+X_{25}}{25}$.
+\begin{questions}[label=\alph*)]
+  \item Que représente $M_{25}$ dans le contexte ?
+  \item Calculer $E(M_{25})$, $V(M_{25})$ et $\sigma(M_{25})$.
+  \item Combien de pommes faut-il cueillir pour que l'écart-type de la masse moyenne
+        soit de $2$\,g ?
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{$M_{25}$ est \res{la masse moyenne des $25$ pommes cueillies}.}{on
+traduit la formule}
+\cas{b)}
+\begin{calculs}
+E(M_{25}) &= E(X) = \res{150} &\qquad& \rem{propriété~5}\\
+V(M_{25}) &= \frac{V(X)}{25} = \frac{20^{2}}{25} = \frac{400}{25} = \res{16} && \rem{$V(X)=\sigma(X)^{2}$}\\
+\sigma(M_{25}) &= \sqrt{16} = \res{4} && \rem{ou $\frac{20}{\sqrt{25}}$}
+\end{calculs}
+\cas{c)}
+\explique{Soit $n\in\Ns$ ; on cherche $n$ tel que $\sigma(M_{n})=2$.}{on nomme la taille}
+\begin{calculs}
+\frac{20}{\sqrt{n}} &= 2 &\qquad& \rem{$\sigma(M_{n})=\frac{\sigma(X)}{\sqrt{n}}$}\\
+\iff \sqrt{n} &= 10 && \rem{$\sqrt{n}>0$}\\
+\iff n &= 100 && \rem{$n\geq 0$}
+\end{calculs}
+\explique{Il faut cueillir \res{$100$ pommes}.}{conclusion}
+\end{correction}
+
+\etape{À vous de jouer}
+À un guichet, le temps d'attente $X$ (en minutes) d'un client a pour espérance $8$ et
+pour écart-type $3$. On observe $36$ clients, dont les temps d'attente forment un
+échantillon de la loi de $X$, et on note $M_{36}$ leur moyenne.
+\begin{questions}[label=\alph*)]
+  \item Que représente $M_{36}$ dans le contexte ?
+  \item Calculer $E(M_{36})$, $V(M_{36})$ et $\sigma(M_{36})$.
+  \item Combien de clients faut-il observer pour que l'écart-type du temps d'attente
+        moyen soit de $0{,}3$\,min ?
+\end{questions}
+\reponse{a) Le temps d'attente moyen des $36$ clients.\; b)~$E(M_{36})=8$ ;
+$V(M_{36})=0{,}25$ ; $\sigma(M_{36})=0{,}5$.\; c)~$100$ clients.}
+\end{methodebox}
+
+\afaire{exercices 20 à 23}
+
+\partiecours{Inégalité de Bienaymé-Tchebychev}
+
+L'écart-type $\sigma$ est l'unité naturelle pour mesurer l'écart d'une variable
+aléatoire à son espérance $\mu$ : des écarts de l'ordre de $\sigma$ sont courants. Le
+théorème suivant montre que des écarts de \textbf{plusieurs} $\sigma$ sont rares, et ce
+quelle que soit la loi.
+
+\textbf{Rappels.}\par\nopagebreak
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+\textbf{Distance (2nde).} $|x-\mu|$ se lit \og \textbf{distance entre $x$ et $\mu$}\fg{}
+sur la droite des nombres réels. Pour $\delta>0$, dire que $|x-\mu|<\delta$, c'est dire
+que $x$ est à moins de $\delta$ de $\mu$, donc dans l'intervalle de centre $\mu$ et de
+rayon $\delta$ (en rouge) :
+\begin{center}
+$|x-\mu|<\delta \iff \mu-\delta<x<\mu+\delta$.
+\end{center}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\axecentre{\mu-\delta}{\mu}{\mu+\delta}{x}{\delta}
+\end{minipage}
+
+\smallskip
+\textbf{Événement contraire (1re).} Pour tout événement $A$,
+$P(\overline{A})=1-P(A)$. Le contraire de \og $X$ est à moins de $\delta$ de
+$\mu$\fg{} est \og $X$ est à au moins $\delta$ de $\mu$\fg{} (en bleu) :
+l'événement contraire de $\{|X-\mu|<\delta\}$ est $\{|X-\mu|\geq\delta\}$.
+
+\begin{proprietebox}[Théorème 2 --- Inégalité de Bienaymé-Tchebychev (admise)]
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+Soit $X$ une variable aléatoire d'espérance $\mu$ et de variance $V(X)$. Pour tout
+nombre réel $\delta>0$ :
+\[P\big(|X-\mu|\geq\delta\big)\leq\frac{V(X)}{\delta^{2}}.\]
+Par l'événement contraire :
+${P\big(|X-\mu|<\delta\big)\geq 1-\dfrac{V(X)}{\delta^{2}}}$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.6cm,y=0.6cm]
+  \draw[->] (-0.3,0)--(8.4,0);
+  \draw[blue,line width=1.6pt] (0,0)--(2,0) (6,0)--(8,0);
+  \draw[red,line width=1.6pt] (2,0)--(6,0);
+  \foreach \x/\t in {2/\mu-\delta,4/\mu,6/\mu+\delta}
+    \draw (\x,0.15)--(\x,-0.15) node[below,font=\footnotesize]{$\t$};
+  \node[red,font=\footnotesize] at (4,0.6) {$|X-\mu|<\delta$};
+  \node[blue,font=\footnotesize,align=center] at (1,1) {$|X-\mu|$\\$\geq\delta$};
+  \node[blue,font=\footnotesize,align=center] at (7,1) {$|X-\mu|$\\$\geq\delta$};
+\end{tikzpicture}
+\end{minipage}
+\end{proprietebox}
+
+\begin{remarquebox}[Avec $\delta=k\sigma$]
+Pour $\delta=k\,\sigma(X)$, avec $k>0$, l'inégalité devient
+$P\big(|X-\mu|\geq k\sigma\big)\leq\frac{\sigma^{2}}{k^{2}\sigma^{2}}=\frac{1}{k^{2}}$ : un écart
+d'au moins $2\sigma$ a une probabilité inférieure ou égale à $\frac{1}{4}$, un écart d'au
+moins $3\sigma$ une probabilité inférieure ou égale à $\frac{1}{9}$. Valable pour toutes
+les lois, l'inégalité est en contrepartie loin d'être optimale : la vraie probabilité
+est souvent bien plus petite (méthode~7).
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 7 --- Minorer ou majorer une probabilité avec l'inégalité de Bienaymé-Tchebychev]
+\etapeexemples
+Le nombre $X$ de panneaux solaires défectueux dans un lot de $400$ suit la loi binomiale
+$\mathcal{B}(400\,;0{,}02)$, d'espérance $8$ et de variance $7{,}84$.
+\begin{questions}[label=\alph*)]
+  \item À l'aide de l'inégalité de Bienaymé-Tchebychev, montrer que
+        $P(3<X<13)\geq 0{,}68$.
+  \item Majorer la probabilité qu'il y ait au plus $2$ ou au moins $14$ panneaux
+        défectueux.
+\end{questions}
+\begin{correction}
+\cas{a)}\par\nopagebreak
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+On fait apparaître l'espérance $E(X)=8$ : l'intervalle $\intoo{3}{13}$ a pour centre
+$8$ et pour rayon $5$. Dire que $3<X<13$, c'est dire que $X$ est à moins de $5$ de
+$8$ (en rouge).
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\axecentre{3}{8}{13}{X}{5}
+\end{minipage}
+\begin{calculs}
+3 &< X<13 &\qquad&\\
+\iff -5 &< X-8<5 && \rem{on retire $8$}\\
+\iff |X-8| &< 5 && \rem{distance de $X$ à $8$}
+\end{calculs}
+\explique{L'événement contraire de $\{|X-8|<5\}$ est $\{|X-8|\geq 5\}$ : $X$ est à au
+moins $5$ de $8$ (en bleu). C'est lui que l'inégalité de Bienaymé-Tchebychev majore,
+avec $\delta=5$ :}{on majore d'abord le contraire}
+\begin{calculs}
+P\big(|X-8|\geq 5\big) &\leq \frac{7{,}84}{5^{2}} = 0{,}3136 &\qquad& \rem{$\frac{V(X)}{\delta^{2}}$}\\[3pt]
+P\big(|X-8|<5\big) &= 1-P\big(|X-8|\geq 5\big) && \rem{$P(\overline{A})=1-P(A)$}\\
+P\big(|X-8|<5\big) &\geq 1-0{,}3136 && \rem{on retire de $1$ un nombre au plus égal à $0{,}3136$}\\
+P\big(|X-8|<5\big) &\geq 0{,}6864 &&
+\end{calculs}
+\explique{Or $0{,}6864\geq 0{,}68$, donc \res{$P(3<X<13)\geq 0{,}68$}.}{conclusion}
+\cas{b)}
+\explique{$X$ prend des valeurs entières : \og $X\leq 2$ ou $X\geq 14$\fg{} équivaut à
+$|X-8|\geq 6$.}{écart d'au moins $6$ à $8$}
+\begin{calculs}
+P\big(|X-8|\geq 6\big) &\leq \frac{7{,}84}{6^{2}} \approx 0{,}218 &\qquad& \rem{Bienaymé-Tchebychev, $\delta=6$}
+\end{calculs}
+\explique{La probabilité d'avoir au plus $2$ ou au moins $14$ panneaux défectueux est
+\res{inférieure ou égale à $0{,}218$}. À la calculatrice, la loi binomiale donne
+$P(3<X<13)\approx 0{,}897$ et $P\big(|X-8|\geq 6\big)\approx 0{,}046$ : l'inégalité est
+juste, mais grossière.}{pas optimale}
+\end{correction}
+
+\etape{À vous de jouer}
+Le nombre $Y$ de patients guéris parmi $100$ suit la loi binomiale
+$\mathcal{B}(100\,;0{,}9)$, d'espérance $90$ et de variance $9$.
+\begin{questions}[label=\alph*)]
+  \item À l'aide de l'inégalité de Bienaymé-Tchebychev, montrer que
+        $P(84<Y<96)\geq 0{,}75$.
+  \item Majorer la probabilité qu'il y ait au plus $80$ ou au moins $100$ patients
+        guéris.
+\end{questions}
+\reponse{a) $P\big(|Y-90|\geq 6\big)\leq 0{,}25$.\; b)~$P\big(|Y-90|\geq 10\big)\leq 0{,}09$.}
+\end{methodebox}
+
+\afaire{exercices 24 à 28}
+
+\partiecours{Inégalité de concentration et loi des grands nombres}
+
+\begin{proprietebox}[Théorème 3 --- Inégalité de concentration]
+Soit $M_{n}$ la moyenne d'un échantillon de taille $n$ de la loi d'une variable
+aléatoire $X$, d'espérance $\mu$ et de variance $V(X)$. Pour tout nombre réel
+$\delta>0$ :
+\[P\big(|M_{n}-\mu|\geq\delta\big)\leq\frac{V(X)}{n\,\delta^{2}}.\]
+\end{proprietebox}
+
+\begin{demobox}[Démonstration du théorème 3]
+D'après la propriété~5, $E(M_{n})=\mu$ et $V(M_{n})=\frac{V(X)}{n}$. L'inégalité de
+Bienaymé-Tchebychev appliquée à $M_{n}$ donne :
+\begin{calculs}
+P\big(|M_{n}-\mu|\geq\delta\big) &\leq \frac{V(M_{n})}{\delta^{2}} = \frac{V(X)}{n\,\delta^{2}} &\qquad& \rem{$\frac{V(X)}{n}\times\frac{1}{\delta^{2}}$}
+\end{calculs}
+\end{demobox}
+
+\begin{methodebox}[Méthode 8 --- Déterminer une taille d'échantillon]
+\etapeexemples
+Dans une région, $30\,\%$ des foyers sont équipés de panneaux solaires. On interroge
+$n$ foyers ($n\in\Ns$), choix assimilé à un tirage avec remise. La variable $X_{i}$ vaut
+$1$ si le $i$-ième foyer est équipé et $0$ sinon ; $(X_{1},\dots,X_{n})$ est un
+échantillon de la loi de Bernoulli de paramètre $0{,}3$, de moyenne $M_{n}$.
+\begin{questions}[label=\alph*)]
+  \item Montrer que, pour tout $n\in\Ns$, $P(0{,}2<M_{n}<0{,}4)\geq 1-\dfrac{21}{n}$.
+  \item Déterminer la plus petite valeur de $n$ pour laquelle l'inégalité de
+        concentration permet d'affirmer que ${P(0{,}2<M_{n}<0{,}4)\geq 0{,}9}$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{$X_{1}$ suit la loi de Bernoulli de paramètre $0{,}3$ : son espérance vaut
+$\mu=0{,}3$ et sa variance $0{,}3\times 0{,}7=0{,}21$. Soit $n\in\Ns$.}{loi de
+Bernoulli, chapitre~7}
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+L'intervalle $\intoo{0{,}2}{0{,}4}$ a pour centre $\mu=0{,}3$ et pour rayon $0{,}1$.
+Dire que $0{,}2<M_{n}<0{,}4$, c'est dire que $M_{n}$ est à moins de $0{,}1$ de
+$0{,}3$ (en rouge).
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\axecentre{0{,}2}{0{,}3}{0{,}4}{M_{n}}{0{,}1}
+\end{minipage}
+\begin{calculs}
+0{,}2 &< M_{n}<0{,}4 &\qquad&\\
+\iff -0{,}1 &< M_{n}-0{,}3<0{,}1 && \rem{on retire $\mu=0{,}3$}\\
+\iff |M_{n}-0{,}3| &< 0{,}1 && \rem{distance de $M_{n}$ à $0{,}3$}
+\end{calculs}
+\explique{L'événement contraire de $\{|M_{n}-0{,}3|<0{,}1\}$ est
+$\{|M_{n}-0{,}3|\geq 0{,}1\}$ : $M_{n}$ est à au moins $0{,}1$ de $0{,}3$ (en bleu).
+C'est lui que l'inégalité de concentration majore, avec $\delta=0{,}1$ :}{on majore
+d'abord le contraire}
+\begin{calculs}
+P\big(|M_{n}-0{,}3|\geq 0{,}1\big) &\leq \frac{0{,}21}{n\times 0{,}1^{2}} = \frac{21}{n} &\qquad& \rem{$\frac{V(X)}{n\delta^{2}}$, $0{,}1^{2}=0{,}01$}\\[3pt]
+P\big(|M_{n}-0{,}3|<0{,}1\big) &= 1-P\big(|M_{n}-0{,}3|\geq 0{,}1\big) && \rem{$P(\overline{A})=1-P(A)$}\\
+P\big(|M_{n}-0{,}3|<0{,}1\big) &\geq 1-\frac{21}{n} && \rem{on retire de $1$ un nombre au plus égal à $\frac{21}{n}$}
+\end{calculs}
+\explique{Donc, pour tout $n\in\Ns$, \res{$P(0{,}2<M_{n}<0{,}4)\geq 1-\frac{21}{n}$}.}{conclusion}
+\cas{b)}
+\explique{Il suffit que $1-\frac{21}{n}\geq 0{,}9$ :}{condition suffisante}
+\begin{calculs}
+1-\frac{21}{n} &\geq 0{,}9 &\qquad&\\
+\iff \frac{21}{n} &\leq 0{,}1 && \rem{on retire $1$, puis on multiplie par $-1$ : l'ordre change}\\
+\iff 21 &\leq 0{,}1\,n && \rem{on multiplie par $n>0$}\\
+\iff n &\geq 210 && \rem{on divise par $0{,}1>0$}
+\end{calculs}
+\explique{La plus petite valeur est \res{$n=210$} : en interrogeant au moins $210$
+foyers, la proportion de foyers équipés est comprise entre $0{,}2$ et $0{,}4$ avec une
+probabilité d'au moins $0{,}9$.}{interprétation}
+\end{correction}
+
+\etape{À vous de jouer}
+Dans un musée de l'air et de l'espace, $60\,\%$ des visiteurs viennent en famille. On
+interroge $n$ visiteurs ($n\in\Ns$), choix assimilé à un tirage avec remise ; $X_{i}$
+vaut $1$ si le $i$-ième visiteur vient en famille et $0$ sinon, et $M_{n}$ est la
+moyenne de l'échantillon $(X_{1},\dots,X_{n})$.
+\begin{questions}[label=\alph*)]
+  \item Montrer que, pour tout $n\in\Ns$, $P(0{,}55<M_{n}<0{,}65)\geq 1-\dfrac{96}{n}$.
+  \item Déterminer la plus petite valeur de $n$ pour laquelle l'inégalité de
+        concentration permet d'affirmer que ${P(0{,}55<M_{n}<0{,}65)\geq 0{,}95}$.
+\end{questions}
+\reponse{a) $\mu=0{,}6$, $V=0{,}24$, $\delta=0{,}05$.\; b)~$n=1\,920$.}
+\end{methodebox}
+
+\begin{proprietebox}[Théorème 4 --- Loi des grands nombres]
+Soit $M_{n}$ la moyenne d'un échantillon de taille $n$ de la loi d'une variable
+aléatoire $X$ d'espérance $\mu$. Pour tout nombre réel $\delta>0$ :
+\[\lim_{n\to+\infty}P\big(|M_{n}-\mu|\geq\delta\big)=0.\]
+Intuitivement : plus l'échantillon est grand, plus il est probable que sa moyenne soit
+proche de l'espérance.
+\end{proprietebox}
+
+\begin{demobox}[Démonstration du théorème 4]
+Soit $\delta>0$. Pour tout $n\in\Ns$, une probabilité est positive, et d'après
+l'inégalité de concentration :
+\[0\leq P\big(|M_{n}-\mu|\geq\delta\big)\leq\frac{V(X)}{\delta^{2}}\times\frac{1}{n}.\]
+Or $\lim\limits_{n\to+\infty}\frac{1}{n}=0$, donc par produit
+$\lim\limits_{n\to+\infty}\frac{V(X)}{\delta^{2}}\times\frac{1}{n}=0$. D'après le théorème
+des gendarmes, $\lim\limits_{n\to+\infty}P\big(|M_{n}-\mu|\geq\delta\big)=0$.
+\end{demobox}
+
+\begin{remarquebox}[Pile ou face, de plus en plus de lancers]
+On lance $n$ fois une pièce équilibrée ; $M_{n}$ est la fréquence de \og pile\fg,
+$\mu=0{,}5$ et $V(X)=0{,}25$. Avec $\delta=0{,}1$, l'inégalité de concentration donne
+le majorant $\frac{0{,}25}{n\times 0{,}01}=\frac{25}{n}$, et la loi binomiale donne la
+valeur exacte (calculatrice) :
+\begin{center}
+\renewcommand{\arraystretch}{2.4}\setlength{\tabcolsep}{10pt}
+\begin{tabular}{|c|c|c|c|}
+\hline
+$n$ & $10$ & $100$ & $1\,000$\\\hline
+$P\big(|M_{n}-0{,}5|\geq 0{,}1\big)$ & $\approx 0{,}754$ & $\approx 0{,}057$ & $\approx 3\times 10^{-10}$\\\hline
+majorant $\frac{25}{n}$ & $2{,}5$ & $0{,}25$ & $0{,}025$\\\hline
+\end{tabular}
+\end{center}
+La probabilité d'un écart d'au moins $0{,}1$ tend vers $0$ : c'est la loi des grands
+nombres. Elle justifie qu'on estime une probabilité par une fréquence observée sur un
+grand nombre de répétitions.
+\end{remarquebox}
+
+\afaire{exercices 29 à 32, puis exercices type bac 33 à 35}
+
+\end{document}

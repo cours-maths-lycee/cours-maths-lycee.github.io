@@ -1,0 +1,975 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.0}
+\documentclass[a4paper,10pt]{article}
+\makeatletter
+\newif\iflycee@niveaux
+\lycee@niveauxtrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.6cm}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\footnotesize Page \thepage{} / \pageref{LastPage}}
+
+\newcommand{\titrefiche}[2]{%
+  \begin{center}
+    \Large\textbf{#1}\\[2pt]
+    \large\textbf{#2}\\[2pt]
+  \end{center}
+  \vspace{0.10cm}}
+
+\setlength{\columnseprule}{0.4pt}
+\setlength{\columnsep}{15pt}
+\renewcommand{\columnseprulecolor}{\color{black!45}}
+\setlength{\multicolsep}{2pt}
+
+\newcounter{partiefiche}
+\renewcommand{\thepartiefiche}{\Roman{partiefiche}}
+\newif\ifapresbandeau
+\newcommand{\lycee@bandeau}[1]{%
+  \par\penalty-600
+  \vspace{0.08cm}%
+  \noindent\colorbox{coulPart}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \color{white}\bfseries\raggedright\strut#1\strut}}%
+  \nopagebreak\par\nopagebreak
+  \vspace{0.06cm}\nopagebreak
+  \apresbandeautrue}
+\newcommand{\partiefiche}[1]{%
+  \refstepcounter{partiefiche}%
+  \lycee@bandeau{\signet{1}{\thepartiefiche{} --- #1}\thepartiefiche{} --- #1}}
+\newcommand{\partiefichesansnum}[1]{\lycee@bandeau{\signet{1}{#1}#1}}
+
+\newcounter{exo}
+\newlength{\espaceexo}\setlength{\espaceexo}{7pt}
+\newlength{\espacetitre}\setlength{\espacetitre}{2pt}
+\newcommand{\exo}[1][\relax]{%
+  \par
+  \ifapresbandeau\apresbandeaufalse\else\penalty-150\addvspace{\espaceexo}\fi
+  \refstepcounter{exo}%
+  \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+  \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+  \ifx\relax#1\relax\else\textbf{ : #1}\fi
+  \par\nopagebreak\vspace{\espacetitre}\nopagebreak
+  \ignorespaces}
+
+\setlist[enumerate]{nosep,leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[itemize]{nosep,leftmargin=*,topsep=2pt}
+\newcommand{\choix}[3]{\par\hspace*{1em}%
+  \makebox[0.3\linewidth][l]{a) #1}\makebox[0.3\linewidth][l]{b) #2}c) #3}
+\newcommand{\deux}[2]{\par\hspace*{0.6em}%
+  \makebox[0.48\linewidth][l]{#1}#2}
+\newcommand{\trois}[3]{\par\hspace*{0.6em}%
+  \makebox[0.32\linewidth][l]{#1}\makebox[0.32\linewidth][l]{#2}#3}
+
+  \renewcommand{\exo}[1][\relax]{%
+    \ifapresbandeau\apresbandeaufalse\else\par\penalty-150\fi
+    \refstepcounter{exo}%
+    \vspace{0.05cm}%
+    \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+    \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+    \ifx\relax#1\relax\else\textbf{ : #1}\fi%
+    \par\nopagebreak
+    \ignorespaces}
+  \newcommand{\rappel}[1]{%
+    \par\vspace{0.06cm}\nopagebreak
+    \noindent\fcolorbox{black!35}{black!5}{%
+      \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+        \small\textbf{Rappel.} #1}}%
+    \par\vspace{0.06cm}\nopagebreak}
+  \setlist[enumerate]{nosep,leftmargin=*}
+  \setlist[itemize]{nosep,leftmargin=*}
+  \setlength{\multicolsep}{3pt plus 1pt minus 1pt}
+  \setlength{\premulticols}{10pt}
+  \setlength{\postmulticols}{10pt}
+  \newlist{expr}{enumerate}{1}
+  \setlist[expr]{label={\Alph*\ $=$},nosep,leftmargin=*,itemsep=0pt}
+
+\renewenvironment{center}{\par\addvspace{3pt}\centering}{\par\addvspace{3pt}}
+\formulesserrees
+\AtBeginDocument{\formulesserrees}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\setlength{\parskip}{0pt}
+
+\RequirePackage{ragged2e}
+\setlength{\RaggedRightRightskip}{0pt plus 1fil}
+\AtBeginDocument{\RaggedRight\binoppenalty=10000 \relpenalty=10000 }
+\g@addto@macro\@parboxrestore{\RaggedRight}
+\makeatother
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.7cm,headheight=12pt}
+
+\begin{document}
+\titrefiche{Terminale spécialité --- Sommes de variables aléatoires}{Fiche d'exercices du chapitre}
+
+\begin{multicols}{2}\raggedcolumns
+
+\partiefiche{Loi d'une somme de deux variables aléatoires}
+
+\exo[Une roue et un dé]
+On fait tourner une roue de quatre secteurs égaux : deux secteurs rapportent $0$ point,
+un secteur $1$ point et un secteur $3$ points ; on note $X$ ce nombre de points. On lance
+ensuite un dé équilibré à six faces : les faces $1$ à $4$ rapportent $1$ point, les faces
+$5$ et $6$ rapportent $2$ points ; on note $Y$ ce nombre de points. Les deux étapes sont
+indépendantes et $S=X+Y$.
+\begin{enumerate}
+  \item Dresser un tableau des valeurs possibles de $S$.
+  \item Déterminer la loi de probabilité de $S$.
+  \item Calculer $E(S)$, puis comparer avec $E(X)+E(Y)$.
+\end{enumerate}
+
+\exo[Une boisson et un sandwich]
+À la cafétéria d'un musée, Inès choisit au hasard une boisson et un sandwich, de façon
+indépendante. Le prix $X$ (en euros) de la boisson et le prix $Y$ du sandwich ont pour
+lois :
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|}
+\hline
+$a$ & $1$ & $1{,}5$ & $2$\\\hline
+$P(X=a)$ & $0{,}3$ & $0{,}5$ & $0{,}2$\\\hline
+\end{tabular}
+\qquad
+\begin{tabular}{|c|c|c|}
+\hline
+$b$ & $4$ & $5$\\\hline
+$P(Y=b)$ & $0{,}6$ & $0{,}4$\\\hline
+\end{tabular}
+\end{center}
+\begin{enumerate}
+  \item Que représente la variable aléatoire $X+Y$ ?
+  \item Déterminer la loi de probabilité de $X+Y$.
+  \item Calculer la probabilité qu'Inès paie au plus $6$\,€.
+\end{enumerate}
+
+\exo[Deux pièces tirées sans remise]
+Un porte-monnaie contient deux pièces de $1$\,€ et trois pièces de $2$\,€. On tire au
+hasard une pièce, puis une seconde sans remettre la première. On note $X$ la valeur de la
+première pièce, $Y$ celle de la seconde et $Z=X+Y$.
+\begin{enumerate}
+  \item Représenter la situation par un arbre pondéré.
+  \item Déterminer la loi de probabilité de $Z$.
+  \item Déterminer la loi de $X$, puis celle de $Y$.
+  \item Calculer $E(Z)$, puis $E(X)+E(Y)$. Que constate-t-on, alors que les deux tirages
+        ne sont pas indépendants ?
+\end{enumerate}
+
+\exo[Deux dés différents]
+On lance un dé équilibré à quatre faces numérotées de $1$ à $4$, puis un dé équilibré à
+six faces numérotées de $1$ à $6$. On note $S$ la somme des deux numéros.
+\begin{enumerate}
+  \item Combien d'issues équiprobables compte l'expérience ? Quelles valeurs $S$
+        prend-elle ?
+  \item Calculer $P(S=7)$ et $P(S\geq 9)$.
+  \item Quelles sont les valeurs de $S$ les plus probables ?
+\end{enumerate}
+
+\partiefiche{Linéarité de l'espérance}
+
+\exo[Calculs directs]
+Soit $X$ et $Y$ deux variables aléatoires telles que $E(X)=4$ et $E(Y)=-1{,}5$. Calculer
+l'espérance de chaque variable aléatoire.
+\begin{enumerate}[label=\alph*)]
+  \item $A=X+Y$
+  \item $B=3X$
+  \item $C=X-Y$
+  \item $D=2X+5Y-1$
+  \item $F=-X+10$
+\end{enumerate}
+
+\exo[Des bons d'achat]
+Lors de l'ouverture d'une librairie, chaque client tire au hasard un numéro entre $1$ et
+$40$. Si le numéro est pair, il gagne un bon d'achat de $5$\,€ ; si le numéro est un
+multiple de $5$, il gagne en plus un bon d'achat de $10$\,€. On note $Z$ le montant total
+des bons gagnés.
+\begin{enumerate}
+  \item Définir deux variables aléatoires $X$ et $Y$ telles que $Z=X+Y$.
+  \item Calculer $E(X)$ et $E(Y)$.
+  \item En déduire $E(Z)$ et interpréter le résultat.
+  \item Calculer la probabilité qu'un client gagne $15$\,€.
+\end{enumerate}
+
+\exo[Deux temps d'attente]
+Pour obtenir un rendez-vous, Hugo appelle un service téléphonique. Il attend $X$ minutes
+avant qu'un conseiller décroche, puis $Y$ minutes pendant que le conseiller consulte son
+dossier.
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$a$ & $1$ & $3$ & $5$ & $8$\\\hline
+$P(X=a)$ & $0{,}2$ & $0{,}3$ & $0{,}3$ & $0{,}2$\\\hline
+\end{tabular}
+
+\smallskip
+\begin{tabular}{|c|c|c|c|}
+\hline
+$b$ & $2$ & $4$ & $6$\\\hline
+$P(Y=b)$ & $0{,}5$ & $0{,}3$ & $0{,}2$\\\hline
+\end{tabular}
+\end{center}
+On note $Z$ le temps d'attente total.
+\begin{enumerate}
+  \item Calculer $E(X)$ et $E(Y)$.
+  \item En déduire $E(Z)$. Interpréter le résultat.
+\end{enumerate}
+
+\exo[Températures]
+En avril, la température $X$ (en degrés Celsius) à midi dans une ville a pour espérance
+$14$, et la température $Y$ à minuit a pour espérance $9$.
+\begin{enumerate}
+  \item On note $M=\dfrac{X+Y}{2}$. Que représente $M$ ? Calculer $E(M)$.
+  \item Une température $T$ en degrés Celsius vaut $1{,}8\,T+32$ en degrés Fahrenheit.
+        Calculer l'espérance de la température à midi en degrés Fahrenheit.
+\end{enumerate}
+
+\partiefiche{Variance d'une combinaison de variables aléatoires}
+
+\exo[Calculs directs]
+Soit $X$ et $Y$ deux variables aléatoires indépendantes telles que $V(X)=9$ et
+$V(Y)=4$. Calculer la variance de chaque variable aléatoire.
+\begin{enumerate}[label=\alph*)]
+  \item $A=X+Y$
+  \item $B=X-Y$
+  \item $C=3X$
+  \item $D=-2Y+7$
+  \item $F=2X+3Y$
+\end{enumerate}
+Calculer ensuite $\sigma(A)$, et comparer avec $\sigma(X)+\sigma(Y)$.
+
+\exo[Une erreur courante]
+Soit $X$ une variable aléatoire telle que $V(X)=6{,}25$. Pour calculer $V(2X)$, Jade
+écrit : \og $2X=X+X$, donc $V(2X)=V(X)+V(X)=12{,}5$\fg.
+\begin{enumerate}
+  \item Quelle propriété Jade a-t-elle utilisée à tort ? Pourquoi ne s'applique-t-elle
+        pas ?
+  \item Calculer la valeur exacte de $V(2X)$, puis $\sigma(2X)$.
+  \item On lance deux fois, de façon indépendante, le même dé ; $X_{1}$ et $X_{2}$ sont
+        les deux résultats, de même loi que $X$. Calculer $V(X_{1}+X_{2})$.
+\end{enumerate}
+
+\exo[Des soldes]
+Dans une boutique, le prix $X$ (en euros) d'un bonnet pris au hasard a pour loi :
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$a$ & $10$ & $15$ & $20$ & $30$\\\hline
+$P(X=a)$ & $0{,}3$ & $0{,}4$ & $0{,}2$ & $0{,}1$\\\hline
+\end{tabular}
+\end{center}
+\begin{enumerate}
+  \item Calculer $E(X)$, $V(X)$ et $\sigma(X)$.
+  \item Pendant les soldes, une remise de $20\,\%$ est appliquée en caisse. On note $Y$ le
+        prix payé. Exprimer $Y$ en fonction de $X$, puis calculer $E(Y)$, $V(Y)$ et
+        $\sigma(Y)$.
+  \item Pour une commande en ligne, on ajoute $2$\,€ de frais d'envoi au prix soldé.
+        L'écart-type change-t-il ? Justifier.
+\end{enumerate}
+
+\exo[Une journée en ville]
+Deux amis visitent un musée choisi au hasard, puis dînent dans un restaurant choisi au
+hasard, de façon indépendante. Le prix $X$ (en euros) d'une entrée au musée et le prix $Y$
+du repas pour deux ont pour lois :
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|}
+\hline
+$a$ & $6$ & $10$ & $14$\\\hline
+$P(X=a)$ & $0{,}25$ & $0{,}5$ & $0{,}25$\\\hline
+\end{tabular}
+
+\smallskip
+\begin{tabular}{|c|c|c|c|}
+\hline
+$b$ & $30$ & $40$ & $50$\\\hline
+$P(Y=b)$ & $0{,}2$ & $0{,}5$ & $0{,}3$\\\hline
+\end{tabular}
+\end{center}
+\begin{enumerate}
+  \item Calculer l'espérance et la variance de $X$, puis de $Y$.
+  \item Justifier que le coût total de la journée pour les deux amis est $Z=2X+Y$.
+  \item Calculer $E(Z)$, $V(Z)$ et $\sigma(Z)$.
+\end{enumerate}
+
+\partiefiche{Échantillon d'une loi}
+
+\exo[Calcul mental]
+Soit $X$ une variable aléatoire et $S_{n}$ la somme d'un échantillon de taille $n$ de la
+loi de $X$. Pour chaque cas, calculer $E(S_{n})$, $V(S_{n})$ et $\sigma(S_{n})$.
+\begin{enumerate}[label=\alph*)]
+  \item $E(X)=5$ ; $V(X)=16$ ; $n=25$
+  \item $E(X)=2$ ; $V(X)=0{,}5$ ; $n=200$
+  \item $E(X)=-1$ ; $V(X)=3$ ; $n=12$
+\end{enumerate}
+
+\exo[Trente lancers]
+On lance $30$ fois de suite un dé équilibré à quatre faces numérotées de $1$ à $4$. On
+note $X$ le résultat d'un lancer et $S_{30}$ la somme des $30$ résultats.
+\begin{enumerate}
+  \item Déterminer la loi de probabilité de $X$.
+  \item Calculer $E(X)$, $V(X)$ et $\sigma(X)$.
+  \item Justifier que $S_{30}$ est la somme d'un échantillon, puis calculer $E(S_{30})$,
+        $V(S_{30})$ et $\sigma(S_{30})$.
+\end{enumerate}
+
+\exo[Des avis en ligne]
+Après chaque séance, Noé note un film de $1$ à $5$ étoiles sur un site. Le nombre $X$
+d'étoiles qu'il attribue a pour loi :
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+$a$ & $1$ & $2$ & $3$ & $4$ & $5$\\\hline
+$P(X=a)$ & $0{,}05$ & $0{,}1$ & $0{,}2$ & $0{,}4$ & $0{,}25$\\\hline
+\end{tabular}
+\end{center}
+On considère ses dix prochains avis comme un échantillon de la loi de $X$, et on note $S$
+le nombre total d'étoiles attribuées.
+\begin{enumerate}
+  \item Quelle est la taille de cet échantillon ?
+  \item Montrer que $E(X)=3{,}7$ et $V(X)=1{,}21$.
+  \item En déduire $E(S)$, $V(S)$ et $\sigma(S)$.
+\end{enumerate}
+
+\partiefiche{Application à la loi binomiale}
+
+\exo[Trois situations]
+Pour chaque situation, justifier que $X$ suit une loi binomiale dont on précisera les
+paramètres, puis calculer $E(X)$, $V(X)$ et $\sigma(X)$ et interpréter $E(X)$.
+\begin{enumerate}[label=\alph*)]
+  \item Une playlist contient $75\,\%$ de titres chantés. On écoute $40$ titres en mode
+        aléatoire, assimilé à des tirages avec remise ; $X$ compte les titres chantés.
+  \item Une basketteuse réussit un lancer franc avec la probabilité $0{,}8$. Elle en
+        tente $50$, de façon indépendante ; $X$ compte les lancers réussis.
+  \item On lance $200$ fois une pièce équilibrée ; $X$ compte les \og pile\fg.
+\end{enumerate}
+
+\exo[Un magazine]
+Un magazine compte $48$ pages. Chaque page contient un encart publicitaire avec la
+probabilité $0{,}25$, indépendamment des autres. On note $X$ le nombre de pages d'un
+numéro qui contiennent un encart.
+\begin{enumerate}
+  \item Quelle loi suit $X$ ? Préciser ses paramètres.
+  \item Calculer à $10^{-3}$ près la probabilité qu'un numéro ait exactement $12$ pages
+        avec un encart.
+  \item Calculer à $10^{-3}$ près la probabilité qu'au moins $15$ pages d'un numéro
+        contiennent un encart.
+  \item Calculer $E(X)$ et $\sigma(X)$.
+  \item Un abonné reçoit $50$ numéros dans l'année, indépendants les uns des autres.
+        Déterminer l'espérance et l'écart-type du nombre total de pages avec un encart.
+\end{enumerate}
+
+\exo[Deux méthodes]
+Une urne contient trois boules vertes et une boule jaune. On tire une boule : on gagne
+$5$\,€ si elle est verte, $15$\,€ si elle est jaune. On effectue $8$ tirages avec remise et
+on note $G$ le gain total.
+\begin{enumerate}
+  \item \emph{Avec un échantillon.} On note $G_{i}$ le gain du $i$-ième tirage. Calculer
+        $E(G_{i})$ et $V(G_{i})$, puis $E(G)$ et $V(G)$.
+  \item \emph{Avec la loi binomiale.} On note $Y$ le nombre de boules jaunes tirées.
+        \begin{enumerate}[label=\alph*)]
+          \item Justifier que $G=15Y+5(8-Y)=10Y+40$.
+          \item Donner la loi de $Y$, puis $E(Y)$ et $V(Y)$.
+          \item Retrouver $E(G)$ et $V(G)$.
+        \end{enumerate}
+\end{enumerate}
+
+\exo[Même espérance, même variance ?]
+Mila affirme : \og Tirer un jeton parmi cinq jetons numérotés $0$, $1$, $2$, $3$ et $4$,
+ou lancer quatre fois une pièce équilibrée et compter les \og pile\fg, c'est pareil :
+même espérance et même variance\fg. On note $X$ le numéro du jeton et $Y$ le nombre de
+\og pile\fg.
+\begin{enumerate}
+  \item Déterminer la loi de $X$, puis calculer $E(X)$ et $V(X)$.
+  \item Quelle loi suit $Y$ ? Calculer $E(Y)$ et $V(Y)$.
+  \item L'affirmation de Mila est-elle exacte ?
+\end{enumerate}
+
+\partiefiche{Moyenne d'un échantillon}
+
+\exo[Calcul mental]
+Soit $X$ une variable aléatoire et $M_{n}$ la moyenne d'un échantillon de taille $n$ de la
+loi de $X$. Pour chaque cas, calculer $E(M_{n})$, $V(M_{n})$ et $\sigma(M_{n})$.
+\begin{enumerate}[label=\alph*)]
+  \item $E(X)=12$ ; $V(X)=36$ ; $n=144$
+  \item $E(X)=0{,}5$ ; $V(X)=16$ ; $n=100$
+  \item $E(X)=-3$ ; $V(X)=50$ ; $n=200$
+\end{enumerate}
+
+\exo[Des clémentines]
+Un producteur range $50$ clémentines par cagette. La masse $X$ (en grammes) d'une
+clémentine prise au hasard a pour loi :
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$a$ & $70$ & $72$ & $74$ & $76$\\\hline
+$P(X=a)$ & $0{,}2$ & $0{,}3$ & $0{,}3$ & $0{,}2$\\\hline
+\end{tabular}
+\end{center}
+La production est assez grande pour considérer les $50$ clémentines d'une cagette comme un
+échantillon de la loi de $X$.
+\begin{enumerate}
+  \item Calculer $E(X)$, $V(X)$ et $\sigma(X)$.
+  \item On note $M_{50}$ la masse moyenne des clémentines d'une cagette. Calculer
+        $E(M_{50})$, $V(M_{50})$ et $\sigma(M_{50})$.
+\end{enumerate}
+
+\exo[Le retard du train]
+Chaque matin, Yanis prend le train. Le train arrive à l'heure avec la même probabilité
+qu'avec $3$ minutes de retard, et cette probabilité est le double de celle d'un retard de
+$6$ minutes ; il n'y a pas d'autre cas. On note $X$ le retard (en minutes) un jour donné.
+\begin{enumerate}
+  \item Déterminer la loi de $X$.
+  \item Calculer $E(X)$, $V(X)$ et $\sigma(X)$.
+  \item Yanis prend le train $20$ jours dans le mois, jours supposés indépendants. On
+        note $M_{20}$ son retard moyen. Calculer $E(M_{20})$ et $\sigma(M_{20})$.
+  \item Combien de jours faut-il observer pour que l'écart-type du retard moyen soit au
+        plus de $0{,}2$ minute ?
+\end{enumerate}
+
+\exo[La fréquence d'un chiffre]
+On écrit au hasard une suite de $n$ chiffres ($n\in\Ns$), chacun choisi au hasard parmi
+$0$, $1$, \dots, $9$, indépendamment des autres. On note $X$ le nombre de chiffres $7$ et
+$F=\dfrac{X}{n}$ leur fréquence.
+\begin{enumerate}
+  \item Quelle loi suit $X$ ? Calculer $E(X)$ et $V(X)$ en fonction de $n$.
+  \item Montrer que $E(F)=0{,}1$ et $V(F)=\dfrac{0{,}09}{n}$.
+  \item Que devient $V(F)$ quand $n$ devient très grand ? Interpréter.
+\end{enumerate}
+
+\partiefiche{Inégalité de Bienaymé-Tchebychev}
+
+\exo[Appliquer l'inégalité]
+Soit $X$ une variable aléatoire d'espérance $50$ et de variance $16$.
+\begin{enumerate}
+  \item Majorer $P\big(|X-50|\geq 8\big)$.
+  \item En déduire une minoration de $P(42<X<58)$.
+  \item Minorer $P(40<X<60)$.
+\end{enumerate}
+
+\exo[En nombre d'écarts-types]
+Soit $X$ une variable aléatoire d'espérance $\mu$ et d'écart-type $\sigma>0$.
+\begin{enumerate}
+  \item Justifier que, pour tout nombre réel $k>0$,
+        $P\big(|X-\mu|\geq k\sigma\big)\leq\dfrac{1}{k^{2}}$.
+  \item Déterminer une valeur de $k$ pour laquelle $P\big(|X-\mu|\geq k\sigma\big)\leq 0{,}04$.
+  \item Interpréter ce résultat par une phrase.
+\end{enumerate}
+
+\exo[Une roue de loterie]
+Une roue équilibrée a dix secteurs égaux, dont un seul est gagnant. On la fait tourner
+$400$ fois et on note $X$ le nombre de fois où le secteur gagnant sort.
+\begin{enumerate}
+  \item Quelle loi suit $X$ ? Calculer $E(X)$ et $V(X)$.
+  \item Justifier que, pour tout nombre réel $\delta>0$,
+        $P\big(|X-40|\geq\delta\big)\leq\dfrac{36}{\delta^{2}}$.
+  \item En déduire que $P(20<X<60)\geq 0{,}91$.
+  \item À la calculatrice, donner une valeur approchée de $P(20<X<60)$ à $10^{-3}$ près.
+        Que peut-on dire de la minoration obtenue à la question 3 ?
+\end{enumerate}
+
+\exo[D'après bac 2025, Métropole]
+On choisit au hasard une personne venue un week-end au centre multisport. On note $T_{1}$
+la variable aléatoire donnant son temps d'attente total en minutes avant les accès aux
+activités sportives pendant la journée du samedi et $T_{2}$ la variable aléatoire donnant
+son temps d'attente total en minutes pendant la journée du dimanche. On admet que :
+\begin{itemize}
+  \item $T_{1}$ suit une loi de probabilité d'espérance $E(T_{1})=40$ et d'écart-type
+        $\sigma(T_{1})=10$ ;
+  \item $T_{2}$ suit une loi de probabilité d'espérance $E(T_{2})=60$ et d'écart-type
+        $\sigma(T_{2})=16$ ;
+  \item les variables aléatoires $T_{1}$ et $T_{2}$ sont indépendantes.
+\end{itemize}
+On note $T$ la variable aléatoire donnant le temps total d'attente lors des deux jours, en
+minutes. Ainsi $T=T_{1}+T_{2}$.
+\begin{enumerate}
+  \item Déterminer l'espérance $E(T)$. Interpréter le résultat dans le contexte de
+        l'exercice.
+  \item Montrer que la variance $V(T)$ est égale à $356$.
+  \item À l'aide de l'inégalité de Bienaymé-Tchebychev, montrer que, pour une personne
+        choisie au hasard parmi celles venues un week-end au centre multisport, la
+        probabilité que son temps total d'attente $T$ soit strictement compris entre $60$
+        et $140$ minutes est supérieure à $0{,}77$.
+\end{enumerate}
+
+\exo[D'après bac 2026, Antilles-Guyane]
+Dans le Sud de la France, on compte $12$ réacteurs nucléaires numérotés de $1$ à $12$.
+Lorsqu'un réacteur fonctionne normalement, sa production journalière est égale à
+$16$~GWh (gigawattheures) ; lorsqu'il fonctionne au ralenti, elle est réduite à $10$~GWh ;
+lorsqu'il est à l'arrêt, elle est nulle. Un réacteur fonctionne normalement avec la
+probabilité $0{,}75$, au ralenti avec la probabilité $0{,}05$ et il est à l'arrêt avec la
+probabilité $0{,}20$.
+\begin{enumerate}
+  \item On note $X$ la variable aléatoire qui modélise la production journalière en GWh
+        d'un réacteur.
+        \begin{enumerate}[label=\alph*)]
+          \item Donner la loi de probabilité de $X$.
+          \item Montrer que $E(X)=12{,}5$ et que $V(X)=40{,}75$.
+        \end{enumerate}
+  \item Pour tout entier $i$ compris entre $1$ et $12$, on note $X_{i}$ la production
+        journalière en GWh du $i$-ième réacteur. On suppose que $X_{1}$, \dots, $X_{12}$
+        suivent la même loi que $X$ et sont indépendantes. On note
+        $S=X_{1}+X_{2}+\dots+X_{12}$ la production totale journalière.
+        \begin{enumerate}[label=\alph*)]
+          \item Montrer que $E(S)=150$ et $V(S)=489$.
+          \item Pour éviter une surcharge du réseau et couvrir les besoins, la production
+                totale journalière doit être comprise strictement entre $100$~GWh et
+                $200$~GWh. Peut-on affirmer que la probabilité que cette condition soit
+                remplie est supérieure à $0{,}80$ ? Justifier.
+        \end{enumerate}
+\end{enumerate}
+
+\partiefiche{Inégalité de concentration et loi des grands nombres}
+
+\exo[Une taille d'échantillon]
+$M_{n}$ est la moyenne d'un échantillon de taille $n$ d'une variable aléatoire. On sait
+que, pour tout nombre réel $\delta>0$,
+$P\big(|M_{n}-20|\geq\delta\big)\leq\dfrac{30}{n\,\delta^{2}}$. Déterminer une taille
+d'échantillon $n$ pour laquelle $P\big(|M_{n}-20|\geq 0{,}5\big)\leq 0{,}1$.
+
+\exo[La proportion de six]
+On lance $n$ fois un dé équilibré ($n\in\Ns$). On note $X_{i}$ la variable qui vaut $1$ si
+le $i$-ième lancer donne $6$ et $0$ sinon, et $M_{n}$ la moyenne de l'échantillon
+$(X_{1},\dots,X_{n})$.
+\begin{enumerate}
+  \item Que représente $M_{n}$ ? Donner l'espérance et la variance de $X_{1}$.
+  \item Montrer que, pour tout $n\in\Ns$,
+        $P\left(\left|M_{n}-\dfrac{1}{6}\right|\geq 0{,}05\right)\leq\dfrac{500}{9n}$.
+  \item Déterminer le plus petit entier $n$ pour lequel l'inégalité de concentration
+        permet d'affirmer que $P\left(\left|M_{n}-\dfrac{1}{6}\right|\geq 0{,}05\right)\leq 0{,}1$.
+  \item Que vaut $\lim\limits_{n\to+\infty}P\left(\left|M_{n}-\dfrac{1}{6}\right|\geq 0{,}05\right)$ ?
+        Quel théorème le dit ?
+\end{enumerate}
+
+\exo[D'après bac 2025, Polynésie]
+On s'intéresse à un échantillon de $20$ enfants atteints d'allergie alimentaire choisis au
+hasard. L'âge d'apparition des premiers symptômes allergiques de ces $20$ enfants est
+modélisé par les variables aléatoires $A_{1}$, $A_{2}$, \dots, $A_{20}$. On admet que ces
+variables aléatoires sont indépendantes et suivent la même loi d'espérance $4$ et de
+variance $2{,}25$. On considère la variable aléatoire
+\[M_{20}=\frac{A_{1}+A_{2}+\dots+A_{20}}{20}.\]
+\begin{enumerate}
+  \item Que représente la variable aléatoire $M_{20}$ dans le contexte de l'exercice ?
+  \item Déterminer l'espérance et la variance de $M_{20}$.
+  \item Justifier, à l'aide de l'inégalité de concentration, que
+        $P\left(2<M_{20}<6\right)>0{,}97$. Interpréter ce résultat dans le contexte de
+        l'exercice.
+\end{enumerate}
+
+\exo[D'après bac 2025, Amérique du Sud]
+\emph{Les résultats seront arrondis à $10^{-3}$ près en cas de besoin.}
+
+À la sortie d'une usine de fabrication de balles de tennis, une balle est jugée conforme
+dans $85\,\%$ des cas.
+\begin{enumerate}
+  \item On teste successivement $20$ balles. On considère que le nombre de balles est
+        suffisamment grand pour assimiler ces tests à un tirage avec remise. On note $X$
+        la variable aléatoire qui compte le nombre de balles conformes parmi les $20$
+        testées.
+        \begin{enumerate}[label=\alph*)]
+          \item Quelle est la loi suivie par $X$ et quels sont ses paramètres ? Justifier.
+          \item Calculer $P(X\leq 18)$.
+          \item Quelle est la probabilité qu'au moins deux balles ne soient pas conformes
+                parmi les $20$ balles testées ?
+          \item Déterminer l'espérance de $X$.
+        \end{enumerate}
+  \item On teste maintenant $n$ balles successivement. On considère les $n$ tests comme un
+        échantillon de $n$ variables aléatoires $X_{1}$, \dots, $X_{n}$ indépendantes
+        suivant la loi de Bernoulli de paramètre $0{,}85$. On considère la variable
+        aléatoire $M_{n}=\dfrac{X_{1}+X_{2}+\dots+X_{n}}{n}$.
+        \begin{enumerate}[label=\alph*)]
+          \item Déterminer l'espérance et la variance de $M_{n}$.
+          \item Après avoir rappelé l'inégalité de Bienaymé-Tchebychev, montrer que, pour
+                tout entier naturel $n$ non nul,
+                $P(0{,}75<M_{n}<0{,}95)\geq 1-\dfrac{12{,}75}{n}$.
+          \item En déduire un entier $n$ tel que la moyenne du nombre de balles conformes
+                pour un échantillon de taille $n$ appartienne à l'intervalle
+                $\intoo{0{,}75}{0{,}95}$ avec une probabilité supérieure à $0{,}9$.
+        \end{enumerate}
+\end{enumerate}
+
+\partiefichesansnum{Exercices type bac}
+
+\exo[D'après bac 2026, Métropole]
+Un navire assure la liaison entre deux ports de la Méditerranée. Lors d'une traversée, une
+famille a la possibilité de réserver une cabine ainsi qu'un emplacement pour un véhicule.
+
+\smallskip
+\textbf{Partie A}
+
+Parmi l'ensemble des familles effectuant la traversée, on constate que $30\,\%$ réservent
+un emplacement pour un véhicule et, parmi ces dernières, $80\,\%$ réservent une cabine. On
+sait par ailleurs que $75\,\%$ des familles effectuant la traversée réservent une cabine.
+On choisit au hasard une famille effectuant la traversée, et on considère les événements
+$V$ : \og la famille réserve un emplacement pour un véhicule\fg{} et $C$ : \og la famille
+réserve une cabine\fg.
+\begin{enumerate}
+  \item \begin{enumerate}[label=\alph*)]
+          \item Donner $P(C)$.
+          \item Reproduire l'arbre ci-dessous et compléter les quatre pointillés.
+        \end{enumerate}
+        \begin{center}
+        \begin{tikzpicture}[x=2.4cm,y=0.8cm]
+          \node (V) at (1,1.5) {$V$};
+          \node (Vb) at (1,-1.5) {$\overline{V}$};
+          \node (VC) at (2,2.3) {$C$};
+          \node (VCb) at (2,0.7) {$\overline{C}$};
+          \node (VbC) at (2,-0.7) {$C$};
+          \node (VbCb) at (2,-2.3) {$\overline{C}$};
+          \draw (0,0)--(V) node[midway,above left=-2pt]{$\dots$};
+          \draw (0,0)--(Vb) node[midway,below left=-2pt]{$\dots$};
+          \draw (V)--(VC) node[midway,above]{$\dots$};
+          \draw (V)--(VCb) node[midway,below]{$\dots$};
+          \draw (Vb)--(VbC);
+          \draw (Vb)--(VbCb);
+        \end{tikzpicture}
+        \end{center}
+  \item Calculer la probabilité qu'une famille réserve un emplacement pour un véhicule et
+        une cabine.
+  \item Une famille a réservé une cabine. Déterminer la probabilité qu'elle réserve un
+        emplacement pour un véhicule.
+  \item Déterminer $P_{\overline{V}}(C)$, arrondie à $10^{-2}$. Interpréter le résultat
+        dans le contexte de l'exercice.
+\end{enumerate}
+
+\textbf{Partie B}
+
+Sur ce trajet, la réservation d'une cabine et celle d'un emplacement pour un véhicule sont
+facturées en supplément : $100$\,€ pour une cabine, $70$\,€ pour l'emplacement d'un
+véhicule. Une famille peut réserver au maximum une cabine et au maximum un emplacement. À
+ces suppléments peuvent s'ajouter des extras (repas, boissons, etc.).
+
+On note $X$ le prix, en euros, payé par une famille pour les suppléments ; sa loi est :
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$x_{i}$ & $0$ & $70$ & $100$ & $170$\\\hline
+$P(X=x_{i})$ & $0{,}19$ & $0{,}06$ & $0{,}51$ & $0{,}24$\\\hline
+\end{tabular}
+\end{center}
+On note $Y$ le prix, en euros, payé par une famille pour les extras ; on admet que
+$E(Y)=104$ et $V(Y)=1\,686$. On suppose que $X$ et $Y$ sont indépendantes.
+\begin{enumerate}
+  \item Justifier que $E(X)=96$ et que $V(X)=3\,114$.
+  \item À titre exceptionnel, la compagnie propose une remise de $40\,\%$ sur les
+        suppléments et les extras. On note $Z$ le montant total payé par une famille pour
+        les suppléments et les extras, après réduction.
+        \begin{enumerate}[label=\alph*)]
+          \item Justifier que $Z=0{,}6(X+Y)$.
+          \item En déduire que $E(Z)=120$ et que $V(Z)=1\,728$.
+        \end{enumerate}
+  \item Soit $n\in\Ns$. On choisit au hasard un échantillon de $n$ familles bénéficiant de
+        la réduction, choix assimilé à un tirage avec remise. On note $Z_{1}$, \dots,
+        $Z_{n}$ les montants payés par ces familles ; on admet qu'elles sont indépendantes
+        et suivent la même loi que $Z$. On pose $M_{n}=\dfrac{Z_{1}+Z_{2}+\dots+Z_{n}}{n}$.
+        \begin{enumerate}[label=\alph*)]
+          \item Montrer que $E(M_{n})=120$ et que $V(M_{n})=\dfrac{1\,728}{n}$.
+          \item Déterminer le plus petit entier $n$ pour lequel l'inégalité de
+                Bienaymé-Tchebychev permet d'affirmer que $P(114<M_{n}<126)\geq 0{,}85$.
+                Interpréter le résultat dans le contexte de l'exercice.
+        \end{enumerate}
+\end{enumerate}
+
+\exo[D'après bac 2025, Centres étrangers]
+Un magasin est équipé de caisses automatiques en libre-service où le client scanne
+lui-même ses articles. Le logiciel d'une caisse déclenche régulièrement des demandes de
+vérification : un employé effectue alors un contrôle.
+
+\smallskip
+\textbf{Partie A}
+
+Le contrôle peut être \og total\fg{} (l'employé scanne à nouveau tous les articles) ou
+\og partiel\fg{} (il vérifie un ou plusieurs articles). Si un contrôle est déclenché, il
+s'agit une fois sur dix d'un contrôle total. Lors d'un contrôle total, une erreur du client
+est détectée dans $30\,\%$ des cas ; lors d'un contrôle partiel, dans $85\,\%$ des cas, il
+n'y a pas d'erreur. Un contrôle est déclenché ; on note $T$ : \og le contrôle est total\fg{}
+et $E$ : \og une erreur est détectée lors du contrôle\fg.
+\begin{enumerate}
+  \item Construire un arbre pondéré représentant la situation, puis déterminer
+        $P\big(\overline{T}\cap E\big)$.
+  \item Calculer la probabilité qu'une erreur soit détectée lors d'un contrôle.
+  \item Déterminer la probabilité qu'un contrôle total ait été effectué, sachant qu'une
+        erreur a été détectée (valeur arrondie au centième).
+\end{enumerate}
+
+\textbf{Partie B}
+
+Sur une journée, une caisse déclenche $15$ contrôles. La probabilité qu'un contrôle mette
+en évidence une erreur est $p=0{,}165$, indépendamment des autres contrôles. On note $X$ le
+nombre d'erreurs détectées lors de cette journée.
+\begin{enumerate}
+  \item On admet que $X$ suit une loi binomiale. Préciser ses paramètres.
+  \item Déterminer la probabilité qu'exactement $5$ erreurs soient détectées (au centième).
+  \item Déterminer la probabilité qu'au moins une erreur soit détectée (au centième).
+  \item Déterminer le nombre de contrôles que doit déclencher la caisse chaque jour pour que
+        la probabilité qu'au moins une erreur soit détectée soit supérieure à $99\,\%$.
+\end{enumerate}
+
+\textbf{Partie C}
+
+Le magasin a trois caisses automatiques identiques qui, lors d'une journée, ont chacune
+déclenché $20$ contrôles. On note $X_{1}$, $X_{2}$ et $X_{3}$ les nombres d'erreurs
+détectées par chacune ; on admet qu'elles sont indépendantes et suivent chacune la loi
+binomiale $\mathcal{B}(20\,;0{,}165)$.
+\begin{enumerate}
+  \item Déterminer les valeurs exactes de l'espérance et de la variance de $X_{1}$.
+  \item On pose $S=X_{1}+X_{2}+X_{3}$. Justifier que $E(S)=9{,}9$ et que
+        $V(S)=8{,}2665$.
+  \item On utilise $10$ comme valeur de $E(S)$. À l'aide de l'inégalité de
+        Bienaymé-Tchebychev, montrer que la probabilité que le nombre total d'erreurs sur
+        la journée soit strictement compris entre $6$ et $14$ est supérieure à $0{,}48$.
+\end{enumerate}
+
+\exo[D'après bac 2025, Asie]
+Une entreprise qui fabrique des jouets effectue deux tests avant leur commercialisation :
+un test \emph{de fabrication} et un test \emph{de sécurité}. À la suite d'un grand nombre
+de vérifications, l'entreprise affirme que :
+\begin{itemize}
+  \item $95\,\%$ des jouets réussissent le test de fabrication ;
+  \item parmi les jouets qui réussissent le test de fabrication, $98\,\%$ réussissent le
+        test de sécurité ;
+  \item $1\,\%$ des jouets ne réussissent aucun des deux tests.
+\end{itemize}
+On choisit au hasard un jouet ; on note $F$ : \og le jouet réussit le test de
+fabrication\fg{} et $S$ : \og le jouet réussit le test de sécurité\fg.
+
+\smallskip
+\textbf{Partie A}
+\begin{enumerate}
+  \item Donner les probabilités $P(F)$ et $P_{F}(S)$.
+  \item \begin{enumerate}[label=\alph*)]
+          \item Construire un arbre pondéré qui illustre la situation avec les données de
+                l'énoncé.
+          \item Montrer que $P_{\overline{F}}\big(\overline{S}\big)=0{,}2$.
+        \end{enumerate}
+  \item Calculer la probabilité que le jouet choisi réussisse les deux tests.
+  \item Montrer que la probabilité que le jouet réussisse le test de sécurité vaut $0{,}97$
+        arrondi au centième.
+  \item Lorsque le jouet a réussi le test de sécurité, quelle est la probabilité qu'il
+        réussisse le test de fabrication ? Donner une valeur approchée au centième.
+\end{enumerate}
+
+\textbf{Partie B}
+
+On prélève au hasard un lot de $n$ jouets ($n\in\Ns$), prélèvement assimilé à une
+succession de $n$ tirages indépendants avec remise. On note $S_{n}$ le nombre de jouets
+ayant réussi le test de fabrication ; on admet que $S_{n}$ suit la loi binomiale de
+paramètres $n$ et $p=0{,}95$.
+\begin{enumerate}
+  \item Exprimer l'espérance et la variance de $S_{n}$ en fonction de $n$.
+  \item Dans cette question, $n=150$.
+        \begin{enumerate}[label=\alph*)]
+          \item Déterminer une valeur approchée à $10^{-3}$ près de $P(S_{150}=145)$.
+                Interpréter ce résultat dans le contexte de l'exercice.
+          \item Déterminer la probabilité qu'au moins $94\,\%$ des jouets de ce lot
+                réussissent le test de fabrication (valeur approchée à $10^{-3}$ près).
+        \end{enumerate}
+  \item Dans cette question, $n$ n'est plus fixé. Soit $F_{n}=\dfrac{S_{n}}{n}$, la
+        proportion des jouets du lot qui réussissent le test de fabrication.
+        \begin{enumerate}[label=\alph*)]
+          \item Montrer que $E(F_{n})=0{,}95$ et que $V(F_{n})=\dfrac{0{,}0475}{n}$.
+          \item On note $I$ l'événement \og la proportion de jouets qui réussissent le test
+                de fabrication dans un lot de $n$ jouets est strictement comprise entre
+                $93\,\%$ et $97\,\%$\fg. En utilisant l'inégalité de Bienaymé-Tchebychev,
+                déterminer une valeur $n$ de la taille du lot à partir de laquelle
+                $P(I)\geq 0{,}96$.
+        \end{enumerate}
+\end{enumerate}
+
+\end{multicols}
+
+\end{document}

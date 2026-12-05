@@ -1,0 +1,1671 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\iflycee@unecolonne
+\lycee@unecolonnetrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.8pt,arc=2pt,
+  left=6pt,right=6pt,top=8pt,bottom=5pt,
+  before skip=9pt,after skip=4pt,
+  coltitle=white,fonttitle=\bfseries\small,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+\newcounter{exo}
+\newtcolorbox{exercice}[1][]{exercice corrige,
+  phantom={\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+\geometry{top=1.8cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+\renewcommand{\lycee@pied}{\thepage}
+
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  before skip=8pt,after skip=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+
+\newcommand{\entetefiche}[2]{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.92\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.4pt,arc=3pt,halign=center,top=6pt,bottom=6pt]
+      {\large\bfseries\color{coulPart} CORRIGÉ --- FICHE D'EXERCICES}\\[3pt]
+      {\normalsize\bfseries #1}\\[2pt]
+      {\normalsize #2}
+    \end{tcolorbox}
+  \end{center}}
+
+\newcounter{partie}
+\newcommand{\partie}[1]{%
+  \stepcounter{partie}%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}\Roman{partie} --- #1\signet{1}{\Roman{partie} --- #1}
+  \end{tcolorbox}}
+\newcommand{\partiesansnum}[1]{%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}#1\signet{1}{#1}
+  \end{tcolorbox}}
+
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=3pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\newlist{expr}{enumerate}{1}
+\setlist[expr]{label={\Alph*\ $=$},leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\res}[1]{{\color{coulRep}#1}}
+\newcommand{\rem}[1]{\par\smallskip{\small\itshape\color{black!60}$\rightarrow$ #1}}
+\newenvironment{calculs}{\par\smallskip\noindent$\displaystyle\begin{aligned}[t]}%
+  {\end{aligned}$\par\smallskip}
+\newcommand{\justif}[1]{\quad\text{\small\itshape\color{black!60}#1}}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.6\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.37\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+
+\setlength{\parskip}{2pt}
+
+\makeatother
+\geometry{top=1.8cm,bottom=1.6cm,left=1.8cm,right=1.8cm,headheight=14pt,footskip=30pt}
+\entete{Chapitre 12 --- Sommes de variables aléatoires --- corrigé}{Terminale spécialité}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{4pt}
+
+\let\casligne\cas
+\renewcommand{\cas}[1]{\casligne{#1}\par\nopagebreak}
+
+\newcommand{\axecentre}[5]{%
+\begin{tikzpicture}[x=0.7cm,y=0.55cm]
+  \draw[->] (-0.3,0)--(8.4,0);
+  \draw[blue,line width=1.6pt] (0,0)--(2,0) (6,0)--(8,0);
+  \draw[red,line width=1.6pt] (2,0)--(6,0);
+  \draw (2,0.15)--(2,-0.15) node[below,font=\footnotesize]{$#1$};
+  \draw (4,0.15)--(4,-0.15) node[below,font=\footnotesize]{$#2$};
+  \draw (6,0.15)--(6,-0.15) node[below,font=\footnotesize]{$#3$};
+  \path (5.2,0) node[croix]{} node[below=3pt,font=\footnotesize]{$#4$};
+  \draw[<->] (4,1.2)--(5.2,1.2) node[midway,above,font=\footnotesize]{$|#4-#2|$};
+  \draw[dashed,black!50] (4,0)--(4,1.2) (5.2,0)--(5.2,1.2);
+  \draw[<->] (4,-1.3)--(6,-1.3) node[midway,below,font=\footnotesize]{rayon $#5$};
+\end{tikzpicture}}
+
+\tikzset{evt/.style={inner sep=2pt},
+  nom/.style={font=\footnotesize,inner sep=1.5pt,sloped}}
+\newcommand{\arbfeuilles}[4]{\def\arbfAB{#1}\def\arbfAnB{#2}\def\arbfnAB{#3}\def\arbfnAnB{#4}}
+\newcommand{\arbfeuille}[2]{%
+  \node[right,font=\footnotesize] at (#1.east) {$#2\ifx\arbtmp\empty\else=\arbtmp\fi$};}
+\newcommand{\arbre}[8]{%
+  \def\arbNA{\overline{#1}}\def\arbNB{\overline{#2}}%
+  \node (O) at (0,0) {};
+  \node[evt] (A) at (3.4,1.2) {$#1$};
+  \node[evt] (nA) at (3.4,-1.2) {$\arbNA$};
+  \node[evt] (AB) at (7.2,1.9) {$#2$};
+  \node[evt] (AnB) at (7.2,0.5) {$\arbNB$};
+  \node[evt] (nAB) at (7.2,-0.5) {$#2$};
+  \node[evt] (nAnB) at (7.2,-1.9) {$\arbNB$};
+  \draw (O.center) -- node[nom,above]{$P(#1)=#3$} (A);
+  \draw (O.center) -- node[nom,below]{$P(\arbNA)=#4$} (nA);
+  \draw (A) -- node[nom,above]{$P_{#1}(#2)=#5$} (AB);
+  \draw (A) -- node[nom,below]{$P_{#1}(\arbNB)=#6$} (AnB);
+  \draw (nA) -- node[nom,above]{$P_{\arbNA}(#2)=#7$} (nAB);
+  \draw (nA) -- node[nom,below]{$P_{\arbNA}(\arbNB)=#8$} (nAnB);
+  \let\arbtmp\arbfAB\arbfeuille{AB}{P(#1\cap #2)}
+  \let\arbtmp\arbfAnB\arbfeuille{AnB}{P(#1\cap\arbNB)}
+  \let\arbtmp\arbfnAB\arbfeuille{nAB}{P(\arbNA\cap #2)}
+  \let\arbtmp\arbfnAnB\arbfeuille{nAnB}{P(\arbNA\cap\arbNB)}}
+
+\begin{document}
+
+\entetefiche{Chapitre 12 --- Sommes de variables aléatoires}{Terminale spécialité mathématiques}
+
+\partie{Loi d'une somme de deux variables aléatoires}
+
+\begin{exo}[Une roue et un dé]
+\cas{1)}
+\explique{$X$ prend les valeurs $0$, $1$ et $3$ avec les probabilités
+$\frac{2}{4}=\frac{1}{2}$, $\frac{1}{4}$ et $\frac{1}{4}$ ; $Y$ prend les valeurs $1$ et $2$
+avec les probabilités $\frac{4}{6}=\frac{2}{3}$ et $\frac{2}{6}=\frac{1}{3}$.}{secteurs
+égaux, dé équilibré}
+\begin{center}
+\renewcommand{\arraystretch}{1.5}\setlength{\tabcolsep}{10pt}
+\begin{tabular}{|c|c|c|c|}
+\hline
+ & $X=0$ & $X=1$ & $X=3$\\\hline
+$Y=1$ & $1$ & $2$ & $4$\\\hline
+$Y=2$ & $2$ & $3$ & $5$\\\hline
+\end{tabular}
+\end{center}
+\explique{$S$ prend les valeurs \res{$1$, $2$, $3$, $4$ et $5$}.}{une case par couple
+$(a\,;b)$, avec $S=a+b$}
+\cas{2)}
+\explique{Pour chaque valeur $k$, on repère les cases où la somme vaut $k$ ; $X$ et $Y$
+étant indépendantes, chaque case a pour probabilité $P(X=a)\times P(Y=b)$.}{indépendance
+citée}
+\begin{calculs}
+P(S=1) &= P(X=0)\times P(Y=1) = \frac{1}{2}\times\frac{2}{3} = \res{\frac{4}{12}} &&\justif{une seule case}\\[3pt]
+P(S=2) &= P(X=0)\times P(Y=2)+P(X=1)\times P(Y=1) &&\justif{deux cases}\\
+P(S=2) &= \frac{1}{2}\times\frac{1}{3}+\frac{1}{4}\times\frac{2}{3} = \frac{2}{12}+\frac{2}{12} = \res{\frac{4}{12}} &&\justif{dénominateur commun $12$}\\[3pt]
+P(S=3) &= P(X=1)\times P(Y=2) = \frac{1}{4}\times\frac{1}{3} = \res{\frac{1}{12}} &&\\[3pt]
+P(S=4) &= P(X=3)\times P(Y=1) = \frac{1}{4}\times\frac{2}{3} = \res{\frac{2}{12}} &&\\[3pt]
+P(S=5) &= P(X=3)\times P(Y=2) = \frac{1}{4}\times\frac{1}{3} = \res{\frac{1}{12}} &&
+\end{calculs}
+\begin{center}
+\renewcommand{\arraystretch}{2.4}\setlength{\tabcolsep}{10pt}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+$k$ & $1$ & $2$ & $3$ & $4$ & $5$\\\hline
+$P(S=k)$ & $\dfrac{4}{12}$ & $\dfrac{4}{12}$ & $\dfrac{1}{12}$ & $\dfrac{2}{12}$ & $\dfrac{1}{12}$\\\hline
+\end{tabular}
+\end{center}
+\explique{Vérification : $4+4+1+2+1=12$, la somme des probabilités vaut $1$.}{on contrôle
+la loi}
+\cas{3)}
+\begin{calculs}
+E(S) &= 1\times\frac{4}{12}+2\times\frac{4}{12}+3\times\frac{1}{12}+4\times\frac{2}{12}+5\times\frac{1}{12} &&\justif{somme des $p_{i}x_{i}$}\\
+E(S) &= \frac{4+8+3+8+5}{12} = \frac{28}{12} = \res{\frac{7}{3}} &&\justif{on simplifie par $4$}
+\end{calculs}
+\explique{On calcule à part $E(X)$ et $E(Y)$ :}{pour comparer}
+\begin{calculs}
+E(X) &= 0\times\frac{1}{2}+1\times\frac{1}{4}+3\times\frac{1}{4} = 1 &&\\
+E(Y) &= 1\times\frac{2}{3}+2\times\frac{1}{3} = \frac{4}{3} &&
+\end{calculs}
+\explique{Donc $E(X)+E(Y)=1+\frac{4}{3}$, soit $\frac{7}{3}$.}{}
+\explique{On trouve \res{$E(S)=E(X)+E(Y)$} : l'espérance d'une somme est la somme des
+espérances.}{linéarité de l'espérance (partie II)}
+\end{exo}
+
+\begin{exo}[Une boisson et un sandwich]
+\cas{1)}
+\explique{$X+Y$ est le \res{prix total, en euros, payé par Inès pour sa boisson et son
+sandwich}.}{on additionne les deux prix}
+\cas{2)}
+\begin{center}
+\renewcommand{\arraystretch}{1.5}\setlength{\tabcolsep}{10pt}
+\begin{tabular}{|c|c|c|c|}
+\hline
+ & $X=1$ & $X=1{,}5$ & $X=2$\\\hline
+$Y=4$ & $5$ & $5{,}5$ & $6$\\\hline
+$Y=5$ & $6$ & $6{,}5$ & $7$\\\hline
+\end{tabular}
+\end{center}
+\explique{$X+Y$ prend les valeurs $5$, $5{,}5$, $6$, $6{,}5$ et $7$. Les choix étant
+indépendants, chaque case a pour probabilité $P(X=a)\times P(Y=b)$.}{la valeur $6$
+occupe deux cases}
+\begin{calculs}
+P(X+Y=5) &= P(X=1)\times P(Y=4) = 0{,}3\times 0{,}6 = \res{0{,}18} &&\\
+P(X+Y=5{,}5) &= P(X=1{,}5)\times P(Y=4) = 0{,}5\times 0{,}6 = \res{0{,}3} &&\\[3pt]
+P(X+Y=6) &= P(X=2)\times P(Y=4)+P(X=1)\times P(Y=5) &&\justif{deux cases}\\
+P(X+Y=6) &= 0{,}2\times 0{,}6+0{,}3\times 0{,}4 = 0{,}12+0{,}12 = \res{0{,}24} &&\\[3pt]
+P(X+Y=6{,}5) &= P(X=1{,}5)\times P(Y=5) = 0{,}5\times 0{,}4 = \res{0{,}2} &&\\
+P(X+Y=7) &= P(X=2)\times P(Y=5) = 0{,}2\times 0{,}4 = \res{0{,}08} &&
+\end{calculs}
+\begin{center}
+\renewcommand{\arraystretch}{1.5}\setlength{\tabcolsep}{10pt}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+$k$ & $5$ & $5{,}5$ & $6$ & $6{,}5$ & $7$\\\hline
+$P(X+Y=k)$ & $0{,}18$ & $0{,}3$ & $0{,}24$ & $0{,}2$ & $0{,}08$\\\hline
+\end{tabular}
+\end{center}
+\explique{Vérification : $0{,}18+0{,}3+0{,}24+0{,}2+0{,}08=1$.}{on contrôle la loi}
+\cas{3)}
+\explique{\og Au plus $6$\,€\fg{} : $X+Y$ vaut $5$, $5{,}5$ ou $6$.}{$6$ compris}
+\begin{calculs}
+P(X+Y\leq 6) &= P(X+Y=5)+P(X+Y=5{,}5)+P(X+Y=6) &&\\
+P(X+Y\leq 6) &= 0{,}18+0{,}3+0{,}24 = \res{0{,}72} &&
+\end{calculs}
+\explique{La probabilité qu'Inès paie au plus $6$\,€ est $0{,}72$.}{phrase de conclusion}
+\end{exo}
+
+\begin{exo}[Deux pièces tirées sans remise]
+\cas{1)}
+\explique{On note $U_{1}$ : \og la première pièce vaut $1$\,€\fg{} et $U_{2}$ : \og la
+seconde pièce vaut $1$\,€\fg ; $\overline{U_{1}}$ et $\overline{U_{2}}$ désignent une pièce
+de $2$\,€.}{deux issues à chaque tirage}
+\explique{Au premier tirage, $2$ pièces de $1$\,€ sur $5$. Si la première vaut $1$\,€, il
+reste $1$ pièce de $1$\,€ et $3$ de $2$\,€ ; si elle vaut $2$\,€, il reste $2$ pièces de
+$1$\,€ et $2$ de $2$\,€.}{sans remise : le second tirage dépend du premier}
+\begin{center}
+\begin{tikzpicture}
+  \arbfeuilles{\frac{1}{10}}{\frac{3}{10}}{\frac{3}{10}}{\frac{3}{10}}
+  \arbre{U_{1}}{U_{2}}{\frac{2}{5}}{\frac{3}{5}}{\frac{1}{4}}{\frac{3}{4}}{\frac{1}{2}}{\frac{1}{2}}
+  \foreach \y/\z in {1.9/2,0.5/3,-0.5/3,-1.9/4}{\node[font=\footnotesize] at (12,\y) {$Z=\z$};}
+\end{tikzpicture}
+\end{center}
+\cas{2)}
+\explique{$Z$ vaut $2$ (deux pièces de $1$\,€), $3$ (une pièce de chaque) ou $4$ (deux
+pièces de $2$\,€). On multiplie les probabilités le long de chaque chemin :}{règle du
+chemin}
+\begin{calculs}
+P(Z=2) &= P(U_{1}\cap U_{2}) = \frac{2}{5}\times\frac{1}{4} = \res{\frac{1}{10}} &&\justif{un chemin}\\[3pt]
+P(Z=3) &= P(U_{1}\cap\overline{U_{2}})+P(\overline{U_{1}}\cap U_{2}) &&\justif{deux chemins}\\
+P(Z=3) &= \frac{2}{5}\times\frac{3}{4}+\frac{3}{5}\times\frac{1}{2} = \frac{3}{10}+\frac{3}{10} = \res{\frac{6}{10}} &&\\[3pt]
+P(Z=4) &= P(\overline{U_{1}}\cap\overline{U_{2}}) = \frac{3}{5}\times\frac{1}{2} = \res{\frac{3}{10}} &&
+\end{calculs}
+\begin{center}
+\renewcommand{\arraystretch}{2.4}\setlength{\tabcolsep}{10pt}
+\begin{tabular}{|c|c|c|c|}
+\hline
+$k$ & $2$ & $3$ & $4$\\\hline
+$P(Z=k)$ & $\dfrac{1}{10}$ & $\dfrac{6}{10}$ & $\dfrac{3}{10}$\\\hline
+\end{tabular}
+\end{center}
+\cas{3)}
+\explique{$X$ ne dépend que du premier tirage : \res{$P(X=1)=\frac{2}{5}$ et
+$P(X=2)=\frac{3}{5}$}.}{premier niveau de l'arbre}
+\explique{$Y$ vaut $1$ au bout de deux chemins :}{probabilités totales}
+\begin{calculs}
+P(Y=1) &= P(U_{1}\cap U_{2})+P(\overline{U_{1}}\cap U_{2}) &&\\
+P(Y=1) &= \frac{1}{10}+\frac{3}{10} = \res{\frac{2}{5}} &&\\[3pt]
+P(Y=2) &= 1-P(Y=1) = \res{\frac{3}{5}} &&\justif{événement contraire}
+\end{calculs}
+\explique{$Y$ a la même loi que $X$ : sans connaître la première pièce, la seconde vaut
+$1$\,€ avec la probabilité $\frac{2}{5}$.}{résultat moins étonnant qu'il n'y paraît}
+\cas{4)}
+\begin{calculs}
+E(Z) &= 2\times\frac{1}{10}+3\times\frac{6}{10}+4\times\frac{3}{10} &&\justif{somme des $p_{i}x_{i}$}\\
+E(Z) &= \frac{2+18+12}{10} = \res{3{,}2} &&
+\end{calculs}
+\begin{calculs}
+E(X) &= 1\times\frac{2}{5}+2\times\frac{3}{5} = \frac{8}{5} = 1{,}6 &&\\
+E(Y) &= 1{,}6 &&\justif{même loi que $X$}
+\end{calculs}
+\explique{Donc $E(X)+E(Y)=1{,}6+1{,}6$, soit $3{,}2$.}{}
+\explique{On constate que \res{$E(Z)=E(X)+E(Y)$}, bien que $X$ et $Y$ ne soient pas
+indépendantes : la linéarité de l'espérance ne demande pas
+l'indépendance.}{seule la variance d'une somme la demande (partie III)}
+\end{exo}
+
+\begin{exo}[Deux dés différents]
+\cas{1)}
+\explique{Le premier dé a $4$ issues et le second $6$ : l'expérience compte
+$4\times 6=\res{24}$ issues équiprobables.}{dés équilibrés ; principe multiplicatif}
+\explique{Dans le tableau, $a$ est le numéro du dé à quatre faces et $b$ celui du dé à six
+faces ; chaque case donne $S=a+b$.}{}
+\begin{center}
+\renewcommand{\arraystretch}{1.4}\setlength{\tabcolsep}{8pt}
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+ & $b=1$ & $b=2$ & $b=3$ & $b=4$ & $b=5$ & $b=6$\\\hline
+$a=1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$\\\hline
+$a=2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$\\\hline
+$a=3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$\\\hline
+$a=4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10$\\\hline
+\end{tabular}
+\end{center}
+\explique{$S$ prend toutes les valeurs entières \res{de $2$ à $10$}.}{de $1+1$ à $4+6$}
+\cas{2)}
+\explique{Équiprobabilité : une probabilité est le nombre de cases favorables divisé par
+$24$. $S=7$ dans $4$ cases, et $S\geq 9$ dans $3$ cases ($9$, $9$ et $10$).}{on compte
+dans le tableau}
+\begin{calculs}
+P(S=7) &= \frac{4}{24} = \res{\frac{1}{6}} &&\\[3pt]
+P(S\geq 9) &= \frac{3}{24} = \res{\frac{1}{8}} &&
+\end{calculs}
+\cas{3)}
+\explique{On compte les cases de chaque valeur :}{une diagonale du tableau par valeur}
+\begin{center}
+\renewcommand{\arraystretch}{1.4}\setlength{\tabcolsep}{7pt}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|}
+\hline
+$k$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10$\\\hline
+nombre de cases & $1$ & $2$ & $3$ & $4$ & $4$ & $4$ & $3$ & $2$ & $1$\\\hline
+\end{tabular}
+\end{center}
+\explique{Les valeurs les plus probables sont \res{$5$, $6$ et $7$}, chacune avec la
+probabilité $\frac{4}{24}=\frac{1}{6}$.}{}
+\end{exo}
+
+\partie{Linéarité de l'espérance}
+
+\begin{exo}[Calculs directs]
+\explique{Pour toutes variables aléatoires $X$ et $Y$ et tous nombres réels $a$, $b$ et
+$c$ : $E(aX+bY+c)=aE(X)+bE(Y)+c$.}{linéarité de l'espérance, sans hypothèse
+d'indépendance}
+\cas{a)}
+\begin{calculs}
+E(A) &= E(X)+E(Y) &&\justif{espérance d'une somme}\\
+E(A) &= 4+(-1{,}5) = \res{2{,}5} &&
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+E(B) &= 3E(X) &&\justif{$E(aX)=aE(X)$}\\
+E(B) &= 3\times 4 = \res{12} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+E(C) &= E(X)-E(Y) &&\justif{$C=X+(-1)\times Y$}\\
+E(C) &= 4-(-1{,}5) = \res{5{,}5} &&
+\end{calculs}
+\cas{d)}
+\begin{calculs}
+E(D) &= 2E(X)+5E(Y)-1 &&\justif{linéarité}\\
+E(D) &= 2\times 4+5\times(-1{,}5)-1 &&\\
+E(D) &= 8-7{,}5-1 = \res{-0{,}5} &&
+\end{calculs}
+\cas{e)}
+\begin{calculs}
+E(F) &= -E(X)+10 &&\justif{$E(aX+b)=aE(X)+b$, avec $a=-1$ et $b=10$}\\
+E(F) &= -4+10 = \res{6} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Des bons d'achat]
+\cas{1)}
+\explique{On note $X$ le montant du bon de $5$\,€ ($X=5$ si le numéro est pair, $X=0$
+sinon) et $Y$ le montant du bon de $10$\,€ ($Y=10$ si le numéro est un multiple de $5$,
+$Y=0$ sinon). Le montant total est \res{$Z=X+Y$}.}{une variable par bon}
+\cas{2)}
+\explique{Entre $1$ et $40$, il y a $20$ numéros pairs et $8$ multiples de $5$ ($5$, $10$,
+\dots, $40$) : $P(X=5)=\frac{20}{40}$, soit $0{,}5$, et $P(Y=10)=\frac{8}{40}$, soit $0{,}2$.}{numéros
+équiprobables}
+\begin{calculs}
+E(X) &= 5\times 0{,}5+0\times 0{,}5 = \res{2{,}5} &&\\
+E(Y) &= 10\times 0{,}2+0\times 0{,}8 = \res{2} &&
+\end{calculs}
+\cas{3)}
+\begin{calculs}
+E(Z) &= E(X)+E(Y) &&\justif{espérance d'une somme}\\
+E(Z) &= 2{,}5+2 = \res{4{,}5} &&
+\end{calculs}
+\explique{Sur un grand nombre de clients, la librairie distribue en moyenne $4{,}50$\,€
+de bons d'achat par client.}{interprétation de l'espérance}
+\cas{4)}
+\explique{Un client gagne $15$\,€ s'il gagne les deux bons : son numéro est pair et
+multiple de $5$, c'est-à-dire multiple de $10$. Il y en a quatre : $10$, $20$, $30$ et
+$40$.}{on compte les numéros favorables}
+\begin{calculs}
+P(Z=15) &= \frac{4}{40} = \res{0{,}1} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Deux temps d'attente]
+\cas{1)}
+\begin{calculs}
+E(X) &= 1\times 0{,}2+3\times 0{,}3+5\times 0{,}3+8\times 0{,}2 &&\justif{somme des $p_{i}x_{i}$}\\
+E(X) &= 0{,}2+0{,}9+1{,}5+1{,}6 = \res{4{,}2} &&\\[3pt]
+E(Y) &= 2\times 0{,}5+4\times 0{,}3+6\times 0{,}2 &&\\
+E(Y) &= 1+1{,}2+1{,}2 = \res{3{,}4} &&
+\end{calculs}
+\cas{2)}
+\begin{calculs}
+E(Z) &= E(X)+E(Y) &&\justif{$Z=X+Y$ ; espérance d'une somme}\\
+E(Z) &= 4{,}2+3{,}4 = \res{7{,}6} &&
+\end{calculs}
+\explique{Sur un grand nombre d'appels, Hugo attend en moyenne $7{,}6$ minutes au total,
+soit $7$ minutes et $36$ secondes.}{$0{,}6\times 60=36$}
+\end{exo}
+
+\begin{exo}[Températures]
+\cas{1)}
+\explique{$M$ est la \res{moyenne des températures de midi et de minuit} ce jour-là.}{la
+moyenne de deux nombres}
+\begin{calculs}
+E(M) &= E\Big(\frac{1}{2}X+\frac{1}{2}Y\Big) &&\\
+E(M) &= \frac{1}{2}E(X)+\frac{1}{2}E(Y) &&\justif{linéarité}\\
+E(M) &= \frac{14+9}{2} = \res{11{,}5} &&\justif{en degrés Celsius}
+\end{calculs}
+\cas{2)}
+\explique{La température à midi, en degrés Fahrenheit, est $X_{F}=1{,}8X+32$.}{on
+applique la conversion à $X$}
+\begin{calculs}
+E(X_{F}) &= 1{,}8E(X)+32 &&\justif{$E(aX+b)=aE(X)+b$}\\
+E(X_{F}) &= 1{,}8\times 14+32 &&\\
+E(X_{F}) &= 25{,}2+32 = \res{57{,}2} &&\justif{en degrés Fahrenheit}
+\end{calculs}
+\end{exo}
+
+\partie{Variance d'une combinaison de variables aléatoires}
+
+\begin{exo}[Calculs directs]
+\explique{On utilise $V(aX+b)=a^{2}V(X)$ et, comme $X$ et $Y$ sont indépendantes,
+$V(X+Y)=V(X)+V(Y)$.}{propriété 2 du cours}
+\cas{a)}
+\begin{calculs}
+V(A) &= V(X)+V(Y) &&\justif{$X$ et $Y$ indépendantes}\\
+V(A) &= 9+4 = \res{13} &&
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+V(B) &= V(X)+V(-Y) &&\justif{$B=X+(-Y)$, et $X$, $-Y$ indépendantes}\\
+V(B) &= V(X)+(-1)^{2}V(Y) &&\\
+V(B) &= 9+4 = \res{13} &&\justif{une variance ne se soustrait jamais}
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+V(C) &= 3^{2}V(X) &&\justif{$V(aX)=a^{2}V(X)$}\\
+V(C) &= 9\times 9 = \res{81} &&
+\end{calculs}
+\cas{d)}
+\begin{calculs}
+V(D) &= (-2)^{2}V(Y) &&\justif{le $+7$ disparaît : il décale sans disperser}\\
+V(D) &= 4\times 4 = \res{16} &&
+\end{calculs}
+\cas{e)}
+\begin{calculs}
+V(F) &= V(2X)+V(3Y) &&\justif{$2X$ et $3Y$ sont indépendantes, comme $X$ et $Y$}\\
+V(F) &= 2^{2}\times 9+3^{2}\times 4 &&\\
+V(F) &= 36+36 = \res{72} &&
+\end{calculs}
+\cas{Écarts-types}
+\begin{calculs}
+\sigma(A) &= \sqrt{13} \approx \res{3{,}61} &&\justif{$\sigma=\sqrt{V}$}\\
+\sigma(X)+\sigma(Y) &= \sqrt{9}+\sqrt{4} = 5 &&
+\end{calculs}
+\explique{$\sigma(A)\neq\sigma(X)+\sigma(Y)$ : les variances s'ajoutent, les écarts-types
+non.}{piège classique}
+\end{exo}
+
+\begin{exo}[Une erreur courante]
+\cas{1)}
+\explique{Jade a utilisé $V(X+Y)=V(X)+V(Y)$, qui \res{n'est vraie que pour deux variables
+indépendantes}. Or $X$ et $X$ ne sont pas indépendantes : elles prennent toujours la
+même valeur.}{connaître l'une, c'est connaître l'autre}
+\cas{2)}
+\begin{calculs}
+V(2X) &= 2^{2}V(X) &&\justif{$V(aX)=a^{2}V(X)$}\\
+V(2X) &= 4\times 6{,}25 = \res{25} &&\\[3pt]
+\sigma(2X) &= \sqrt{25} = \res{5} &&\justif{ou $2\sigma(X)=2\times 2{,}5$}
+\end{calculs}
+\cas{3)}
+\begin{calculs}
+V(X_{1}+X_{2}) &= V(X_{1})+V(X_{2}) &&\justif{$X_{1}$ et $X_{2}$ indépendantes}\\
+V(X_{1}+X_{2}) &= 6{,}25+6{,}25 = \res{12{,}5} &&
+\end{calculs}
+\explique{Jade a calculé en fait $V(X_{1}+X_{2})$ : deux lancers additionnés, et non un
+seul résultat doublé. Doubler un résultat disperse davantage.}{$25>12{,}5$}
+\end{exo}
+
+\begin{exo}[Des soldes]
+\cas{1)}
+\begin{calculs}
+E(X) &= 10\times 0{,}3+15\times 0{,}4+20\times 0{,}2+30\times 0{,}1 &&\justif{somme des $p_{i}x_{i}$}\\
+E(X) &= 3+6+4+3 = \res{16} &&
+\end{calculs}
+\begin{calculs}
+V(X) &= 0{,}3\times(10-16)^{2}+0{,}4\times(15-16)^{2}+0{,}2\times(20-16)^{2}+0{,}1\times(30-16)^{2} &&\justif{définition}\\
+V(X) &= 0{,}3\times 36+0{,}4\times 1+0{,}2\times 16+0{,}1\times 196 &&\\
+V(X) &= 10{,}8+0{,}4+3{,}2+19{,}6 = \res{34} &&\\[3pt]
+\sigma(X) &= \sqrt{34} \approx \res{5{,}83} &&\justif{en euros}
+\end{calculs}
+\cas{2)}
+\explique{Baisser de $20\,\%$, c'est multiplier par $1-0{,}2=0{,}8$ : \res{$Y=0{,}8X$}.}{coefficient
+multiplicateur}
+\begin{calculs}
+E(Y) &= 0{,}8\times E(X) = 0{,}8\times 16 = \res{12{,}8} &&\\
+V(Y) &= 0{,}8^{2}\times V(X) = 0{,}64\times 34 = \res{21{,}76} &&\justif{$V(aX)=a^{2}V(X)$}\\
+\sigma(Y) &= 0{,}8\times\sigma(X) \approx \res{4{,}66} &&\justif{$\sigma(aX)=|a|\,\sigma(X)$}
+\end{calculs}
+\cas{3)}
+\explique{Le prix payé en ligne est $Y+2$, et $\sigma(Y+2)=\sigma(Y)$ : \res{l'écart-type ne
+change pas}. Tous les prix augmentent de $2$\,€, leur dispersion reste la même.}{$V(aX+b)=a^{2}V(X)$,
+avec $a=1$ et $b=2$}
+\end{exo}
+
+\begin{exo}[Une journée en ville]
+\cas{1)}
+\begin{calculs}
+E(X) &= 6\times 0{,}25+10\times 0{,}5+14\times 0{,}25 &&\justif{somme des $p_{i}x_{i}$}\\
+E(X) &= 1{,}5+5+3{,}5 = \res{10} &&\\[3pt]
+V(X) &= 0{,}25\times(6-10)^{2}+0{,}5\times(10-10)^{2}+0{,}25\times(14-10)^{2} &&\justif{définition}\\
+V(X) &= 4+0+4 = \res{8} &&
+\end{calculs}
+\begin{calculs}
+E(Y) &= 30\times 0{,}2+40\times 0{,}5+50\times 0{,}3 &&\\
+E(Y) &= 6+20+15 = \res{41} &&\\[3pt]
+V(Y) &= 0{,}2\times(30-41)^{2}+0{,}5\times(40-41)^{2}+0{,}3\times(50-41)^{2} &&\\
+V(Y) &= 0{,}2\times 121+0{,}5\times 1+0{,}3\times 81 &&\\
+V(Y) &= 24{,}2+0{,}5+24{,}3 = \res{49} &&
+\end{calculs}
+\cas{2)}
+\explique{Les deux amis paient deux entrées au même prix $X$, soit $2X$, puis le repas
+pour deux, $Y$ : \res{$Z=2X+Y$}.}{les deux entrées sont au même prix : $2X$, et non la
+somme de deux prix indépendants}
+\cas{3)}
+\begin{calculs}
+E(Z) &= 2E(X)+E(Y) &&\justif{linéarité}\\
+E(Z) &= 2\times 10+41 = \res{61} &&\\[3pt]
+V(Z) &= V(2X)+V(Y) &&\justif{$2X$ et $Y$ indépendantes}\\
+V(Z) &= 2^{2}\times 8+49 &&\\
+V(Z) &= 32+49 = \res{81} &&\\[3pt]
+\sigma(Z) &= \sqrt{81} = \res{9} &&
+\end{calculs}
+\explique{En moyenne, la journée coûte $61$\,€ aux deux amis, avec un écart-type de
+$9$\,€.}{interprétation}
+\end{exo}
+
+\partie{Échantillon d'une loi}
+
+\begin{exo}[Calcul mental]
+\explique{Pour la somme $S_{n}$ d'un échantillon de taille $n$ :
+$E(S_{n})=nE(X)$, $V(S_{n})=nV(X)$ et $\sigma(S_{n})=\sqrt{n}\,\sigma(X)$.}{propriété 3
+du cours}
+\cas{a)}
+\begin{calculs}
+E(S_{n}) &= 25\times 5 = \res{125} &&\\
+V(S_{n}) &= 25\times 16 = \res{400} &&\\
+\sigma(S_{n}) &= \sqrt{400} = \res{20} &&\justif{ou $\sqrt{25}\times\sqrt{16}=5\times 4$}
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+E(S_{n}) &= 200\times 2 = \res{400} &&\\
+V(S_{n}) &= 200\times 0{,}5 = \res{100} &&\\
+\sigma(S_{n}) &= \sqrt{100} = \res{10} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+E(S_{n}) &= 12\times(-1) = \res{-12} &&\\
+V(S_{n}) &= 12\times 3 = \res{36} &&\\
+\sigma(S_{n}) &= \sqrt{36} = \res{6} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Trente lancers]
+\cas{1)}
+\explique{Le dé est équilibré : \res{$X$ prend les valeurs $1$, $2$, $3$ et $4$, chacune
+avec la probabilité $\frac{1}{4}$}.}{loi équirépartie}
+\cas{2)}
+\begin{calculs}
+E(X) &= \frac{1+2+3+4}{4} = \res{2{,}5} &&\\[3pt]
+V(X) &= \frac{1}{4}\Big((1-2{,}5)^{2}+(2-2{,}5)^{2}+(3-2{,}5)^{2}+(4-2{,}5)^{2}\Big) &&\justif{définition, $p_{i}=\frac{1}{4}$}\\
+V(X) &= \frac{2{,}25+0{,}25+0{,}25+2{,}25}{4} = \frac{5}{4} = \res{1{,}25} &&\\[3pt]
+\sigma(X) &= \sqrt{1{,}25} \approx \res{1{,}12} &&
+\end{calculs}
+\cas{3)}
+\explique{On note $X_{1}$, \dots, $X_{30}$ les résultats des $30$ lancers : ils sont
+indépendants et suivent la loi de $X$. Donc $(X_{1},\dots,X_{30})$ est un échantillon de
+taille $30$ de la loi de $X$, et $S_{30}=X_{1}+\dots+X_{30}$ est sa somme.}{même dé,
+lancers indépendants}
+\begin{calculs}
+E(S_{30}) &= 30\times 2{,}5 = \res{75} &&\justif{$E(S_{n})=nE(X)$}\\
+V(S_{30}) &= 30\times 1{,}25 = \res{37{,}5} &&\justif{$V(S_{n})=nV(X)$}\\
+\sigma(S_{30}) &= \sqrt{37{,}5} \approx \res{6{,}12} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Des avis en ligne]
+\cas{1)}
+\explique{Dix avis : un échantillon de taille \res{$10$}.}{}
+\cas{2)}
+\begin{calculs}
+E(X) &= 1\times 0{,}05+2\times 0{,}1+3\times 0{,}2+4\times 0{,}4+5\times 0{,}25 &&\justif{somme des $p_{i}x_{i}$}\\
+E(X) &= 0{,}05+0{,}2+0{,}6+1{,}6+1{,}25 = \res{3{,}7} &&
+\end{calculs}
+\begin{calculs}
+V(X) &= 0{,}05\times(-2{,}7)^{2}+0{,}1\times(-1{,}7)^{2}+0{,}2\times(-0{,}7)^{2}+0{,}4\times 0{,}3^{2}+0{,}25\times 1{,}3^{2} &&\justif{écarts $x_{i}-3{,}7$}\\
+V(X) &= 0{,}05\times 7{,}29+0{,}1\times 2{,}89+0{,}2\times 0{,}49+0{,}4\times 0{,}09+0{,}25\times 1{,}69 &&\\
+V(X) &= 0{,}364\,5+0{,}289+0{,}098+0{,}036+0{,}422\,5 = \res{1{,}21} &&
+\end{calculs}
+\cas{3)}
+\begin{calculs}
+E(S) &= 10\times 3{,}7 = \res{37} &&\justif{$E(S_{n})=nE(X)$}\\
+V(S) &= 10\times 1{,}21 = \res{12{,}1} &&\justif{$V(S_{n})=nV(X)$}\\
+\sigma(S) &= \sqrt{12{,}1} \approx \res{3{,}48} &&
+\end{calculs}
+\explique{Sur ses dix prochains avis, Noé attribuera en moyenne $37$ étoiles au
+total.}{interprétation}
+\end{exo}
+
+\partie{Application à la loi binomiale}
+
+\begin{exo}[Trois situations]
+\explique{Si $X$ suit la loi binomiale $\mathcal{B}(n\,;p)$ : $E(X)=np$, $V(X)=np(1-p)$ et
+$\sigma(X)=\sqrt{np(1-p)}$.}{théorème 1 du cours}
+\cas{a)}
+\explique{Écouter un titre est une épreuve de Bernoulli, de succès \og titre chanté\fg, de
+probabilité $0{,}75$ ; on la répète $40$ fois de façon identique et indépendante
+(tirages avec remise) ; $X$ compte les succès. Donc $X$ suit la loi binomiale
+\res{$\mathcal{B}(40\,;0{,}75)$}.}{épreuve, schéma, loi}
+\begin{calculs}
+E(X) &= 40\times 0{,}75 = \res{30} &&\\
+V(X) &= 40\times 0{,}75\times 0{,}25 = \res{7{,}5} &&\\
+\sigma(X) &= \sqrt{7{,}5} \approx \res{2{,}74} &&
+\end{calculs}
+\explique{En écoutant $40$ titres, on entend en moyenne $30$ titres chantés.}{interprétation
+de $E(X)$}
+\cas{b)}
+\explique{Un lancer franc est une épreuve de Bernoulli, de succès \og lancer réussi\fg, de
+probabilité $0{,}8$ ; elle est répétée $50$ fois de façon identique et indépendante. Donc
+$X$ suit la loi binomiale \res{$\mathcal{B}(50\,;0{,}8)$}.}{}
+\begin{calculs}
+E(X) &= 50\times 0{,}8 = \res{40} &&\\
+V(X) &= 50\times 0{,}8\times 0{,}2 = \res{8} &&\\
+\sigma(X) &= \sqrt{8} \approx \res{2{,}83} &&
+\end{calculs}
+\explique{Sur $50$ lancers francs, la basketteuse en réussit en moyenne $40$.}{}
+\cas{c)}
+\explique{Un lancer est une épreuve de Bernoulli, de succès \og pile\fg, de probabilité
+$0{,}5$ ; on la répète $200$ fois de façon identique et indépendante. Donc $X$ suit la
+loi binomiale \res{$\mathcal{B}(200\,;0{,}5)$}.}{pièce équilibrée}
+\begin{calculs}
+E(X) &= 200\times 0{,}5 = \res{100} &&\\
+V(X) &= 200\times 0{,}5\times 0{,}5 = \res{50} &&\\
+\sigma(X) &= \sqrt{50} \approx \res{7{,}07} &&
+\end{calculs}
+\explique{Sur $200$ lancers, on obtient en moyenne $100$ \og pile\fg.}{}
+\end{exo}
+
+\begin{exo}[Un magazine]
+\cas{1)}
+\explique{Chaque page est une épreuve de Bernoulli, de succès \og la page contient un
+encart\fg, de probabilité $0{,}25$ ; les $48$ pages sont indépendantes et $X$ compte les
+succès. Donc $X$ suit la loi binomiale \res{$\mathcal{B}(48\,;0{,}25)$}.}{}
+\cas{2)}
+\begin{calculs}
+P(X=12) &= \binom{48}{12}\times 0{,}25^{12}\times 0{,}75^{36} &&\justif{$P(X=k)=\binom{n}{k}p^{k}(1-p)^{n-k}$}\\
+P(X=12) &\approx \res{0{,}132} &&\justif{à la calculatrice}
+\end{calculs}
+\cas{3)}
+\begin{calculs}
+P(X\geq 15) &= 1-P(X\leq 14) &&\justif{événement contraire}\\
+P(X\geq 15) &\approx \res{0{,}200} &&\justif{à la calculatrice, $P(X\leq 14)\approx 0{,}800$}
+\end{calculs}
+\cas{4)}
+\begin{calculs}
+E(X) &= 48\times 0{,}25 = \res{12} &&\justif{$E(X)=np$}\\
+V(X) &= 48\times 0{,}25\times 0{,}75 = 9 &&\justif{$V(X)=np(1-p)$}\\
+\sigma(X) &= \sqrt{9} = \res{3} &&
+\end{calculs}
+\cas{5)}
+\explique{On note $X_{1}$, \dots, $X_{50}$ les nombres de pages avec un encart des $50$
+numéros : c'est un échantillon de taille $50$ de la loi de $X$, de somme
+$T=X_{1}+\dots+X_{50}$.}{numéros indépendants, même loi}
+\begin{calculs}
+E(T) &= 50\times 12 = \res{600} &&\justif{$E(S_{n})=nE(X)$}\\
+V(T) &= 50\times 9 = 450 &&\justif{$V(S_{n})=nV(X)$}\\
+\sigma(T) &= \sqrt{450} \approx \res{21{,}2} &&
+\end{calculs}
+\rem{Autre méthode : $T$ compte les encarts sur $50\times 48=2\,400$ pages indépendantes,
+donc $T$ suit la loi $\mathcal{B}(2\,400\,;0{,}25)$, et on retrouve
+$V(T)=2\,400\times 0{,}25\times 0{,}75=450$.}
+\end{exo}
+
+\begin{exo}[Deux méthodes]
+\cas{1)}
+\explique{À chaque tirage, la boule est verte avec la probabilité $\frac{3}{4}$ ($G_{i}=5$)
+et jaune avec la probabilité $\frac{1}{4}$ ($G_{i}=15$).}{trois boules vertes sur quatre}
+\begin{calculs}
+E(G_{i}) &= 5\times 0{,}75+15\times 0{,}25 = 3{,}75+3{,}75 = \res{7{,}5} &&\\[3pt]
+V(G_{i}) &= 0{,}75\times(5-7{,}5)^{2}+0{,}25\times(15-7{,}5)^{2} &&\justif{définition}\\
+V(G_{i}) &= 0{,}75\times 6{,}25+0{,}25\times 56{,}25 &&\\
+V(G_{i}) &= 4{,}687\,5+14{,}062\,5 = \res{18{,}75} &&
+\end{calculs}
+\explique{Les tirages se font avec remise : $G_{1}$, \dots, $G_{8}$ sont indépendantes et de
+même loi. $G=G_{1}+\dots+G_{8}$ est la somme d'un échantillon de taille $8$.}{}
+\begin{calculs}
+E(G) &= 8\times 7{,}5 = \res{60} &&\\
+V(G) &= 8\times 18{,}75 = \res{150} &&
+\end{calculs}
+\cas{2) a)}
+\explique{Sur $8$ tirages, il y a $Y$ boules jaunes, qui rapportent $15Y$, et $8-Y$ boules
+vertes, qui rapportent $5(8-Y)$.}{}
+\begin{calculs}
+G &= 15Y+5(8-Y) &&\\
+G &= 15Y+40-5Y &&\justif{on développe}\\
+G &= \res{10Y+40} &&
+\end{calculs}
+\cas{2) b)}
+\explique{Un tirage est une épreuve de Bernoulli, de succès \og boule jaune\fg, de
+probabilité $\frac{1}{4}$ ; on la répète $8$ fois de façon identique et indépendante. Donc
+$Y$ suit la loi binomiale \res{$\mathcal{B}(8\,;0{,}25)$}.}{tirages avec remise}
+\begin{calculs}
+E(Y) &= 8\times 0{,}25 = \res{2} &&\\
+V(Y) &= 8\times 0{,}25\times 0{,}75 = \res{1{,}5} &&
+\end{calculs}
+\cas{2) c)}
+\begin{calculs}
+E(G) &= 10E(Y)+40 &&\justif{$E(aY+b)=aE(Y)+b$}\\
+E(G) &= 10\times 2+40 = \res{60} &&\\[3pt]
+V(G) &= 10^{2}\times V(Y) &&\justif{$V(aY+b)=a^{2}V(Y)$}\\
+V(G) &= 100\times 1{,}5 = \res{150} &&
+\end{calculs}
+\explique{On retrouve les résultats de la question 1.}{deux chemins, mêmes résultats}
+\end{exo}
+
+\begin{exo}[Même espérance, même variance ?]
+\cas{1)}
+\explique{Les cinq jetons sont équiprobables : $X$ prend les valeurs $0$, $1$, $2$, $3$ et
+$4$, chacune avec la probabilité $\frac{1}{5}$.}{loi équirépartie}
+\begin{calculs}
+E(X) &= \frac{0+1+2+3+4}{5} = \res{2} &&\\[3pt]
+V(X) &= \frac{1}{5}\Big((0-2)^{2}+(1-2)^{2}+(2-2)^{2}+(3-2)^{2}+(4-2)^{2}\Big) &&\justif{définition}\\
+V(X) &= \frac{4+1+0+1+4}{5} = \res{2} &&
+\end{calculs}
+\cas{2)}
+\explique{Un lancer est une épreuve de Bernoulli, de succès \og pile\fg, de probabilité
+$0{,}5$, répétée $4$ fois de façon identique et indépendante : $Y$ suit la loi binomiale
+\res{$\mathcal{B}(4\,;0{,}5)$}.}{}
+\begin{calculs}
+E(Y) &= 4\times 0{,}5 = \res{2} &&\\
+V(Y) &= 4\times 0{,}5\times 0{,}5 = \res{1} &&
+\end{calculs}
+\cas{3)}
+\explique{Même espérance, mais $V(X)=2$ et $V(Y)=1$ : l'affirmation de Mila est
+\res{fausse}.}{les valeurs de $Y$ sont plus concentrées autour de $2$}
+\rem{Les lois diffèrent aussi : $P(Y=0)=0{,}5^{4}=\frac{1}{16}$, alors que
+$P(X=0)=\frac{1}{5}$.}
+\end{exo}
+
+\partie{Moyenne d'un échantillon}
+
+\begin{exo}[Calcul mental]
+\explique{Pour la moyenne $M_{n}$ d'un échantillon de taille $n$ :
+$E(M_{n})=E(X)$, $V(M_{n})=\frac{V(X)}{n}$ et $\sigma(M_{n})=\frac{\sigma(X)}{\sqrt{n}}$.}{propriété
+5 du cours}
+\cas{a)}
+\begin{calculs}
+E(M_{n}) &= \res{12} &&\\
+V(M_{n}) &= \frac{36}{144} = \res{0{,}25} &&\\
+\sigma(M_{n}) &= \sqrt{0{,}25} = \res{0{,}5} &&\justif{ou $\frac{6}{\sqrt{144}}=\frac{6}{12}$}
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+E(M_{n}) &= \res{0{,}5} &&\\
+V(M_{n}) &= \frac{16}{100} = \res{0{,}16} &&\\
+\sigma(M_{n}) &= \sqrt{0{,}16} = \res{0{,}4} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+E(M_{n}) &= \res{-3} &&\\
+V(M_{n}) &= \frac{50}{200} = \res{0{,}25} &&\\
+\sigma(M_{n}) &= \sqrt{0{,}25} = \res{0{,}5} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Des clémentines]
+\cas{1)}
+\begin{calculs}
+E(X) &= 70\times 0{,}2+72\times 0{,}3+74\times 0{,}3+76\times 0{,}2 &&\justif{somme des $p_{i}x_{i}$}\\
+E(X) &= 14+21{,}6+22{,}2+15{,}2 = \res{73} &&\\[3pt]
+V(X) &= 0{,}2\times(-3)^{2}+0{,}3\times(-1)^{2}+0{,}3\times 1^{2}+0{,}2\times 3^{2} &&\justif{écarts $x_{i}-73$}\\
+V(X) &= 1{,}8+0{,}3+0{,}3+1{,}8 = \res{4{,}2} &&\\[3pt]
+\sigma(X) &= \sqrt{4{,}2} \approx \res{2{,}05} &&\justif{en grammes}
+\end{calculs}
+\cas{2)}
+\explique{$M_{50}$ est la moyenne d'un échantillon de taille $50$ de la loi de $X$.}{}
+\begin{calculs}
+E(M_{50}) &= E(X) = \res{73} &&\\
+V(M_{50}) &= \frac{4{,}2}{50} = \res{0{,}084} &&\\
+\sigma(M_{50}) &= \sqrt{0{,}084} \approx \res{0{,}29} &&\justif{en grammes}
+\end{calculs}
+\explique{La masse moyenne d'une cagette varie beaucoup moins (écart-type d'environ
+$0{,}29$\,g) que la masse d'une clémentine (environ $2{,}05$\,g).}{la moyenne
+\og lisse\fg{} les écarts}
+\end{exo}
+
+\begin{exo}[Le retard du train]
+\cas{1)}
+\explique{On note $p=P(X=6)$. Alors $P(X=0)$ et $P(X=3)$ valent $2p$, et la somme des probabilités vaut
+$1$ :}{il n'y a pas d'autre cas}
+\begin{calculs}
+2p+2p+p &= 1 &&\\
+\iff 5p &= 1 &&\\
+\iff p &= 0{,}2 &&
+\end{calculs}
+\explique{\res{$P(X=0)=0{,}4$, $P(X=3)=0{,}4$ et $P(X=6)=0{,}2$}.}{$2p=0{,}4$}
+\cas{2)}
+\begin{calculs}
+E(X) &= 0\times 0{,}4+3\times 0{,}4+6\times 0{,}2 &&\\
+E(X) &= 1{,}2+1{,}2 = \res{2{,}4} &&\\[3pt]
+V(X) &= 0{,}4\times(0-2{,}4)^{2}+0{,}4\times(3-2{,}4)^{2}+0{,}2\times(6-2{,}4)^{2} &&\justif{définition}\\
+V(X) &= 0{,}4\times 5{,}76+0{,}4\times 0{,}36+0{,}2\times 12{,}96 &&\\
+V(X) &= 2{,}304+0{,}144+2{,}592 = \res{5{,}04} &&\\[3pt]
+\sigma(X) &= \sqrt{5{,}04} \approx \res{2{,}24} &&\justif{en minutes}
+\end{calculs}
+\cas{3)}
+\explique{Les $20$ jours sont indépendants : $M_{20}$ est la moyenne d'un échantillon de
+taille $20$ de la loi de $X$.}{}
+\begin{calculs}
+E(M_{20}) &= E(X) = \res{2{,}4} &&\\
+V(M_{20}) &= \frac{5{,}04}{20} = 0{,}252 &&\\
+\sigma(M_{20}) &= \sqrt{0{,}252} \approx \res{0{,}50} &&\justif{en minutes}
+\end{calculs}
+\cas{4)}
+\explique{Sur $n$ jours, $\sigma(M_{n})=\sqrt{\frac{V(X)}{n}}=\sqrt{\frac{5{,}04}{n}}$. On
+cherche $n$ tel que $\sigma(M_{n})\leq 0{,}2$ :}{$\sigma(M_{n})=\frac{\sigma(X)}{\sqrt{n}}$}
+\begin{calculs}
+\sigma(M_{n}) &\leq 0{,}2 &&\\
+\iff \sqrt{\frac{5{,}04}{n}} &\leq 0{,}2 &&\justif{on remplace par l'expression}\\
+\iff \frac{5{,}04}{n} &\leq 0{,}04 &&\justif{deux membres positifs ; la fonction carré est croissante sur $\intfo{0}{+\infty}$}\\
+\iff 5{,}04 &\leq 0{,}04\,n &&\justif{on multiplie par $n>0$}\\
+\iff n &\geq 126 &&\justif{on divise par $0{,}04>0$}
+\end{calculs}
+\explique{Il faut observer au moins \res{$126$ jours}.}{conclusion}
+\end{exo}
+
+\begin{exo}[La fréquence d'un chiffre]
+\cas{1)}
+\explique{Chaque chiffre est une épreuve de Bernoulli, de succès \og le chiffre est un
+$7$\fg, de probabilité $\frac{1}{10}=0{,}1$ ; les $n$ chiffres sont choisis de façon
+indépendante et $X$ compte les succès. Donc $X$ suit la loi binomiale
+\res{$\mathcal{B}(n\,;0{,}1)$}.}{dix chiffres équiprobables}
+\begin{calculs}
+E(X) &= n\times 0{,}1 = \res{0{,}1\,n} &&\\
+V(X) &= n\times 0{,}1\times 0{,}9 = \res{0{,}09\,n} &&
+\end{calculs}
+\cas{2)}
+\explique{$F=\frac{1}{n}\,X$ : on applique $E(aX)=aE(X)$ et $V(aX)=a^{2}V(X)$ avec
+$a=\frac{1}{n}$.}{$n$ est fixé}
+\begin{calculs}
+E(F) &= \frac{1}{n}\times 0{,}1\,n = \res{0{,}1} &&\\[3pt]
+V(F) &= \frac{1}{n^{2}}\times 0{,}09\,n = \res{\frac{0{,}09}{n}} &&\justif{on simplifie par $n$}
+\end{calculs}
+\cas{3)}
+\explique{$\lim\limits_{n\to+\infty}\frac{0{,}09}{n}=0$ : \res{$V(F)$ tend vers $0$}. Plus la
+suite de chiffres est longue, plus la fréquence des $7$ se resserre autour de
+$0{,}1$.}{quotient d'une constante par une quantité qui tend vers $+\infty$}
+\end{exo}
+
+\partie{Inégalité de Bienaymé-Tchebychev}
+
+\begin{exo}[Appliquer l'inégalité]
+\explique{Inégalité de Bienaymé-Tchebychev : pour tout nombre réel $\delta>0$,
+$P\big(|X-E(X)|\geq\delta\big)\leq\frac{V(X)}{\delta^{2}}$.}{théorème 2 du cours ; ici
+$E(X)=50$ et $V(X)=16$}
+\cas{1)}
+\begin{calculs}
+P\big(|X-50|\geq 8\big) &\leq \frac{16}{8^{2}} &&\justif{$\delta=8$}\\
+P\big(|X-50|\geq 8\big) &\leq \res{0{,}25} &&\justif{$\frac{16}{64}=\frac{1}{4}$}
+\end{calculs}
+\cas{2)}
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+L'intervalle $\intoo{42}{58}$ a pour centre $50$ et pour rayon $8$. Dire que
+$42<X<58$, c'est dire que $X$ est à moins de $8$ de $50$ (en rouge).
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\axecentre{42}{50}{58}{X}{8}
+\end{minipage}
+\begin{calculs}
+42 &< X<58 &&\\
+\iff -8 &< X-50<8 &&\justif{on retire $50$}\\
+\iff |X-50| &< 8 &&\justif{distance de $X$ à $50$}
+\end{calculs}
+\explique{L'événement contraire de $\{|X-50|<8\}$ est $\{|X-50|\geq 8\}$ (en bleu), majoré
+à la question 1.}{on majore d'abord le contraire}
+\begin{calculs}
+P\big(|X-50|<8\big) &= 1-P\big(|X-50|\geq 8\big) &&\justif{$P(\overline{A})=1-P(A)$}\\
+P\big(|X-50|<8\big) &\geq 1-0{,}25 &&\justif{on retire de $1$ un nombre au plus égal à $0{,}25$}\\
+P\big(|X-50|<8\big) &\geq 0{,}75 &&
+\end{calculs}
+\explique{Donc \res{$P(42<X<58)\geq 0{,}75$}.}{conclusion}
+\cas{3)}
+\explique{L'intervalle $\intoo{40}{60}$ a pour centre $50$ et pour rayon $10$ :
+dire que $40<X<60$, c'est dire que $|X-50|<10$.}{même démarche, $\delta=10$}
+\begin{calculs}
+P\big(|X-50|\geq 10\big) &\leq \frac{16}{10^{2}} = 0{,}16 &&\justif{Bienaymé-Tchebychev}\\[3pt]
+P\big(|X-50|<10\big) &= 1-P\big(|X-50|\geq 10\big) &&\justif{événement contraire}\\
+P\big(|X-50|<10\big) &\geq 1-0{,}16 &&\\
+P\big(|X-50|<10\big) &\geq 0{,}84 &&
+\end{calculs}
+\explique{Donc \res{$P(40<X<60)\geq 0{,}84$}.}{}
+\end{exo}
+
+\begin{exo}[En nombre d'écarts-types]
+\cas{1)}
+\explique{Soit $k>0$. Alors $\delta=k\sigma>0$, car $k>0$ et $\sigma>0$ : on applique
+l'inégalité de Bienaymé-Tchebychev avec $\delta=k\sigma$.}{l'hypothèse $\delta>0$ est
+vérifiée}
+\begin{calculs}
+P\big(|X-\mu|\geq k\sigma\big) &\leq \frac{V(X)}{(k\sigma)^{2}} &&\\
+P\big(|X-\mu|\geq k\sigma\big) &\leq \frac{\sigma^{2}}{k^{2}\sigma^{2}} &&\justif{$V(X)=\sigma^{2}$}\\
+P\big(|X-\mu|\geq k\sigma\big) &\leq \res{\frac{1}{k^{2}}} &&\justif{on simplifie par $\sigma^{2}\neq 0$}
+\end{calculs}
+\cas{2)}
+\explique{D'après la question 1, il suffit que $\frac{1}{k^{2}}\leq 0{,}04$ :}{condition
+suffisante}
+\begin{calculs}
+\frac{1}{k^{2}} &\leq 0{,}04 &&\\
+\iff 1 &\leq 0{,}04\,k^{2} &&\justif{on multiplie par $k^{2}>0$}\\
+\iff k^{2} &\geq 25 &&\justif{on divise par $0{,}04>0$}\\
+\iff k &\geq 5 &&\justif{$k>0$ ; la fonction racine carrée est croissante}
+\end{calculs}
+\explique{La valeur \res{$k=5$} convient.}{toute valeur $k\geq 5$ convient aussi}
+\cas{3)}
+\explique{\res{La probabilité qu'une variable aléatoire s'écarte de son espérance d'au moins
+$5$ écarts-types est inférieure ou égale à $0{,}04$}, quelle que soit sa
+loi.}{valable pour toute loi}
+\end{exo}
+
+\begin{exo}[Une roue de loterie]
+\cas{1)}
+\explique{Un tour de roue est une épreuve de Bernoulli, de succès \og secteur gagnant\fg,
+de probabilité $\frac{1}{10}=0{,}1$ ; on la répète $400$ fois de façon identique et
+indépendante ; $X$ compte les succès. Donc $X$ suit la loi binomiale
+\res{$\mathcal{B}(400\,;0{,}1)$}.}{}
+\begin{calculs}
+E(X) &= 400\times 0{,}1 = \res{40} &&\\
+V(X) &= 400\times 0{,}1\times 0{,}9 = \res{36} &&
+\end{calculs}
+\cas{2)}
+\explique{L'inégalité de Bienaymé-Tchebychev, appliquée à $X$, donne, pour tout nombre réel
+$\delta>0$ :}{théorème 2, avec $E(X)=40$ et $V(X)=36$}
+\begin{calculs}
+P\big(|X-40|\geq\delta\big) &\leq \res{\frac{36}{\delta^{2}}} &&\justif{$\frac{V(X)}{\delta^{2}}$}
+\end{calculs}
+\cas{3)}
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+L'intervalle $\intoo{20}{60}$ a pour centre $40$ et pour rayon $20$. Dire que
+$20<X<60$, c'est dire que $X$ est à moins de $20$ de $40$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\axecentre{20}{40}{60}{X}{20}
+\end{minipage}
+\begin{calculs}
+20 &< X<60 &&\\
+\iff -20 &< X-40<20 &&\justif{on retire $40$}\\
+\iff |X-40| &< 20 &&\justif{distance de $X$ à $40$}
+\end{calculs}
+\explique{On majore l'événement contraire $\{|X-40|\geq 20\}$ avec $\delta=20$ :}{on majore
+d'abord le contraire}
+\begin{calculs}
+P\big(|X-40|\geq 20\big) &\leq \frac{36}{20^{2}} = 0{,}09 &&\justif{question 2}\\[3pt]
+P\big(|X-40|<20\big) &= 1-P\big(|X-40|\geq 20\big) &&\justif{$P(\overline{A})=1-P(A)$}\\
+P\big(|X-40|<20\big) &\geq 1-0{,}09 &&\\
+P\big(|X-40|<20\big) &\geq 0{,}91 &&
+\end{calculs}
+\explique{Donc \res{$P(20<X<60)\geq 0{,}91$}.}{conclusion}
+\cas{4)}
+\explique{$X$ prend des valeurs entières : $20<X<60$ signifie $21\leq X\leq 59$.}{bornes
+exclues}
+\begin{calculs}
+P(20<X<60) &= P(X\leq 59)-P(X\leq 20) &&\justif{loi binomiale cumulée}\\
+P(20<X<60) &\approx \res{0{,}999} &&\justif{à la calculatrice}
+\end{calculs}
+\explique{La minoration $0{,}91$ est juste, mais loin de la valeur exacte : l'inégalité de
+Bienaymé-Tchebychev vaut pour toutes les lois, elle est donc souvent
+grossière.}{l'inégalité n'est pas optimale}
+\end{exo}
+
+\begin{exo}[D'après bac 2025, Métropole]
+\cas{1)}
+\begin{calculs}
+E(T) &= E(T_{1})+E(T_{2}) &&\justif{espérance d'une somme}\\
+E(T) &= 40+60 = \res{100} &&
+\end{calculs}
+\explique{En moyenne, une personne venue un week-end attend $100$ minutes au total, soit
+$1$ h $40$ min, avant les accès aux activités.}{interprétation}
+\cas{2)}
+\begin{calculs}
+V(T) &= V(T_{1})+V(T_{2}) &&\justif{$T_{1}$ et $T_{2}$ indépendantes}\\
+V(T) &= 10^{2}+16^{2} &&\justif{$V=\sigma^{2}$}\\
+V(T) &= 100+256 = \res{356} &&
+\end{calculs}
+\cas{3)}
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+L'intervalle $\intoo{60}{140}$ a pour centre $E(T)=100$ et pour rayon $40$ : dire que
+$60<T<140$, c'est dire que $|T-100|<40$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\axecentre{60}{100}{140}{T}{40}
+\end{minipage}
+\begin{calculs}
+P\big(|T-100|\geq 40\big) &\leq \frac{356}{40^{2}} &&\justif{Bienaymé-Tchebychev, $\delta=40$}\\
+P\big(|T-100|\geq 40\big) &\leq 0{,}222\,5 &&\justif{$\frac{356}{1\,600}$}\\[3pt]
+P\big(|T-100|<40\big) &= 1-P\big(|T-100|\geq 40\big) &&\justif{événement contraire}\\
+P\big(|T-100|<40\big) &\geq 1-0{,}222\,5 &&\\
+P\big(|T-100|<40\big) &\geq 0{,}777\,5 &&
+\end{calculs}
+\explique{Or $0{,}777\,5>0{,}77$, donc \res{$P(60<T<140)>0{,}77$} : la probabilité que le
+temps total d'attente soit strictement compris entre $60$ et $140$ minutes est
+supérieure à $0{,}77$.}{conclusion}
+\end{exo}
+
+\begin{exo}[D'après bac 2026, Antilles-Guyane]
+\cas{1) a)}
+\begin{center}
+\renewcommand{\arraystretch}{1.5}\setlength{\tabcolsep}{10pt}
+\begin{tabular}{|c|c|c|c|}
+\hline
+$x_{i}$ & $0$ & $10$ & $16$\\\hline
+$P(X=x_{i})$ & $0{,}2$ & $0{,}05$ & $0{,}75$\\\hline
+\end{tabular}
+\end{center}
+\explique{Vérification : $0{,}2+0{,}05+0{,}75=1$.}{arrêt, ralenti, normal}
+\cas{1) b)}
+\begin{calculs}
+E(X) &= 0\times 0{,}2+10\times 0{,}05+16\times 0{,}75 &&\justif{somme des $p_{i}x_{i}$}\\
+E(X) &= 0+0{,}5+12 = \res{12{,}5} &&\\[3pt]
+V(X) &= 0{,}2\times(0-12{,}5)^{2}+0{,}05\times(10-12{,}5)^{2}+0{,}75\times(16-12{,}5)^{2} &&\justif{définition}\\
+V(X) &= 0{,}2\times 156{,}25+0{,}05\times 6{,}25+0{,}75\times 12{,}25 &&\\
+V(X) &= 31{,}25+0{,}312\,5+9{,}187\,5 = \res{40{,}75} &&
+\end{calculs}
+\cas{2) a)}
+\explique{$(X_{1},\dots,X_{12})$ est un échantillon de taille $12$ de la loi de $X$, de
+somme $S$.}{variables indépendantes et de même loi}
+\begin{calculs}
+E(S) &= 12\times 12{,}5 = \res{150} &&\justif{$E(S_{n})=nE(X)$}\\
+V(S) &= 12\times 40{,}75 = \res{489} &&\justif{$V(S_{n})=nV(X)$}
+\end{calculs}
+\cas{2) b)}
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+L'intervalle $\intoo{100}{200}$ a pour centre $E(S)=150$ et pour rayon $50$ : dire que
+$100<S<200$, c'est dire que $|S-150|<50$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\axecentre{100}{150}{200}{S}{50}
+\end{minipage}
+\begin{calculs}
+P\big(|S-150|\geq 50\big) &\leq \frac{489}{50^{2}} &&\justif{Bienaymé-Tchebychev, $\delta=50$}\\
+P\big(|S-150|\geq 50\big) &\leq 0{,}195\,6 &&\justif{$\frac{489}{2\,500}$}\\[3pt]
+P\big(|S-150|<50\big) &= 1-P\big(|S-150|\geq 50\big) &&\justif{événement contraire}\\
+P\big(|S-150|<50\big) &\geq 1-0{,}195\,6 &&\\
+P\big(|S-150|<50\big) &\geq 0{,}804\,4 &&
+\end{calculs}
+\explique{Or $0{,}804\,4>0{,}80$ : \res{oui}, la probabilité que la production totale
+journalière soit strictement comprise entre $100$ et $200$~GWh est supérieure à
+$0{,}80$.}{conclusion}
+\end{exo}
+
+\partie{Inégalité de concentration et loi des grands nombres}
+
+\begin{exo}[Une taille d'échantillon]
+\explique{Avec $\delta=0{,}5$, l'énoncé donne
+$P\big(|M_{n}-20|\geq 0{,}5\big)\leq\frac{30}{n\times 0{,}5^{2}}=\frac{120}{n}$. Il suffit donc
+que $\frac{120}{n}\leq 0{,}1$ :}{$0{,}5^{2}=0{,}25$ et $\frac{30}{0{,}25}=120$}
+\begin{calculs}
+\frac{120}{n} &\leq 0{,}1 &&\\
+\iff 120 &\leq 0{,}1\,n &&\justif{on multiplie par $n>0$}\\
+\iff n &\geq 1\,200 &&\justif{on divise par $0{,}1>0$}
+\end{calculs}
+\explique{La taille \res{$n=1\,200$} convient : alors
+$P\big(|M_{n}-20|\geq 0{,}5\big)\leq\frac{120}{1\,200}=0{,}1$.}{toute taille plus grande
+convient aussi}
+\end{exo}
+
+\begin{exo}[La proportion de six]
+\cas{1)}
+\explique{$X_{1}+\dots+X_{n}$ compte les $6$ obtenus, donc $M_{n}$ est \res{la proportion
+(fréquence) de $6$ obtenus en $n$ lancers}.}{moyenne de variables qui valent $0$ ou $1$}
+\explique{$X_{1}$ suit la loi de Bernoulli de paramètre $\frac{1}{6}$ :
+\res{$E(X_{1})=\frac{1}{6}$} et \res{$V(X_{1})=\frac{1}{6}\times\frac{5}{6}=\frac{5}{36}$}.}{$E=p$
+et $V=p(1-p)$}
+\cas{2)}
+\explique{Inégalité de concentration, avec $\mu=\frac{1}{6}$, $V(X_{1})=\frac{5}{36}$ et
+$\delta=0{,}05$. Soit $n\in\Ns$.}{théorème 3 du cours :
+$P\big(|M_{n}-\mu|\geq\delta\big)\leq\frac{V(X)}{n\delta^{2}}$}
+\begin{calculs}
+P\left(\left|M_{n}-\frac{1}{6}\right|\geq 0{,}05\right) &\leq \frac{\frac{5}{36}}{n\times 0{,}05^{2}} &&\\
+P\left(\left|M_{n}-\frac{1}{6}\right|\geq 0{,}05\right) &\leq \frac{5}{36\times 0{,}002\,5\,n} &&\justif{$0{,}05^{2}=0{,}002\,5$}\\
+P\left(\left|M_{n}-\frac{1}{6}\right|\geq 0{,}05\right) &\leq \frac{5}{0{,}09\,n} = \res{\frac{500}{9n}} &&\justif{$36\times 0{,}002\,5=0{,}09$ ; on multiplie en haut et en bas par $100$}
+\end{calculs}
+\cas{3)}
+\explique{Il suffit que $\frac{500}{9n}\leq 0{,}1$ :}{condition suffisante}
+\begin{calculs}
+\frac{500}{9n} &\leq 0{,}1 &&\\
+\iff 500 &\leq 0{,}9\,n &&\justif{on multiplie par $9n>0$}\\
+\iff n &\geq \frac{500}{0{,}9} &&\justif{on divise par $0{,}9>0$ ; $\frac{500}{0{,}9}\approx 555{,}6$}
+\end{calculs}
+\explique{$n$ est un entier : le plus petit qui convient est \res{$n=556$}.}{$555$ est trop
+petit}
+\cas{4)}
+\explique{D'après la \res{loi des grands nombres}, pour tout $\delta>0$,
+$\lim\limits_{n\to+\infty}P\big(|M_{n}-\mu|\geq\delta\big)=0$ ; ici,
+\res{$\lim\limits_{n\to+\infty}P\left(\left|M_{n}-\frac{1}{6}\right|\geq 0{,}05\right)=0$}.}{on
+le retrouve aussi avec la question 2 et le théorème des gendarmes}
+\end{exo}
+
+\begin{exo}[D'après bac 2025, Polynésie]
+\cas{1)}
+\explique{$M_{20}$ est \res{l'âge moyen d'apparition des premiers symptômes chez les $20$
+enfants de l'échantillon}.}{moyenne des $20$ âges}
+\cas{2)}
+\explique{$M_{20}$ est la moyenne d'un échantillon de taille $20$ d'une loi d'espérance
+$4$ et de variance $2{,}25$.}{}
+\begin{calculs}
+E(M_{20}) &= \res{4} &&\justif{$E(M_{n})=E(X)$}\\
+V(M_{20}) &= \frac{2{,}25}{20} = \res{0{,}112\,5} &&\justif{$V(M_{n})=\frac{V(X)}{n}$}
+\end{calculs}
+\cas{3)}
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+L'intervalle $\intoo{2}{6}$ a pour centre $4$ et pour rayon $2$ : dire que
+$2<M_{20}<6$, c'est dire que $|M_{20}-4|<2$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\axecentre{2}{4}{6}{M_{20}}{2}
+\end{minipage}
+\begin{calculs}
+P\big(|M_{20}-4|\geq 2\big) &\leq \frac{2{,}25}{20\times 2^{2}} &&\justif{inégalité de concentration, $\delta=2$}\\
+P\big(|M_{20}-4|\geq 2\big) &\leq 0{,}028\,125 &&\justif{$\frac{2{,}25}{80}$}\\[3pt]
+P\big(|M_{20}-4|<2\big) &= 1-P\big(|M_{20}-4|\geq 2\big) &&\justif{événement contraire}\\
+P\big(|M_{20}-4|<2\big) &\geq 1-0{,}028\,125 &&\\
+P\big(|M_{20}-4|<2\big) &\geq 0{,}971\,875 &&
+\end{calculs}
+\explique{Or $0{,}971\,875>0{,}97$, donc \res{$P(2<M_{20}<6)>0{,}97$}. Dans un échantillon
+de $20$ enfants allergiques, l'âge moyen d'apparition des premiers symptômes est
+strictement compris entre $2$ et $6$ ans avec une probabilité supérieure à
+$0{,}97$.}{conclusion, puis interprétation}
+\end{exo}
+
+\begin{exo}[D'après bac 2025, Amérique du Sud]
+\cas{1) a)}
+\explique{Tester une balle est une épreuve de Bernoulli, de succès \og la balle est
+conforme\fg, de probabilité $0{,}85$ ; on la répète $20$ fois de façon identique et
+indépendante (tirage avec remise) ; $X$ compte les succès. Donc $X$ suit la loi
+binomiale \res{$\mathcal{B}(20\,;0{,}85)$}.}{épreuve, schéma, loi}
+\cas{1) b)}
+\begin{calculs}
+P(X\leq 18) &\approx \res{0{,}824} &&\justif{à la calculatrice}
+\end{calculs}
+\rem{Sans la fonction cumulée, on calcule $1-P(X=19)-P(X=20)$, avec
+$P(X=20)\approx 0{,}039$ et $P(X=19)\approx 0{,}137$ (formule $\binom{n}{k}p^{k}(1-p)^{n-k}$).}
+\cas{1) c)}
+\explique{\og Au moins deux balles non conformes\fg{} signifie \og au plus $18$ balles
+conformes\fg, soit $X\leq 18$. La probabilité vaut \res{$P(X\leq 18)\approx 0{,}824$}.}{$20-2=18$}
+\cas{1) d)}
+\begin{calculs}
+E(X) &= 20\times 0{,}85 = \res{17} &&\justif{$E(X)=np$}
+\end{calculs}
+\cas{2) a)}
+\explique{Chaque $X_{i}$ suit la loi de Bernoulli de paramètre $0{,}85$, donc $E(X_{i})=0{,}85$ et
+$V(X_{i})=0{,}85\times 0{,}15=0{,}127\,5$.}{$E=p$ et $V=p(1-p)$}
+\begin{calculs}
+E(M_{n}) &= \res{0{,}85} &&\justif{$E(M_{n})=E(X_{1})$}\\
+V(M_{n}) &= \res{\frac{0{,}127\,5}{n}} &&\justif{$V(M_{n})=\frac{V(X_{1})}{n}$}
+\end{calculs}
+\cas{2) b)}
+\explique{Inégalité de Bienaymé-Tchebychev : pour toute variable aléatoire $Y$ et tout
+nombre réel $\delta>0$, $P\big(|Y-E(Y)|\geq\delta\big)\leq\frac{V(Y)}{\delta^{2}}$.}{le
+rappel demandé ; on l'applique à $M_{n}$}
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+Soit $n\in\Ns$. L'intervalle $\intoo{0{,}75}{0{,}95}$ a pour centre $0{,}85$ et pour rayon
+$0{,}1$ : dire que $0{,}75<M_{n}<0{,}95$, c'est dire que $|M_{n}-0{,}85|<0{,}1$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\axecentre{0{,}75}{0{,}85}{0{,}95}{M_{n}}{0{,}1}
+\end{minipage}
+\begin{calculs}
+P\big(|M_{n}-0{,}85|\geq 0{,}1\big) &\leq \frac{0{,}127\,5}{n\times 0{,}1^{2}} &&\justif{$\delta=0{,}1$}\\
+P\big(|M_{n}-0{,}85|\geq 0{,}1\big) &\leq \frac{12{,}75}{n} &&\justif{$\frac{0{,}127\,5}{0{,}01}=12{,}75$}\\[3pt]
+P\big(|M_{n}-0{,}85|<0{,}1\big) &= 1-P\big(|M_{n}-0{,}85|\geq 0{,}1\big) &&\justif{événement contraire}\\
+P\big(|M_{n}-0{,}85|<0{,}1\big) &\geq 1-\frac{12{,}75}{n} &&
+\end{calculs}
+\explique{Donc, pour tout $n\in\Ns$, \res{$P(0{,}75<M_{n}<0{,}95)\geq 1-\frac{12{,}75}{n}$}.}{conclusion}
+\cas{2) c)}
+\explique{Il suffit que $1-\frac{12{,}75}{n}>0{,}9$ :}{condition suffisante}
+\begin{calculs}
+1-\frac{12{,}75}{n} &> 0{,}9 &&\\
+\iff \frac{12{,}75}{n} &< 0{,}1 &&\justif{on retire $1$, puis on multiplie par $-1$ : l'ordre change}\\
+\iff 12{,}75 &< 0{,}1\,n &&\justif{on multiplie par $n>0$}\\
+\iff n &> 127{,}5 &&\justif{on divise par $0{,}1>0$}
+\end{calculs}
+\explique{L'entier \res{$n=128$} convient : pour un échantillon de $128$ balles, la
+proportion de balles conformes est dans $\intoo{0{,}75}{0{,}95}$ avec une probabilité
+supérieure à $0{,}9$.}{tout entier $n\geq 128$ convient aussi}
+\end{exo}
+
+\partie{Exercices type bac}
+
+\begin{exo}[D'après bac 2026, Métropole]
+\textbf{Partie A}
+\cas{1. a)}
+\explique{\og $75\,\%$ des familles réservent une cabine\fg : \res{$P(C)=0{,}75$}.}{une
+proportion de la population est une probabilité}
+\cas{1. b)}
+\explique{\res{$P(V)=0{,}3$ et $P(\overline{V})=0{,}7$ ; $P_{V}(C)=0{,}8$ et
+$P_{V}(\overline{C})=0{,}2$}.}{\og parmi ces dernières\fg{} : sachant $V$ ; somme $1$ à
+chaque nœud}
+\begin{center}
+\begin{tikzpicture}
+  \arbfeuilles{}{}{}{}
+  \arbre{V}{C}{0{,}3}{0{,}7}{0{,}8}{0{,}2}{\dots}{\dots}
+\end{tikzpicture}
+\end{center}
+\cas{2.}
+\begin{calculs}
+P(V\cap C) &= P(V)\times P_{V}(C) &&\justif{règle du chemin}\\
+P(V\cap C) &= 0{,}3\times 0{,}8 = \res{0{,}24} &&
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+P_{C}(V) &= \frac{P(V\cap C)}{P(C)} &&\justif{définition}\\
+P_{C}(V) &= \frac{0{,}24}{0{,}75} = \res{0{,}32} &&
+\end{calculs}
+\cas{4.}
+\begin{calculs}
+P(\overline{V}\cap C) &= P(C)-P(V\cap C) &&\justif{probabilités totales : $P(C)=P(V\cap C)+P(\overline{V}\cap C)$}\\
+P(\overline{V}\cap C) &= 0{,}75-0{,}24 = 0{,}51 &&\\[3pt]
+P_{\overline{V}}(C) &= \frac{P(\overline{V}\cap C)}{P(\overline{V})} &&\\
+P_{\overline{V}}(C) &= \frac{0{,}51}{0{,}7} \approx \res{0{,}73} &&
+\end{calculs}
+\explique{Parmi les familles qui ne réservent pas d'emplacement pour un véhicule, environ
+$73\,\%$ réservent une cabine.}{interprétation}
+
+\smallskip
+\textbf{Partie B}
+\cas{1.}
+\begin{calculs}
+E(X) &= 0\times 0{,}19+70\times 0{,}06+100\times 0{,}51+170\times 0{,}24 &&\justif{somme des $p_{i}x_{i}$}\\
+E(X) &= 0+4{,}2+51+40{,}8 = \res{96} &&
+\end{calculs}
+\begin{calculs}
+V(X) &= 0{,}19\times(0-96)^{2}+0{,}06\times(70-96)^{2}+0{,}51\times(100-96)^{2}+0{,}24\times(170-96)^{2} &&\\
+V(X) &= 0{,}19\times 9\,216+0{,}06\times 676+0{,}51\times 16+0{,}24\times 5\,476 &&\justif{définition}\\
+V(X) &= 1\,751{,}04+40{,}56+8{,}16+1\,314{,}24 = \res{3\,114} &&
+\end{calculs}
+\cas{2. a)}
+\explique{Le montant avant réduction est $X+Y$ ; une remise de $40\,\%$ revient à
+multiplier par $1-0{,}4=0{,}6$ : \res{$Z=0{,}6(X+Y)$}.}{coefficient multiplicateur}
+\cas{2. b)}
+\begin{calculs}
+E(Z) &= 0{,}6\big(E(X)+E(Y)\big) &&\justif{linéarité}\\
+E(Z) &= 0{,}6\times(96+104) = 0{,}6\times 200 = \res{120} &&\\[3pt]
+V(Z) &= 0{,}6^{2}\times V(X+Y) &&\justif{$V(aX)=a^{2}V(X)$}\\
+V(Z) &= 0{,}36\times\big(V(X)+V(Y)\big) &&\justif{$X$ et $Y$ indépendantes}\\
+V(Z) &= 0{,}36\times(3\,114+1\,686) = 0{,}36\times 4\,800 = \res{1\,728} &&
+\end{calculs}
+\cas{3. a)}
+\explique{$M_{n}$ est la moyenne d'un échantillon de taille $n$ de la loi de $Z$.}{}
+\begin{calculs}
+E(M_{n}) &= E(Z) = \res{120} &&\justif{$E(M_{n})=E(Z)$}\\
+V(M_{n}) &= \frac{V(Z)}{n} = \res{\frac{1\,728}{n}} &&
+\end{calculs}
+\cas{3. b)}
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+L'intervalle $\intoo{114}{126}$ a pour centre $E(M_{n})=120$ et pour rayon $6$ : dire que
+$114<M_{n}<126$, c'est dire que $|M_{n}-120|<6$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\axecentre{114}{120}{126}{M_{n}}{6}
+\end{minipage}
+\begin{calculs}
+P\big(|M_{n}-120|\geq 6\big) &\leq \frac{1\,728}{n\times 6^{2}} &&\justif{Bienaymé-Tchebychev appliquée à $M_{n}$, $\delta=6$}\\
+P\big(|M_{n}-120|\geq 6\big) &\leq \frac{48}{n} &&\justif{$\frac{1\,728}{36}=48$}\\[3pt]
+P\big(|M_{n}-120|<6\big) &= 1-P\big(|M_{n}-120|\geq 6\big) &&\justif{événement contraire}\\
+P\big(|M_{n}-120|<6\big) &\geq 1-\frac{48}{n} &&
+\end{calculs}
+\explique{Il suffit que $1-\frac{48}{n}\geq 0{,}85$ :}{condition suffisante}
+\begin{calculs}
+1-\frac{48}{n} &\geq 0{,}85 &&\\
+\iff \frac{48}{n} &\leq 0{,}15 &&\justif{on retire $1$, puis on multiplie par $-1$ : l'ordre change}\\
+\iff 48 &\leq 0{,}15\,n &&\justif{on multiplie par $n>0$}\\
+\iff n &\geq 320 &&\justif{on divise par $0{,}15>0$}
+\end{calculs}
+\explique{Le plus petit entier est \res{$n=320$} : dans un échantillon d'au moins $320$
+familles, le montant moyen payé est strictement compris entre $114$ et $126$\,€ avec une
+probabilité d'au moins $0{,}85$.}{interprétation}
+\end{exo}
+
+\begin{exo}[D'après bac 2025, Centres étrangers]
+\textbf{Partie A}
+\cas{1.}
+\explique{$P(T)=0{,}1$ ; $P_{T}(E)=0{,}3$ ; $P_{\overline{T}}(\overline{E})=0{,}85$, donc
+$P_{\overline{T}}(E)=0{,}15$.}{\og dans $85\,\%$ des cas, il n'y a pas d'erreur\fg :
+sachant $\overline{T}$}
+\begin{center}
+\begin{tikzpicture}
+  \arbfeuilles{0{,}03}{0{,}07}{0{,}135}{0{,}765}
+  \arbre{T}{E}{0{,}1}{0{,}9}{0{,}3}{0{,}7}{0{,}15}{0{,}85}
+\end{tikzpicture}
+\end{center}
+\begin{calculs}
+P(\overline{T}\cap E) &= P(\overline{T})\times P_{\overline{T}}(E) &&\justif{règle du chemin}\\
+P(\overline{T}\cap E) &= 0{,}9\times 0{,}15 = \res{0{,}135} &&
+\end{calculs}
+\cas{2.}
+\begin{calculs}
+P(E) &= P(T\cap E)+P(\overline{T}\cap E) &&\justif{probabilités totales}\\
+P(E) &= 0{,}1\times 0{,}3+0{,}135 &&\\
+P(E) &= 0{,}03+0{,}135 = \res{0{,}165} &&
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+P_{E}(T) &= \frac{P(T\cap E)}{P(E)} &&\justif{définition}\\
+P_{E}(T) &= \frac{0{,}03}{0{,}165} \approx \res{0{,}18} &&
+\end{calculs}
+
+\smallskip
+\textbf{Partie B}
+\cas{1.}
+\explique{$X$ suit la loi binomiale de paramètres $n=15$ et $p=0{,}165$ :
+\res{$\mathcal{B}(15\,;0{,}165)$}.}{$15$ contrôles indépendants, succès \og erreur
+détectée\fg}
+\cas{2.}
+\begin{calculs}
+P(X=5) &= \binom{15}{5}\times 0{,}165^{5}\times 0{,}835^{10} &&\justif{$\binom{15}{5}=3\,003$}\\
+P(X=5) &\approx \res{0{,}06} &&\justif{à la calculatrice}
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+P(X\geq 1) &= 1-P(X=0) &&\justif{événement contraire}\\
+P(X\geq 1) &= 1-0{,}835^{15} &&\justif{$P(X=0)=(1-p)^{n}$}\\
+P(X\geq 1) &\approx \res{0{,}93} &&
+\end{calculs}
+\cas{4.}
+\explique{Avec $n$ contrôles, de même, la probabilité qu'au moins une erreur soit détectée
+vaut $1-0{,}835^{n}$. On cherche $n$ tel que $1-0{,}835^{n}>0{,}99$ :}{même raisonnement
+qu'à la question 3}
+\begin{calculs}
+1-0{,}835^{n} &> 0{,}99 &&\\
+\iff 0{,}835^{n} &< 0{,}01 &&\justif{on retire $1$, puis on multiplie par $-1$ : l'ordre change}\\
+\iff n\ln(0{,}835) &< \ln(0{,}01) &&\justif{$\ln$ est strictement croissante ; $\ln(a^{n})=n\ln(a)$}\\
+\iff n &> \frac{\ln(0{,}01)}{\ln(0{,}835)} &&\justif{on divise par $\ln(0{,}835)<0$ : l'ordre change}
+\end{calculs}
+\explique{$\frac{\ln(0{,}01)}{\ln(0{,}835)}\approx 25{,}5$ : la caisse doit déclencher au
+moins \res{$26$ contrôles} par jour.}{vérification : $0{,}835^{25}\approx 0{,}011$ et
+$0{,}835^{26}\approx 0{,}009$}
+
+\smallskip
+\textbf{Partie C}
+\cas{1.}
+\begin{calculs}
+E(X_{1}) &= 20\times 0{,}165 = \res{3{,}3} &&\justif{$E=np$}\\
+V(X_{1}) &= 20\times 0{,}165\times 0{,}835 = \res{2{,}755\,5} &&\justif{$V=np(1-p)$}
+\end{calculs}
+\cas{2.}
+\begin{calculs}
+E(S) &= E(X_{1})+E(X_{2})+E(X_{3}) = 3\times 3{,}3 = \res{9{,}9} &&\justif{même loi}\\
+V(S) &= V(X_{1})+V(X_{2})+V(X_{3}) = 3\times 2{,}755\,5 = \res{8{,}266\,5} &&\justif{variables indépendantes}
+\end{calculs}
+\cas{3.}
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+Avec $10$ comme valeur de $E(S)$, l'intervalle $\intoo{6}{14}$ a pour centre $10$ et pour
+rayon $4$ : dire que $6<S<14$, c'est dire que $|S-10|<4$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\axecentre{6}{10}{14}{S}{4}
+\end{minipage}
+\begin{calculs}
+P\big(|S-10|\geq 4\big) &\leq \frac{8{,}266\,5}{4^{2}} &&\justif{Bienaymé-Tchebychev, $\delta=4$}\\[3pt]
+P\big(|S-10|<4\big) &= 1-P\big(|S-10|\geq 4\big) &&\justif{événement contraire}\\
+P\big(|S-10|<4\big) &\geq 1-\frac{8{,}266\,5}{16} &&
+\end{calculs}
+\explique{Or $1-\frac{8{,}266\,5}{16}\approx 0{,}483>0{,}48$ : \res{la probabilité que le nombre total d'erreurs soit
+strictement compris entre $6$ et $14$ est supérieure à $0{,}48$}.}{conclusion}
+\rem{Avec la valeur exacte $E(S)=9{,}9$, l'intervalle $\intoo{6}{14}$ ne serait plus
+centré : c'est pourquoi l'énoncé impose $10$.}
+\end{exo}
+
+\begin{exo}[D'après bac 2025, Asie]
+\textbf{Partie A}
+\cas{1.}
+\explique{\res{$P(F)=0{,}95$} et \res{$P_{F}(S)=0{,}98$}.}{\og parmi les jouets qui
+réussissent le test de fabrication\fg{} : sachant $F$}
+\cas{2. a)}
+\explique{\og $1\,\%$ des jouets ne réussissent aucun des deux tests\fg{} donne
+$P(\overline{F}\cap\overline{S})=0{,}01$, la probabilité d'un bout de chemin. On complète
+\res{$P(\overline{F})=0{,}05$ et $P_{F}(\overline{S})=0{,}02$}.}{somme $1$ à chaque nœud ;
+les branches issues de $\overline{F}$ viennent à la question b}
+\begin{center}
+\begin{tikzpicture}
+  \arbfeuilles{}{}{}{0{,}01}
+  \arbre{F}{S}{0{,}95}{0{,}05}{0{,}98}{0{,}02}{\dots}{\dots}
+\end{tikzpicture}
+\end{center}
+\cas{2. b)}
+\begin{calculs}
+P_{\overline{F}}(\overline{S}) &= \frac{P(\overline{F}\cap\overline{S})}{P(\overline{F})} &&\justif{définition}\\
+P_{\overline{F}}(\overline{S}) &= \frac{0{,}01}{0{,}05} = \res{0{,}2} &&
+\end{calculs}
+\explique{On complète l'arbre : $P_{\overline{F}}(S)=1-0{,}2=0{,}8$.}{règle du nœud}
+\cas{3.}
+\begin{calculs}
+P(F\cap S) &= P(F)\times P_{F}(S) &&\justif{règle du chemin}\\
+P(F\cap S) &= 0{,}95\times 0{,}98 = \res{0{,}931} &&
+\end{calculs}
+\cas{4.}
+\begin{calculs}
+P(S) &= P(F\cap S)+P(\overline{F}\cap S) &&\justif{probabilités totales}\\
+P(S) &= 0{,}931+0{,}05\times 0{,}8 &&\\
+P(S) &= 0{,}931+0{,}04 = 0{,}971 &&\\
+P(S) &\approx \res{0{,}97} &&\justif{au centième}
+\end{calculs}
+\cas{5.}
+\begin{calculs}
+P_{S}(F) &= \frac{P(F\cap S)}{P(S)} &&\justif{définition}\\
+P_{S}(F) &= \frac{0{,}931}{0{,}971} \approx \res{0{,}96} &&
+\end{calculs}
+
+\smallskip
+\textbf{Partie B}
+\cas{1.}
+\begin{calculs}
+E(S_{n}) &= n\times 0{,}95 = \res{0{,}95\,n} &&\justif{$E=np$}\\
+V(S_{n}) &= n\times 0{,}95\times 0{,}05 = \res{0{,}047\,5\,n} &&\justif{$V=np(1-p)$}
+\end{calculs}
+\cas{2. a)}
+\begin{calculs}
+P(S_{150}=145) &= \binom{150}{145}\times 0{,}95^{145}\times 0{,}05^{5} &&\\
+P(S_{150}=145) &\approx \res{0{,}109} &&\justif{à la calculatrice}
+\end{calculs}
+\explique{La probabilité qu'exactement $145$ jouets d'un lot de $150$ réussissent le test
+de fabrication est d'environ $0{,}109$.}{interprétation}
+\cas{2. b)}
+\explique{$94\,\%$ de $150$ vaut $0{,}94\times 150=141$ : on cherche $P(S_{150}\geq 141)$.}{}
+\begin{calculs}
+P(S_{150}\geq 141) &= 1-P(S_{150}\leq 140) &&\justif{événement contraire}\\
+P(S_{150}\geq 141) &\approx \res{0{,}781} &&\justif{à la calculatrice}
+\end{calculs}
+\cas{3. a)}
+\explique{$F_{n}=\frac{1}{n}\,S_{n}$ : on applique $E(aX)=aE(X)$ et $V(aX)=a^{2}V(X)$ avec
+$a=\frac{1}{n}$.}{}
+\begin{calculs}
+E(F_{n}) &= \frac{1}{n}\times 0{,}95\,n = \res{0{,}95} &&\\[3pt]
+V(F_{n}) &= \frac{1}{n^{2}}\times 0{,}047\,5\,n = \res{\frac{0{,}047\,5}{n}} &&
+\end{calculs}
+\cas{3. b)}
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+L'intervalle $\intoo{0{,}93}{0{,}97}$ a pour centre $0{,}95$ et pour rayon $0{,}02$ :
+l'événement $I$ est $\{|F_{n}-0{,}95|<0{,}02\}$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\axecentre{0{,}93}{0{,}95}{0{,}97}{F_{n}}{0{,}02}
+\end{minipage}
+\begin{calculs}
+P\big(|F_{n}-0{,}95|\geq 0{,}02\big) &\leq \frac{0{,}047\,5}{n\times 0{,}02^{2}} &&\justif{Bienaymé-Tchebychev appliquée à $F_{n}$, $\delta=0{,}02$}\\
+P\big(|F_{n}-0{,}95|\geq 0{,}02\big) &\leq \frac{118{,}75}{n} &&\justif{$\frac{0{,}047\,5}{0{,}000\,4}=118{,}75$}\\[3pt]
+P(I) &= 1-P\big(|F_{n}-0{,}95|\geq 0{,}02\big) &&\justif{événement contraire}\\
+P(I) &\geq 1-\frac{118{,}75}{n} &&
+\end{calculs}
+\explique{Il suffit que $1-\frac{118{,}75}{n}\geq 0{,}96$ :}{condition suffisante}
+\begin{calculs}
+1-\frac{118{,}75}{n} &\geq 0{,}96 &&\\
+\iff \frac{118{,}75}{n} &\leq 0{,}04 &&\justif{on retire $1$, puis on multiplie par $-1$ : l'ordre change}\\
+\iff 118{,}75 &\leq 0{,}04\,n &&\justif{on multiplie par $n>0$}\\
+\iff n &\geq 2\,968{,}75 &&\justif{on divise par $0{,}04>0$}
+\end{calculs}
+\explique{À partir d'un lot de \res{$n=2\,969$} jouets, $P(I)\geq 0{,}96$.}{$n$ est un
+entier}
+\end{exo}
+
+\end{document}
