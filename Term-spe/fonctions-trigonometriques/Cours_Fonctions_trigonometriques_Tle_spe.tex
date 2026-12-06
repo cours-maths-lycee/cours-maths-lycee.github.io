@@ -1,0 +1,1365 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.2}
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\ifeleve
+\elevefalse
+
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\newcommand{\res}[1]{#1}
+\geometry{top=2cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage{tkz-tab}
+
+\newcounter{partiecours}
+\renewcommand{\thepartiecours}{\Roman{partiecours}}
+\newcommand{\partiecours}[1]{%
+  \refstepcounter{partiecours}%
+  \Needspace*{8\baselineskip}%
+  \bigskip
+  \noindent\begin{tcolorbox}[enhanced,colback=coulPart,colframe=coulPart,
+      boxrule=0pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+      before skip=6pt,after skip=10pt]
+    \color{white}\bfseries\large \thepartiecours{} --- #1%
+    \signet[partie-\arabic{partiecours}]{1}{\thepartiecours{} --- #1}
+  \end{tcolorbox}%
+  \addcontentsline{toc}{section}{\thepartiecours{} --- #1}%
+}
+
+\newtcolorbox{boitecours}[3][]{%
+  enhanced,breakable,
+  colback=white,colframe=#2,coltitle=white,
+  fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=#2,arc=2pt,boxrule=0pt},
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  title={#3},#1}
+
+\newcounter{methode}
+\newenvironment{definitionbox}[1][Définition]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulDef}{#1}}{\end{boitecours}}
+\newenvironment{proprietebox}[1][Propriété]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulProp}{#1}}{\end{boitecours}}
+\newenvironment{methodebox}[1][Méthode]{\stepcounter{methode}%
+  \begin{boitecours}[phantom={\signet[methode-\arabic{methode}]{2}{#1}}]{coulMeth}{#1}}%
+  {\end{boitecours}}
+
+\newcommand{\etape}[1]{\par\smallskip\textbf{\color{coulMeth}#1}\par\nobreak\smallskip}
+\newcommand{\enonce}[1]{\emph{#1}\par\smallskip}
+\newcommand{\reponse}[1]{\par\smallskip
+  {\footnotesize\itshape\color{black!55}Réponses : #1}}
+\newcommand{\demo}[1]{\textbf{\color{coulMeth}Démonstration.} #1}
+\newcommand{\afaire}[1]{%
+  \par\smallskip
+  \noindent{\small\color{coulExo}$\blacktriangleright$\ \textbf{À faire :}
+    fiche d'exercices du chapitre, #1.}\par\smallskip}
+
+\newenvironment{calculs}{\setlength{\jot}{5pt}\@fleqntrue\@mathmargin\retraitcalculs
+  \setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}%
+  \setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}%
+  \csname alignat*\endcsname{2}}%
+  {\csname endalignat*\endcsname}
+\newcommand{\rem}[1]{\text{\small\itshape\color{black!60}#1}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.57\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.40\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\calc}[1]{\par\smallskip\textbf{\color{coulExo}#1}\par\nobreak}
+
+\newtcolorbox{remarquebox}[1][Remarque]{%
+  enhanced,breakable,colback=white,colframe=coulRem,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulRem}#1}\par\smallskip}}
+
+\newtcolorbox{demobox}[1][Démonstration]{%
+  enhanced,breakable,colback=white,colframe=coulProp,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulProp}#1}\par\smallskip}}
+
+\newtcolorbox{exemplebox}[1][Exemple]{%
+  enhanced,breakable,colback=white,colframe=coulEx,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulEx}#1}\par\smallskip}}
+
+\pgfplotsset{
+  repere/.style={
+    axis lines=middle,
+    axis line style={-{Stealth[length=2.4mm]},thick},
+    every axis x label/.style={at={(ticklabel* cs:1.0)},anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1.0)},anchor=south},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    major grid style={grille},
+    minor tick num=0,
+    tick align=inside,
+    clip mode=individual,
+  },
+}
+\tikzset{
+  courbe/.style={coulCourbe,line width=1.1pt,smooth},
+  courbeB/.style={coulCourbeB,line width=1.1pt,smooth},
+  courbeC/.style={coulCourbeC,line width=1.1pt,smooth},
+}
+
+\newlist{etapes}{enumerate}{1}
+\setlist[etapes]{label=\textbf{\arabic*.},leftmargin=*,itemsep=1pt,topsep=2pt}
+
+\newlist{expressions}{enumerate}{1}
+\setlist[expressions]{label={\Alph*\ $=$},leftmargin=*,itemsep=3pt,topsep=3pt}
+
+\newcounter{exo}
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\newtcolorbox{exercice}[1][]{%
+  enhanced,breakable,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt},
+  phantom={\signet{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+  \newenvironment{correction}{\par}{\par}
+  \newcommand{\autableau}{}
+  \newcommand{\etapeexemples}{\etape{Exemples corrigés}}
+  \newcommand{\etapetableau}[1]{\etape{#1}}
+  \newenvironment{exempletableau}[1][Exemple]%
+    {\begin{exemplebox}[#1]}{\end{exemplebox}}
+
+\RequirePackage{comment}
+\excludecomment{correctionavj}
+
+\newcommand{\coursEntete}{}
+\newcommand{\coursNiveau}{}
+\newcommand{\coursTitre}{}
+\newcommand{\coursSurTitre}{}
+\newcommand{\coursSousTitre}{}
+
+\newcommand{\enteteCours}[1]{\renewcommand{\coursEntete}{#1}}
+\newcommand{\chapitrecours}[2]{\enteteCours{Chapitre #1 --- #2}}
+\newcommand{\niveaucours}[1]{\renewcommand{\coursNiveau}{#1}}
+\newcommand{\titrecours}[3][]{%
+  \renewcommand{\coursTitre}{#2}%
+  \renewcommand{\coursSurTitre}{#1}%
+  \renewcommand{\coursSousTitre}{#3}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{coulPart}\textbf{\coursEntete}}
+\fancyhead[R]{\footnotesize\color{coulPart}\textbf{\coursNiveau}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}
+
+\setlength{\parskip}{2pt}
+
+\newcommand{\lycee@mentioneleve}{\\[2pt]{\small\itshape Version élève}}
+\AtBeginDocument{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.72\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.6pt,arc=3pt,halign=center,top=10pt,bottom=10pt]
+      \hyphenpenalty=10000\exhyphenpenalty=10000
+      \ifx\coursSurTitre\empty
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[4pt]
+      \else
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[3pt]
+        {\Large\bfseries\color{coulPart} \coursSurTitre}\\[5pt]
+      \fi
+      {\normalsize \coursSousTitre}%
+      
+    \end{tcolorbox}
+  \end{center}%
+}
+
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+
+\usetikzlibrary{decorations.text}
+\definecolor{lycee@metal}{HTML}{1F4E79}
+\definecolor{lycee@manche}{HTML}{8A5A2B}
+\definecolor{lycee@etincelle}{HTML}{F28C28}
+\newcommand{\lycee@pluriel}[2]{#1 #2\ifnum#1>1 s\fi}
+\newcommand{\lycee@sceau}{%
+  \edef\lycee@bas{\lycee@pluriel{\lyceerelectures}{relecture} et
+    \lycee@pluriel{\lyceerodages}{rodage}}%
+  \begin{tikzpicture}[line join=round]
+    \fill[coulPart!10,draw=coulPart,line width=.8pt] (0:2.2)
+      \foreach \i in {1,...,71}{ -- (\i*5:{isodd(\i)?2.1:2.2}) } -- cycle;
+    \draw[coulPart,line width=1.2pt] (0,0) circle (1.93);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.85);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.2);
+    \path[decorate,decoration={text along path,text align=center,
+        text={|\fontsize{9.5}{11}\selectfont\bfseries\color{coulPart}|TEST{\'E} AVEC MES {\'E}L{\`E}VES}}]
+      (180:1.45) arc (180:0:1.45);
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8.5}{10}\noexpand\selectfont\noexpand\color{coulPart}|\lycee@bas}}]
+      (195:1.68) arc (195:345:1.68);
+    \begin{scope}[x=.25mm,y=-.25mm]
+      \begin{scope}[shift={(-32,-40)}]%
+        \fill[lycee@metal] (23,31) rectangle (41,49);
+        \draw[lycee@etincelle,line width=.5pt,line cap=round]
+          (20,30)--(15,27) (19,34)--(14,35) (44,30)--(49,27) (45,34)--(50,35);
+        \fill[lycee@manche,rounded corners=.3mm] (38,24.6) rectangle (60,27.6);
+        \fill[lycee@metal,rounded corners=.4mm] (25,20) rectangle (39,31);
+        \fill[lycee@etincelle,rounded corners=.2mm] (25,20) rectangle (28,31);
+      \end{scope}
+    \end{scope}
+    \ifdefined\lyceesceauplusieurs\def\lycee@annee{Ann{\'e}es~:}\else
+      \def\lycee@annee{Ann{\'e}e}\fi
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8}{10}\noexpand\selectfont\noexpand\color{coulPart}|%
+          \unexpanded\expandafter{\lycee@annee} \unexpanded\expandafter{\lyceesceauannees}}}]
+      (95:1.08) arc (95:445:1.08);
+  \end{tikzpicture}}
+\AtEndDocument{\ifdefined\lyceesceauannees
+  \par\besoinplace{5cm}\vspace{1.5em}%
+  \begin{center}\lycee@sceau\end{center}\fi}
+\makeatother
+
+\chapitrecours{13}{Fonctions trigonométriques}
+\niveaucours{T\textsuperscript{le} spécialité}
+\titrecours{FONCTIONS TRIGONOMÉTRIQUES}{Cours --- Terminale spécialité}
+
+\begin{document}
+
+\ShorthandsOff
+\tikzset{
+  lecture/.style={dashed,black!60,line width=0.6pt},
+}
+\newcommand{\cerclenu}{%
+  \draw[-{Stealth[length=2mm]},thick] (-1.3,0)--(1.3,0) node[below,font=\scriptsize,inner sep=2pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-1.3)--(0,1.3) node[right,font=\scriptsize,inner sep=2pt]{$y$};
+  \draw[line width=0.9pt] (0,0) circle (1);
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$O$};}
+\newcommand{\cerclebase}{\cerclenu
+  \node[below right,font=\scriptsize,inner sep=1.5pt] at (1,0) {$1$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (-1,0) {$-1$};
+  \node[above right,font=\scriptsize,inner sep=1.5pt] at (0,1) {$1$};
+  \node[below right,font=\scriptsize,inner sep=1.5pt] at (0,-1) {$-1$};}
+\newcommand{\cerclerep}{\cerclenu
+  \node[above right,font=\scriptsize,inner sep=1.5pt] at (1,0) {$0$};
+  \node[above left,font=\scriptsize,inner sep=1.5pt] at (-1,0) {$\pi$};}
+\newcommand{\ptc}[2]{%
+  \path[coulCourbeB] ({cos(#1)},{sin(#1)}) node[croix]{};
+  \node[font=\scriptsize,inner sep=1pt,align=center] at ({1.3*cos(#1)},{1.3*sin(#1)}) {#2};}
+\newcommand{\verticale}[1]{\draw[lecture] ({cos(#1)},-1.15)--({cos(#1)},1.15);}
+\newcommand{\horizontale}[1]{\draw[lecture] (-1.15,{sin(#1)})--(1.15,{sin(#1)});}
+\newcommand{\lien}[2]{\draw[lecture] ({cos(#1)},{sin(#1)})--({cos(#2)},{sin(#2)});}
+\newcommand{\lierx}[1]{\draw[lecture] ({cos(#1)},{sin(#1)})--({cos(#1)},0);}
+\newcommand{\liery}[1]{\draw[lecture] ({cos(#1)},{sin(#1)})--(0,{sin(#1)});}
+\newcommand{\valx}[2]{\pgfmathtruncatemacro{\q}{cos(#1)>0?1:0}%
+  \draw[coulCourbeB,line width=1pt] ({cos(#1)},0.05)--({cos(#1)},-0.05);
+  \ifnum\q=1 \node[below left,coulCourbeB,font=\scriptsize,inner sep=1pt,outer sep=1pt,fill=white] at ({cos(#1)},0) {#2};
+  \else \node[below right,coulCourbeB,font=\scriptsize,inner sep=1pt,outer sep=1pt,fill=white] at ({cos(#1)},0) {#2};\fi}
+\newcommand{\valy}[2]{%
+  \draw[coulCourbeB,line width=1pt] (0.05,{sin(#1)})--(-0.05,{sin(#1)});
+  \node[left,coulCourbeB,font=\scriptsize,inner sep=1pt,outer sep=1pt,fill=white] at (0,{sin(#1)}) {#2};}
+\newcommand{\equacos}[4]{\begin{tikzpicture}[x=1.5cm,y=1.5cm]
+  \cerclebase\verticale{#1}\valx{#1}{#4}\ptc{#1}{#2}\ptc{-#1}{#3}\end{tikzpicture}}
+\newcommand{\equasin}[5]{\begin{tikzpicture}[x=1.5cm,y=1.5cm]
+  \cerclebase\horizontale{#1}\valy{#1}{#5}\ptc{#1}{#3}\ptc{#2}{#4}\end{tikzpicture}}
+\newcommand{\arcsol}[2]{\draw[red,line width=1.8pt] ({cos(#1)},{sin(#1)}) arc (#1:#2:1);}
+\newcommand{\pimoinspi}{%
+  \node[above left,font=\scriptsize,inner sep=1pt] at (-1,0) {$\pi$};
+  \node[below left,font=\scriptsize,inner sep=1pt] at (-1,0) {$-\pi$};}
+\newcommand{\figassociee}[3]{%
+  \begin{tikzpicture}[x=1.25cm,y=1.25cm]
+    #3\cerclerep
+    \ptc{35}{$x$}
+    \ptc{#1}{#2}
+  \end{tikzpicture}}
+\newcommand{\reperetrigo}[2]{%
+  \foreach \k in {#1,...,#2}{\draw[grille] ({\k*pi/6},-1.5)--({\k*pi/6},1.5);}
+  \foreach \j in {-3,...,3}{\draw[grille] ({#1*pi/6},{\j/2})--({#2*pi/6},{\j/2});}
+  \draw[-{Stealth[length=2mm]},thick] ({#1*pi/6},0)--({#2*pi/6+0.4},0)
+    node[below left=-1pt,font=\footnotesize]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-1.5)--(0,1.8)
+    node[below left=-1pt,font=\footnotesize]{$y$};
+  \node[above left,font=\scriptsize,inner sep=1pt,outer sep=1pt] at (0,1) {$1$};
+  \foreach \j/\l in {0.5/\frac{1}{2},-0.5/-\frac{1}{2},-1/-1}{%
+    \node[left,font=\scriptsize,inner sep=1pt,outer sep=1pt,fill=white] at (0,\j) {$\l$};}}
+\newcommand{\gradpi}[2][below]{\foreach \k/\l in {#2}{%
+  \draw ({\k*pi/6},0.05)--({\k*pi/6},-0.05);
+  \node[#1,font=\scriptsize,inner sep=1pt,outer sep=2.5pt,fill=white] at ({\k*pi/6},0) {$\l$};}}
+\newcommand{\gradcos}{%
+  \gradpi{-12/-2\pi,-6/-\pi,6/\pi,12/2\pi}
+  \gradpi[below left]{-9/-\frac{3\pi}{2},3/\frac{\pi}{2}}
+  \gradpi[below right]{-3/-\frac{\pi}{2},9/\frac{3\pi}{2}}}
+\newcommand{\gradsin}{%
+  \gradpi{-9/-\frac{3\pi}{2},-3/-\frac{\pi}{2},3/\frac{\pi}{2},9/\frac{3\pi}{2}}
+  \gradpi[below left]{-12/-2\pi,-6/-\pi,6/\pi}
+  \gradpi[below right]{12/2\pi}}
+\newcommand{\courbecos}[2]{\draw[coulCourbe,line width=1.1pt]
+  plot[domain=#1*pi/6:#2*pi/6,samples=121] (\x,{cos(\x r)});}
+\newcommand{\courbesin}[2]{\draw[coulCourbe,line width=1.1pt]
+  plot[domain=#1*pi/6:#2*pi/6,samples=121] (\x,{sin(\x r)});}
+\newcommand{\reperequart}{%
+  \foreach \k in {-6,...,6}{\draw[grille] ({\k*pi/4},-1.25)--({\k*pi/4},1.25);}
+  \foreach \j in {-2,...,2}{\draw[grille] ({-6*pi/4},{\j/2})--({6*pi/4},{\j/2});}
+  \draw[-{Stealth[length=2mm]},thick] ({-6*pi/4-0.2},0)--({6*pi/4+0.45},0)
+    node[below left=-1pt,font=\footnotesize]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-1.35)--(0,1.55)
+    node[below left=-1pt,font=\footnotesize]{$y$};
+  \node[above left,font=\scriptsize,inner sep=1pt] at (0,1) {$1$};
+  \node[left,font=\scriptsize,inner sep=1pt,fill=white] at (0,-1) {$-1$};
+  \foreach \k/\l in {-6/-\frac{3\pi}{2},-4/-\pi,-2/-\frac{\pi}{2},2/\frac{\pi}{2},4/\pi,6/\frac{3\pi}{2}}{%
+    \draw ({\k*pi/4},0.05)--({\k*pi/4},-0.05);
+    \node[below,font=\scriptsize,inner sep=1pt,outer sep=2.5pt,fill=white] at ({\k*pi/4},-0.02) {$\l$};}}
+\ShorthandsOn
+
+\begin{remarquebox}[Durée du chapitre]
+À titre indicatif, ce chapitre est prévu pour un volume de $6$~h d'enseignement
+($3$~séances de $2$~h). Une partie importante des exercices est à faire en autonomie.
+\end{remarquebox}
+
+\partiecours{Cosinus et sinus d'un nombre réel (rappels)}
+
+Ce chapitre prolonge celui de première : on y retrouve le cercle trigonométrique,
+puis on étudie le cosinus et le sinus comme des \textbf{fonctions}, avec les outils
+de terminale (dérivées, limites, variations).
+
+\begin{definitionbox}[Définition 1 --- Cosinus et sinus d'un nombre réel]
+\begin{minipage}[c]{0.6\linewidth}\raggedright
+Dans un repère orthonormé $(O\,;x\,;y)$, le \textbf{cercle trigonométrique} est le cercle
+de centre $O$ et de rayon $1$, parcouru dans le sens inverse des aiguilles d'une
+montre.
+
+\smallskip
+Soit $x$ un nombre réel et $M$ le point du cercle associé à $x$ (on enroule la droite
+des nombres réels autour du cercle, à partir du point de coordonnées $(1\,;0)$).
+\begin{itemize}
+  \item Le \textbf{cosinus} de $x$, noté $\cos(x)$, est l'abscisse de $M$.
+  \item Le \textbf{sinus} de $x$, noté $\sin(x)$, est l'ordonnée de $M$.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.36\linewidth}\centering
+\ShorthandsOff
+\begin{tikzpicture}[x=1.7cm,y=1.7cm]
+  \cerclebase
+  \draw[red,line width=1.6pt,-{Stealth[length=2mm]}] (1,0) arc (0:50:1);
+  \node[red,font=\scriptsize] at ({1.18*cos(22)},{1.18*sin(22)}) {$x$};
+  \draw[-{Stealth[length=2mm]},line width=1.1pt] (105:1.2) arc (105:150:1.2);
+  \node[font=\scriptsize,anchor=south east,inner sep=1pt] at (130:1.28) {$+$ sens direct};
+  \path[coulCourbeB] (1,0) node[croix]{};
+  \draw[-{Stealth[length=1.6mm]},coulCourbeB,line width=0.8pt] (1.4,-0.42)--(1.05,-0.06);
+  \node[coulCourbeB,font=\scriptsize,anchor=north west,inner sep=1pt] at (1.3,-0.42) {départ};
+  \lierx{50}\liery{50}
+  \draw[coulCourbeB,line width=1.6pt] (0,0)--({cos(50)},0);
+  \draw[coulCourbeC,line width=1.6pt] (0,0)--(0,{sin(50)});
+  \path ({cos(50)},{sin(50)}) node[croix]{};
+  \node[above right,font=\scriptsize,inner sep=1pt] at ({cos(50)},{sin(50)}) {$M$};
+  \node[below,coulCourbeB,font=\scriptsize,inner sep=2pt] at ({cos(50)},0) {$\cos(x)$};
+  \node[left,coulCourbeC,font=\scriptsize,inner sep=2pt] at (0,{sin(50)}) {$\sin(x)$};
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}
+\end{definitionbox}
+
+\begin{proprietebox}[Propriété 1 --- Premières propriétés]
+Pour tout nombre réel $x$ et tout $k\in\Z$ :
+\begin{center}
+$-1\leq\cos(x)\leq 1$ \qquad $-1\leq\sin(x)\leq 1$ \qquad $\cos^{2}(x)+\sin^{2}(x)=1$\\[4pt]
+$\cos(x+2k\pi)=\cos(x)$ \qquad $\sin(x+2k\pi)=\sin(x)$
+\end{center}
+La dernière ligne vient de ce que $x$ et $x+2k\pi$ sont associés au même point du cercle
+($k$ tours de plus ou de moins) ; l'égalité $\cos^{2}(x)+\sin^{2}(x)=1$ est le
+théorème de Pythagore dans le triangle rectangle formé par $O$, $M$ et le projeté de
+$M$ sur l'axe des abscisses.
+\end{proprietebox}
+
+\begin{proprietebox}[Propriété 2 --- Valeurs remarquables et angles associés]
+Le cercle complet de première, à savoir refaire :
+
+\begin{minipage}[c]{0.5\linewidth}\centering
+\ShorthandsOff
+\begin{tikzpicture}[x=2.6cm,y=2.6cm]
+  \foreach \a in {30,45,60}{%
+    \draw[lecture] ({cos(\a)},{-sin(\a)})--({cos(\a)},{sin(\a)});
+    \draw[lecture] ({-cos(\a)},{-sin(\a)})--({-cos(\a)},{sin(\a)});
+    \draw[lecture] ({-cos(\a)},{sin(\a)})--({cos(\a)},{sin(\a)});
+    \draw[lecture] ({-cos(\a)},{-sin(\a)})--({cos(\a)},{-sin(\a)});}
+  \cerclebase
+  \path[coulCourbeB] (1,0) node[croix]{} (0,1) node[croix]{} (-1,0) node[croix]{} (0,-1) node[croix]{};
+  \node[font=\scriptsize,inner sep=1pt] at (1.12,0.1) {$0$};
+  \node[font=\scriptsize,inner sep=1pt] at (-1.12,0.1) {$\pi$};
+  \node[font=\scriptsize,inner sep=1pt] at (-0.13,1.13) {$\frac{\pi}{2}$};
+  \node[font=\scriptsize,inner sep=1pt] at (-0.18,-1.13) {$-\frac{\pi}{2}$};
+  \foreach \a/\l in {30/\frac{\pi}{6},45/\frac{\pi}{4},60/\frac{\pi}{3},
+     120/\frac{2\pi}{3},135/\frac{3\pi}{4},150/\frac{5\pi}{6},
+     -30/-\frac{\pi}{6},-45/-\frac{\pi}{4},-60/-\frac{\pi}{3},
+     -120/-\frac{2\pi}{3},-135/-\frac{3\pi}{4},-150/-\frac{5\pi}{6}}{%
+    \path[coulCourbeB] ({cos(\a)},{sin(\a)}) node[croix]{};
+    \node[font=\scriptsize,inner sep=1pt] at ({1.16*cos(\a)},{1.16*sin(\a)}) {$\l$};}
+  \foreach \v/\l in {0.5/\frac{1}{2},0.866/\frac{\sqrt{3}}{2},-0.5/-\frac{1}{2},-0.866/-\frac{\sqrt{3}}{2}}{%
+    \draw (\v,0.02)--(\v,-0.02);
+    \node[below,font=\scriptsize,inner sep=1pt,outer sep=2pt,coulCourbeB,fill=white] at (\v,0) {$\l$};
+    \draw (0.02,\v)--(-0.02,\v);
+    \node[left,font=\scriptsize,inner sep=1pt,outer sep=2pt,coulCourbeC,fill=white] at (0,\v) {$\l$};}
+  \foreach \v/\l in {0.707/\frac{\sqrt{2}}{2},-0.707/-\frac{\sqrt{2}}{2}}{%
+    \draw (\v,0.02)--(\v,-0.02);
+    \node[above,font=\scriptsize,inner sep=1pt,outer sep=2pt,coulCourbeB,fill=white] at (\v,0) {$\l$};
+    \draw (0.02,\v)--(-0.02,\v);
+    \node[right,font=\scriptsize,inner sep=1pt,outer sep=2pt,coulCourbeC,fill=white] at (0,\v) {$\l$};}
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}\centering
+{\renewcommand{\arraystretch}{2.4}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+$x$ & $0$ & $\dfrac{\pi}{6}$ & $\dfrac{\pi}{4}$ & $\dfrac{\pi}{3}$ & $\dfrac{\pi}{2}$ & $\pi$\\
+\hline
+$\cos(x)$ & $1$ & $\dfrac{\sqrt{3}}{2}$ & $\dfrac{\sqrt{2}}{2}$ & $\dfrac{1}{2}$ & $0$ & $-1$\\
+\hline
+$\sin(x)$ & $0$ & $\dfrac{1}{2}$ & $\dfrac{\sqrt{2}}{2}$ & $\dfrac{\sqrt{3}}{2}$ & $1$ & $0$\\
+\hline
+\end{tabular}}
+\end{minipage}
+
+\medskip
+Pour tout nombre réel $x$, les symétries du cercle donnent :
+
+\medskip
+\ShorthandsOff
+\begin{minipage}[t]{0.32\linewidth}\centering
+\figassociee{-35}{$-x$}{\draw[coulCourbeC,line width=0.8pt] (-1.2,0)--(1.2,0);\lien{35}{-35}\liery{35}\liery{-35}}\par
+{\small symétrie d'axe $(Ox)$}\par\smallskip
+$\cos(-x)=\cos(x)$\par
+$\sin(-x)=-\sin(x)$
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering
+\figassociee{145}{$\pi-x$}{\draw[coulCourbeC,line width=0.8pt] (0,-1.2)--(0,1.2);\lien{35}{145}\lierx{35}\lierx{145}}\par
+{\small symétrie d'axe $(Oy)$}\par\smallskip
+$\cos(\pi-x)=-\cos(x)$\par
+$\sin(\pi-x)=\sin(x)$
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering
+\figassociee{215}{$\pi+x$}{\lien{35}{215}\lierx{35}\liery{35}\lierx{215}\liery{215}}\par
+{\small symétrie de centre $O$}\par\smallskip
+$\cos(\pi+x)=-\cos(x)$\par
+$\sin(\pi+x)=-\sin(x)$
+\end{minipage}
+\ShorthandsOn
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 1 --- Calculer la valeur exacte d'un cosinus ou d'un sinus]
+\etapeexemples
+\begin{questions}[label=\alph*)]
+  \item Calculer $\cos\left(\dfrac{5\pi}{6}\right)$.
+  \item Calculer $\sin\left(\dfrac{7\pi}{6}\right)$.
+  \item Soit $\alpha\in\intff{-\dfrac{\pi}{2}}{0}$ tel que $\cos(\alpha)=\dfrac{2}{3}$.
+        Calculer la valeur exacte de $\sin(\alpha)$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+\cos\left(\frac{5\pi}{6}\right) &= \cos\left(\pi-\frac{\pi}{6}\right) &\qquad& \rem{$\frac{5\pi}{6}=\frac{6\pi}{6}-\frac{\pi}{6}$}\\
+\cos\left(\frac{5\pi}{6}\right) &= -\cos\left(\frac{\pi}{6}\right) && \rem{$\cos(\pi-x)=-\cos(x)$}\\
+\cos\left(\frac{5\pi}{6}\right) &= \res{-\frac{\sqrt{3}}{2}} && \rem{valeur remarquable}
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+\sin\left(\frac{7\pi}{6}\right) &= \sin\left(\pi+\frac{\pi}{6}\right) &\qquad& \rem{$\frac{7\pi}{6}=\frac{6\pi}{6}+\frac{\pi}{6}$}\\
+\sin\left(\frac{7\pi}{6}\right) &= -\sin\left(\frac{\pi}{6}\right) && \rem{$\sin(\pi+x)=-\sin(x)$}\\
+\sin\left(\frac{7\pi}{6}\right) &= \res{-\frac{1}{2}} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+\sin^{2}(\alpha) &= 1-\cos^{2}(\alpha) &\qquad& \rem{$\cos^{2}(\alpha)+\sin^{2}(\alpha)=1$}\\
+\sin^{2}(\alpha) &= 1-\frac{4}{9} && \rem{$\left(\frac{2}{3}\right)^{2}=\frac{4}{9}$}\\
+\sin^{2}(\alpha) &= \frac{5}{9} && \rem{$1=\frac{9}{9}$}
+\end{calculs}
+\explique{Donc $\sin(\alpha)=\dfrac{\sqrt{5}}{3}$ ou $\sin(\alpha)=-\dfrac{\sqrt{5}}{3}$.}{deux nombres ont pour carré $\frac{5}{9}$}
+\explique{Or $\alpha\in\intff{-\dfrac{\pi}{2}}{0}$, donc $\sin(\alpha)\leq 0$ :
+\res{$\sin(\alpha)=-\dfrac{\sqrt{5}}{3}$}.}{le point associé est sous l'axe des abscisses}
+\end{correction}
+
+\etape{À vous de jouer}
+\begin{questions}[label=\alph*)]
+  \item Calculer $\cos\left(\dfrac{2\pi}{3}\right)$.
+  \item Calculer $\sin\left(\dfrac{5\pi}{4}\right)$.
+  \item Soit $\alpha\in\intff{\dfrac{\pi}{2}}{\pi}$ tel que $\sin(\alpha)=\dfrac{3}{4}$.
+        Calculer la valeur exacte de $\cos(\alpha)$.
+\end{questions}
+\reponse{a) $-\dfrac{1}{2}$ ;\; b)~$-\dfrac{\sqrt{2}}{2}$ ;\; c)~$\cos(\alpha)=-\dfrac{\sqrt{7}}{4}$.}
+\end{methodebox}
+
+\afaire{exercices 1 à 4}
+
+\partiecours{Équations trigonométriques}
+
+En première, on a résolu $\cos(x)=a$ sur un intervalle, en lisant le cercle. Sur $\R$,
+chaque point du cercle donne une infinité de solutions : une par tour, en
+$x+2k\pi$ avec $k\in\Z$ (propriété~1).
+
+\begin{proprietebox}[Propriété 3 --- Équations $\cos(x)=\cos(a)$ et $\sin(x)=\sin(a)$]
+Soit $a$ un nombre réel. Pour tout nombre réel $x$ :
+
+\medskip
+\begin{minipage}[c]{0.66\linewidth}\raggedright
+$\cos(x)=\cos(a)\iff x=a+2k\pi$ ou $x=-a+2k\pi$, avec $k\in\Z$ ;
+
+\smallskip
+\emph{les deux points de même abscisse sont symétriques par rapport à l'axe des abscisses.}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\linewidth}\centering
+\ShorthandsOff
+\equacos{50}{$a$}{$-a$}{$\cos(a)$}
+\ShorthandsOn
+\end{minipage}
+
+\medskip
+\begin{minipage}[c]{0.66\linewidth}\raggedright
+$\sin(x)=\sin(a)\iff x=a+2k\pi$ ou $x=\pi-a+2k\pi$, avec $k\in\Z$ ;
+
+\smallskip
+\emph{les deux points de même ordonnée sont symétriques par rapport à l'axe des ordonnées.}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\linewidth}\centering
+\ShorthandsOff
+\equasin{50}{130}{$a$}{$\pi-a$}{$\sin(a)$}
+\ShorthandsOn
+\end{minipage}
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 2 --- Résoudre une équation trigonométrique]
+\etapeexemples
+\begin{questions}[label=\alph*)]
+  \item Résoudre dans $\R$ l'équation $\cos(x)=-\dfrac{\sqrt{2}}{2}$.
+  \item Résoudre dans $\intff{-\pi}{\pi}$ l'équation $2\sin(x)+\sqrt{3}=0$.
+  \item Résoudre dans $\intff{-\pi}{\pi}$ l'équation $4\cos^{2}(x)=3$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+\cos(x) &= -\frac{\sqrt{2}}{2} &\qquad& \\
+\iff \cos(x) &= \cos\left(\frac{3\pi}{4}\right) && \rem{valeur lue sur le cercle}\\
+\iff x &= \frac{3\pi}{4}+2k\pi \ \text{ou}\ x=-\frac{3\pi}{4}+2k\pi\ \text{avec}\ k\in\Z && \rem{propriété~3}
+\end{calculs}
+\explique{\res{$S=\ens{\dfrac{3\pi}{4}+2k\pi\ \text{avec}\ k\in\Z}\cup\ens{-\dfrac{3\pi}{4}+2k\pi\ \text{avec}\ k\in\Z}$}.}{une infinité de solutions}
+\cas{b)}\par\nopagebreak
+\begin{minipage}[c]{0.66\linewidth}\raggedright
+\begin{calculs}
+2\sin(x)+\sqrt{3} &= 0 &\qquad& \\
+\iff 2\sin(x) &= -\sqrt{3} &&\\
+\iff \sin(x) &= -\frac{\sqrt{3}}{2} && \rem{on divise par $2$}\\
+\iff x &= -\frac{\pi}{3} \ \text{ou}\ x=-\frac{2\pi}{3} && \rem{sur $\intff{-\pi}{\pi}$}
+\end{calculs}
+\explique{\res{$S=\ens{-\dfrac{2\pi}{3}\,;-\dfrac{\pi}{3}}$}.}{lecture sur le cercle}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\linewidth}\centering
+\ShorthandsOff
+\equasin{-60}{-120}{$-\frac{\pi}{3}$}{$-\frac{2\pi}{3}$}{$-\frac{\sqrt{3}}{2}$}
+\ShorthandsOn
+\end{minipage}
+\cas{c)}
+\begin{calculs}
+4\cos^{2}(x) &= 3 &\qquad& \\
+\iff 4\cos^{2}(x)-3 &= 0 &&\\
+\iff \bigl(2\cos(x)-\sqrt{3}\bigr)\bigl(2\cos(x)+\sqrt{3}\bigr) &= 0 && \rem{$a^{2}-b^{2}=(a-b)(a+b)$}
+\end{calculs}
+\eqproduit{2\cos(x)-\sqrt{3} &= 0\\ \cos(x) &= \frac{\sqrt{3}}{2}}{2\cos(x)+\sqrt{3} &= 0\\ \cos(x) &= -\frac{\sqrt{3}}{2}}
+\begin{minipage}[c]{0.7\linewidth}\raggedright
+\explique{Sur $\intff{-\pi}{\pi}$, on lit sur le cercle :}{deux points pour chaque valeur}
+\begin{calculs}
+\cos(x)=\frac{\sqrt{3}}{2} &\iff x=-\frac{\pi}{6}\ \text{ou}\ x=\frac{\pi}{6} &\qquad& \\
+\cos(x)=-\frac{\sqrt{3}}{2} &\iff x=-\frac{5\pi}{6}\ \text{ou}\ x=\frac{5\pi}{6} &&
+\end{calculs}
+\explique{\res{$S=\ens{-\dfrac{5\pi}{6}\,;-\dfrac{\pi}{6}\,;\dfrac{\pi}{6}\,;\dfrac{5\pi}{6}}$}.}{solutions rangées}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.27\linewidth}\centering
+\ShorthandsOff
+\begin{tikzpicture}[x=1.5cm,y=1.5cm]
+  \cerclebase\verticale{30}\verticale{150}
+  \valx{30}{$\frac{\sqrt{3}}{2}$}\valx{150}{$-\frac{\sqrt{3}}{2}$}
+  \ptc{30}{$\frac{\pi}{6}$}\ptc{-30}{$-\frac{\pi}{6}$}\ptc{150}{$\frac{5\pi}{6}$}\ptc{-150}{$-\frac{5\pi}{6}$}
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}
+\end{correction}
+
+\etape{À vous de jouer}
+\begin{questions}[label=\alph*)]
+  \item Résoudre dans $\R$ l'équation $\cos(x)=-\dfrac{1}{2}$.
+  \item Résoudre dans $\intff{-\pi}{\pi}$ l'équation $2\sin(x)-\sqrt{2}=0$.
+  \item Résoudre dans $\intff{-\pi}{\pi}$ l'équation $2\cos^{2}(x)=1$.
+\end{questions}
+\reponse{a) $x=\dfrac{2\pi}{3}+2k\pi$ ou $x=-\dfrac{2\pi}{3}+2k\pi$, avec $k\in\Z$ ;\;
+b)~$S=\ens{\dfrac{\pi}{4}\,;\dfrac{3\pi}{4}}$ ;\;
+c)~$S=\ens{-\dfrac{3\pi}{4}\,;-\dfrac{\pi}{4}\,;\dfrac{\pi}{4}\,;\dfrac{3\pi}{4}}$.}
+\end{methodebox}
+
+\afaire{exercices 5 à 8}
+
+\partiecours{Inéquations trigonométriques}
+
+Résoudre $\cos(x)\geq a$, c'est chercher les points du cercle situés à droite de la
+droite verticale d'abscisse $a$ ; résoudre $\sin(x)<a$, ceux situés sous la droite
+horizontale d'ordonnée $a$. On résout d'abord l'équation : ses solutions sont les
+bornes de l'arc cherché.
+
+\begin{methodebox}[Méthode 3 --- Résoudre une inéquation trigonométrique sur $\intff{-\pi}{\pi}$]
+\etapeexemples
+Résoudre dans $\intff{-\pi}{\pi}$ :
+\begin{questions}[label=\alph*)]
+  \item l'inéquation $\cos(x)\geq -\dfrac{1}{2}$ ;
+  \item l'inéquation $\sin(x)<\dfrac{\sqrt{2}}{2}$.
+\end{questions}
+\begin{correction}
+\cas{a)}\par\nopagebreak
+\begin{minipage}[c]{0.7\linewidth}\raggedright
+\explique{Sur $\intff{-\pi}{\pi}$, $\cos(x)=-\dfrac{1}{2}\iff x=-\dfrac{2\pi}{3}$ ou
+$x=\dfrac{2\pi}{3}$.}{on résout d'abord l'équation}
+\explique{Les points d'abscisse supérieure ou égale à $-\dfrac{1}{2}$ forment l'arc rouge,
+de $-\dfrac{2\pi}{3}$ à $\dfrac{2\pi}{3}$ en passant par $0$.}{à droite de la droite verticale}
+\explique{\res{$S=\intff{-\dfrac{2\pi}{3}}{\dfrac{2\pi}{3}}$}.}{bornes comprises : inégalité large}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\linewidth}\centering
+\ShorthandsOff
+\begin{tikzpicture}[x=1.5cm,y=1.5cm]
+  \cerclebase\verticale{120}\valx{120}{$-\frac{1}{2}$}
+  \arcsol{-120}{120}
+  \ptc{120}{$\frac{2\pi}{3}$}\ptc{-120}{$-\frac{2\pi}{3}$}
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}
+\cas{b)}\par\nopagebreak
+\begin{minipage}[c]{0.7\linewidth}\raggedright
+\explique{Sur $\intff{-\pi}{\pi}$, $\sin(x)=\dfrac{\sqrt{2}}{2}\iff x=\dfrac{\pi}{4}$ ou
+$x=\dfrac{3\pi}{4}$.}{on résout d'abord l'équation}
+\explique{Les points d'ordonnée strictement inférieure à $\dfrac{\sqrt{2}}{2}$ forment
+l'arc rouge : de $-\pi$ à $\dfrac{\pi}{4}$, puis de $\dfrac{3\pi}{4}$ à $\pi$.}{sous la
+droite horizontale ; le point $(-1\,;0)$ est associé à $-\pi$ et à $\pi$}
+\explique{\res{$S=\intfo{-\pi}{\dfrac{\pi}{4}}\cup\intof{\dfrac{3\pi}{4}}{\pi}$}.}{bornes
+$\frac{\pi}{4}$ et $\frac{3\pi}{4}$ exclues : inégalité stricte}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\linewidth}\centering
+\ShorthandsOff
+\begin{tikzpicture}[x=1.5cm,y=1.5cm]
+  \cerclenu\horizontale{45}\valy{45}{$\frac{\sqrt{2}}{2}$}
+  \arcsol{135}{405}\pimoinspi
+  \ptc{45}{$\frac{\pi}{4}$}\ptc{135}{$\frac{3\pi}{4}$}
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}
+\end{correction}
+
+\etape{À vous de jouer}
+Résoudre dans $\intff{-\pi}{\pi}$ :
+\begin{questions}[label=\alph*)]
+  \item l'inéquation $\cos(x)\geq\dfrac{\sqrt{2}}{2}$ ;
+  \item l'inéquation $\sin(x)<\dfrac{1}{2}$.
+\end{questions}
+\reponse{a) $S=\intff{-\dfrac{\pi}{4}}{\dfrac{\pi}{4}}$ ;\;
+b)~$S=\intfo{-\pi}{\dfrac{\pi}{6}}\cup\intof{\dfrac{5\pi}{6}}{\pi}$.}
+\end{methodebox}
+
+\afaire{exercices 9 à 12}
+
+\partiecours{Parité}
+
+\begin{definitionbox}[Définition 2 --- Fonction paire, fonction impaire]
+Soit $f$ une fonction définie sur un ensemble $D$ symétrique par rapport à $0$ (pour
+tout $x\in D$, $-x\in D$), et $\Cf$ sa courbe dans un repère orthogonal.
+
+\medskip
+\begin{minipage}[c]{0.48\linewidth}\centering
+$f$ est \textbf{paire} si, pour tout $x\in D$, $f(-x)=f(x)$.\\
+$\Cf$ est symétrique par rapport à l'axe des ordonnées.
+
+\smallskip
+\ShorthandsOff
+\begin{tikzpicture}[x=0.5cm,y=0.5cm]
+  \draw[-{Stealth[length=2mm]},thick] (-3.3,0)--(3.3,0) node[below left=-1pt,font=\scriptsize]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-0.6)--(0,3.4) node[below left=-1pt,font=\scriptsize]{$y$};
+  \draw[coulCourbe,line width=1.1pt] plot[domain=-2.9:2.9,samples=60] (\x,{0.5+0.35*\x*\x-0.03*\x*\x*\x*\x});
+  \draw[lecture] (-2,{0.5+1.4-0.48})--(2,{0.5+1.4-0.48});
+  \path (-2,1.42) node[croix]{} (2,1.42) node[croix]{};
+  \node[above left,font=\scriptsize,inner sep=1pt] at (-2,1.42) {$M'$};
+  \node[above right,font=\scriptsize,inner sep=1pt] at (2,1.42) {$M$};
+  \draw (2,0.1)--(2,-0.1) node[below,font=\scriptsize]{$x$};
+  \draw (-2,0.1)--(-2,-0.1) node[below,font=\scriptsize]{$-x$};
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}\hfill
+\begin{minipage}[c]{0.48\linewidth}\centering
+$f$ est \textbf{impaire} si, pour tout $x\in D$, $f(-x)=-f(x)$.\\
+$\Cf$ est symétrique par rapport à l'origine $O$.
+
+\smallskip
+\ShorthandsOff
+\begin{tikzpicture}[x=0.5cm,y=0.5cm]
+  \draw[-{Stealth[length=2mm]},thick] (-3.3,0)--(3.3,0) node[below left=-1pt,font=\scriptsize]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-2)--(0,2.2) node[below left=-1pt,font=\scriptsize]{$y$};
+  \draw[coulCourbe,line width=1.1pt] plot[domain=-2.9:2.9,samples=60] (\x,{0.9*\x-0.14*\x*\x*\x});
+  \draw[lecture] (-2,-0.68)--(2,0.68);
+  \path (-2,-0.68) node[croix]{} (2,0.68) node[croix]{};
+  \node[below left,font=\scriptsize,inner sep=1pt] at (-2,-0.68) {$M'$};
+  \node[above right,font=\scriptsize,inner sep=1pt] at (2,0.68) {$M$};
+  \draw (2,0.1)--(2,-0.1) node[below,font=\scriptsize]{$x$};
+  \draw (-2,0.1)--(-2,-0.1) node[above,font=\scriptsize]{$-x$};
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}
+\end{definitionbox}
+
+\begin{proprietebox}[Propriété 4 --- Parité de cosinus et sinus]
+La fonction cosinus est \textbf{paire} et la fonction sinus est \textbf{impaire} : pour tout
+nombre réel $x$,
+\[\cos(-x)=\cos(x)\qquad\quad \sin(-x)=-\sin(x).\]
+La courbe du cosinus est symétrique par rapport à l'axe des ordonnées, celle du sinus
+par rapport à l'origine (figures de la partie~VI).
+\end{proprietebox}
+
+\begin{demobox}[Démonstration de la propriété 4]
+Les points du cercle associés à $x$ et à $-x$ sont symétriques par rapport à l'axe des
+abscisses (propriété~2) : ils ont la même abscisse et des ordonnées opposées, donc
+$\cos(-x)=\cos(x)$ et $\sin(-x)=-\sin(x)$.
+\end{demobox}
+
+\begin{methodebox}[Méthode 4 --- Étudier la parité d'une fonction]
+\etapeexemples
+Pour chaque fonction, définie sur $\R$, dire si elle est paire, impaire, ou ni l'un
+ni l'autre :
+\begin{center}
+a)~$f(x)=x\sin(x)$ \qquad b)~$g(x)=\sin(2x)+x$ \qquad c)~$h(x)=\cos(x)+\sin(x)$
+\end{center}
+\begin{correction}
+\cas{a)}
+\explique{$\R$ est symétrique par rapport à $0$. Soit $x\in\R$.}{on vérifie d'abord l'ensemble de définition}
+\begin{calculs}
+f(-x) &= (-x)\sin(-x) &\qquad& \rem{on remplace $x$ par $-x$}\\
+f(-x) &= (-x)\bigl(-\sin(x)\bigr) && \rem{sinus est impaire}\\
+f(-x) &= x\sin(x) &&\\
+f(-x) &= f(x) &&
+\end{calculs}
+\explique{Donc \res{$f$ est paire} : $\Cf$ est symétrique par rapport à l'axe des ordonnées.}{on conclut par une phrase}
+\cas{b)}
+\explique{$\R$ est symétrique par rapport à $0$. Soit $x\in\R$.}{}
+\begin{calculs}
+g(-x) &= \sin(-2x)+(-x) &\qquad& \rem{on remplace $x$ par $-x$}\\
+g(-x) &= -\sin(2x)-x && \rem{sinus est impaire}\\
+g(-x) &= -\bigl(\sin(2x)+x\bigr) && \rem{on factorise par $-1$}\\
+g(-x) &= -g(x) &&
+\end{calculs}
+\explique{Donc \res{$g$ est impaire} : sa courbe est symétrique par rapport à l'origine.}{}
+\cas{c)}
+\explique{$h\left(-\dfrac{\pi}{2}\right)=0+(-1)=-1$ et $h\left(\dfrac{\pi}{2}\right)=0+1=1$ :
+$h\left(-\dfrac{\pi}{2}\right)\neq h\left(\dfrac{\pi}{2}\right)$, donc $h$ n'est pas paire.}{un
+contre-exemple suffit}
+\explique{$h(0)=1+0=1$ ; si $h$ était impaire, on aurait $h(-0)=-h(0)$, c'est-à-dire
+$h(0)=0$. Donc $h$ n'est pas impaire : \res{$h$ n'est ni paire ni impaire}.}{une fonction
+impaire définie en $0$ s'y annule}
+\end{correction}
+
+\etape{À vous de jouer}
+Pour chaque fonction, définie sur $\R$, dire si elle est paire, impaire, ou ni l'un
+ni l'autre :
+\begin{center}
+a)~$f(x)=x^{3}\sin(x)$ \qquad b)~$g(x)=2x-\sin(3x)$ \qquad c)~$h(x)=\cos(x)-\sin(x)$
+\end{center}
+\reponse{a) paire ;\; b)~impaire ;\; c)~ni paire ni impaire.}
+\end{methodebox}
+
+\afaire{exercices 13 à 15}
+
+\partiecours{Périodicité}
+
+\begin{definitionbox}[Définition 3 --- Fonction périodique]
+Soit $T$ un nombre réel strictement positif. Une fonction $f$ définie sur $\R$ est
+\textbf{périodique de période $T$} si, pour tout nombre réel $x$, $f(x+T)=f(x)$.
+
+\smallskip
+Sa courbe est alors inchangée par la translation qui décale de $T$ vers la droite (ou
+vers la gauche) : le même motif se répète sur chaque intervalle de longueur $T$.
+\end{definitionbox}
+
+\begin{proprietebox}[Propriété 5 --- Période de cosinus et sinus]
+Les fonctions cosinus et sinus sont \textbf{périodiques de période $2\pi$} : pour tout
+nombre réel $x$, $\cos(x+2\pi)=\cos(x)$ et $\sin(x+2\pi)=\sin(x)$ (propriété~1). On
+étudie donc ces fonctions sur un intervalle de longueur $2\pi$, comme $\intff{-\pi}{\pi}$,
+et on complète leur courbe par translation.
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 5 --- Démontrer qu'une fonction est périodique]
+\etapeexemples
+Soit la fonction $f$ définie sur $\R$ par $f(x)=2\cos(3x)+1$. Montrer que $f$ est
+périodique de période $\dfrac{2\pi}{3}$.
+\begin{correction}
+\cas{Résolution}\par\nopagebreak
+\explique{Soit $x\in\R$.}{on calcule $f\left(x+T\right)$ avec $T=\frac{2\pi}{3}$}
+\begin{calculs}
+f\left(x+\frac{2\pi}{3}\right) &= 2\cos\left(3\left(x+\frac{2\pi}{3}\right)\right)+1 &\qquad& \rem{on remplace $x$ par $x+\frac{2\pi}{3}$}\\
+f\left(x+\frac{2\pi}{3}\right) &= 2\cos(3x+2\pi)+1 && \rem{on développe}\\
+f\left(x+\frac{2\pi}{3}\right) &= 2\cos(3x)+1 && \rem{cosinus est périodique de période $2\pi$}\\
+f\left(x+\frac{2\pi}{3}\right) &= f(x) &&
+\end{calculs}
+\explique{Donc \res{$f$ est périodique de période $\dfrac{2\pi}{3}$}.}{on conclut par une phrase}
+\end{correction}
+
+\etape{À vous de jouer}
+Soit la fonction $g$ définie sur $\R$ par $g(x)=1-\sin(4x)$. Montrer que $g$ est
+périodique de période $\dfrac{\pi}{2}$.
+\reponse{$g\left(x+\frac{\pi}{2}\right)=1-\sin(4x+2\pi)$, soit $g(x)$.}
+\end{methodebox}
+
+Parité et périodicité se voient sur la courbe : une partie de la courbe suffit pour
+tracer tout le reste.
+
+\begin{methodebox}[Méthode 6 --- Compléter une courbe par parité et périodicité]
+\etapeexemples
+\begin{minipage}[c]{0.4\linewidth}\raggedright
+Soit $f$ une fonction définie sur $\R$, impaire et périodique de période $\pi$. Sa
+courbe est tracée ci-contre sur $\intff{0}{\dfrac{\pi}{2}}$. La compléter sur
+$\intff{-\dfrac{3\pi}{2}}{\dfrac{3\pi}{2}}$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.56\linewidth}\centering
+\ShorthandsOff
+\begin{tikzpicture}[x=0.85cm,y=0.85cm]
+  \reperequart
+  \draw[coulCourbe,line width=1.2pt] plot[domain=0:pi/2,samples=50] (\x,{16/(pi*pi)*\x*(pi/2-\x)});
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}
+\begin{correction}
+\cas{Résolution}\par\nopagebreak
+\explique{$f$ est impaire : on trace sur $\intff{-\dfrac{\pi}{2}}{0}$ le symétrique de
+l'arc donné par rapport à l'origine $O$ (en rouge).}{symétrie de centre $O$}
+\explique{On obtient la courbe sur $\intff{-\dfrac{\pi}{2}}{\dfrac{\pi}{2}}$, un intervalle
+de longueur $\pi$ : on la reproduit en la décalant de $\pi$ vers la droite et de $\pi$ vers
+la gauche (en vert).}{$f$ est périodique de période $\pi$}
+\begin{center}
+\ShorthandsOff
+\begin{tikzpicture}[x=0.95cm,y=0.95cm]
+  \reperequart
+  \draw[coulCourbeC,line width=1.1pt] plot[domain=-3*pi/2:-pi/2,samples=60] (\x,{16/(pi*pi)*(\x+pi)*(pi/2-abs(\x+pi))});
+  \draw[coulCourbeC,line width=1.1pt] plot[domain=pi/2:3*pi/2,samples=60] (\x,{16/(pi*pi)*(\x-pi)*(pi/2-abs(\x-pi))});
+  \draw[coulCourbeB,line width=1.1pt] plot[domain=-pi/2:0,samples=50] (\x,{16/(pi*pi)*\x*(pi/2+\x)});
+  \draw[coulCourbe,line width=1.3pt] plot[domain=0:pi/2,samples=50] (\x,{16/(pi*pi)*\x*(pi/2-\x)});
+  \draw[-{Stealth[length=2mm]},coulCourbeC,line width=0.8pt] ({pi/4},1.15)--({5*pi/4},1.15)
+    node[midway,above,font=\footnotesize]{$+\pi$};
+\end{tikzpicture}
+\ShorthandsOn
+\end{center}
+\end{correction}
+
+\etape{À vous de jouer}
+\begin{minipage}[c]{0.4\linewidth}\raggedright
+Soit $g$ une fonction définie sur $\R$, paire et périodique de période $\pi$. Sa courbe
+est tracée ci-contre sur $\intff{0}{\dfrac{\pi}{2}}$. La compléter sur
+$\intff{-\dfrac{3\pi}{2}}{\dfrac{3\pi}{2}}$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.56\linewidth}\centering
+\ShorthandsOff
+\begin{tikzpicture}[x=0.85cm,y=0.85cm]
+  \reperequart
+  \draw[coulCourbe,line width=1.2pt] plot[domain=0:pi/2,samples=50] (\x,{(1-2*\x/pi)^2});
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}
+\reponse{Symétrique de l'arc par rapport à l'axe des ordonnées, puis translations de
+$\pi$ vers la droite et vers la gauche.}
+\end{methodebox}
+
+La méthode~6 se retourne : pour étudier une fonction paire (ou impaire) et périodique,
+il suffit de l'étudier sur une petite partie de $\R$ ; le reste de la courbe s'en déduit.
+
+\begin{proprietebox}[Propriété 6 --- Intervalle d'étude réduit]
+Soit $f$ une fonction définie sur $\R$, périodique de période $T$.
+\begin{itemize}
+  \item Il suffit de l'étudier sur un intervalle de longueur $T$, par exemple
+        $\intff{-\dfrac{T}{2}}{\dfrac{T}{2}}$ ; la courbe sur $\R$ s'obtient par
+        translations de $T$ vers la droite et vers la gauche.
+  \item Si de plus $f$ est paire ou impaire, il suffit de l'étudier sur
+        $\intff{0}{\dfrac{T}{2}}$ ; on complète d'abord par symétrie (d'axe l'axe des
+        ordonnées si $f$ est paire, de centre $O$ si elle est impaire), puis par
+        translations.
+\end{itemize}
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 7 --- Réduire l'intervalle d'étude d'une fonction]
+\etapeexemples
+Soit la fonction $f$ définie sur $\R$ par $f(x)=2\cos(3x)+1$, périodique de période
+$\dfrac{2\pi}{3}$ (méthode~5).
+\begin{questions}[label=\alph*)]
+  \item Étudier la parité de $f$.
+  \item En déduire un intervalle le plus court possible sur lequel étudier $f$, et dire
+        comment obtenir sa courbe sur $\R$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{$\R$ est symétrique par rapport à $0$. Soit $x\in\R$.}{}
+\begin{calculs}
+f(-x) &= 2\cos(-3x)+1 &\qquad& \rem{on remplace $x$ par $-x$}\\
+f(-x) &= 2\cos(3x)+1 && \rem{cosinus est paire}\\
+f(-x) &= f(x) &&
+\end{calculs}
+\explique{Donc \res{$f$ est paire}.}{}
+\cas{b)}
+\explique{$f$ est périodique de période $\dfrac{2\pi}{3}$ : on peut l'étudier sur
+$\intff{-\dfrac{\pi}{3}}{\dfrac{\pi}{3}}$, de longueur $\dfrac{2\pi}{3}$.}{intervalle
+centré en $0$, avec $\frac{T}{2}=\frac{\pi}{3}$}
+\explique{$f$ est paire : il suffit de l'étudier sur \res{$\intff{0}{\dfrac{\pi}{3}}$}.}{propriété~6}
+\explique{On obtient la courbe sur $\intff{-\dfrac{\pi}{3}}{\dfrac{\pi}{3}}$ par symétrie
+d'axe l'axe des ordonnées, puis sur $\R$ par translations de $\dfrac{2\pi}{3}$ vers la
+droite et vers la gauche.}{l'étude complète est faite en partie~VII}
+\end{correction}
+
+\etape{À vous de jouer}
+Soit la fonction $g$ définie sur $\R$ par $g(x)=3\sin(2x)$, périodique de période $\pi$.
+\begin{questions}[label=\alph*)]
+  \item Étudier la parité de $g$.
+  \item En déduire un intervalle le plus court possible sur lequel étudier $g$, et dire
+        comment obtenir sa courbe sur $\R$.
+\end{questions}
+\reponse{a) $g$ est impaire ;\; b)~$\intff{0}{\dfrac{\pi}{2}}$, puis symétrie de centre
+$O$ et translations de $\pi$.}
+\end{methodebox}
+
+\afaire{exercices 16 à 20}
+
+\partiecours{Dérivées, variations et courbes}
+
+\begin{proprietebox}[Propriété 7 --- Dérivées (rappel du chapitre 6)]
+Les fonctions cosinus et sinus sont dérivables sur $\R$ et, pour une fonction $u$
+dérivable sur un intervalle $I$, les fonctions $\cos(u)$ et $\sin(u)$ sont dérivables
+sur $I$ :
+\begin{center}
+{\renewcommand{\arraystretch}{1.8}\setlength{\tabcolsep}{12pt}
+\begin{tabular}{|c|c|}
+\hline
+Fonction & Dérivée\\ \hline
+$\cos(x)$ & $-\sin(x)$\\ \hline
+$\sin(x)$ & $\cos(x)$\\ \hline
+$\cos(u)$ & $-u'\sin(u)$\\ \hline
+$\sin(u)$ & $u'\cos(u)$\\ \hline
+\end{tabular}}
+\end{center}
+En particulier, pour tous nombres réels $a$ et $b$ : $\bigl(\cos(ax+b)\bigr)'=-a\sin(ax+b)$
+et $\bigl(\sin(ax+b)\bigr)'=a\cos(ax+b)$.
+\end{proprietebox}
+
+\begin{proprietebox}[Propriété 8 --- Variations sur $\intff{-\pi}{\pi}$]
+Le signe de la dérivée se lit sur le cercle : $\sin(x)\geq 0$ sur $\intff{0}{\pi}$ (moitié
+haute du cercle) et $\cos(x)\geq 0$ sur $\intff{-\dfrac{\pi}{2}}{\dfrac{\pi}{2}}$ (moitié
+droite).
+
+\medskip
+\begin{minipage}[t]{0.47\linewidth}\centering
+\begin{tikzpicture}[scale=0.9]
+  \tkzTabInit[lgt=3.2,espcl=2]{$x$/0.8,$\cos'(x)=-\sin(x)$/0.8,$\cos(x)$/1.6}{$-\pi$,$0$,$\pi$}
+  \tkzTabLine{z,+,z,-,z}
+  \tkzTabVar{-/$-1$,+/$1$,-/$-1$}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\linewidth}\centering
+\begin{tikzpicture}[scale=0.9]
+  \tkzTabInit[lgt=2.9,espcl=1.4]{$x$/0.8,$\sin'(x)=\cos(x)$/0.8,$\sin(x)$/1.6}{$-\pi$,$-\dfrac{\pi}{2}$,$\dfrac{\pi}{2}$,$\pi$}
+  \tkzTabLine{,-,z,+,z,-,}
+  \tkzTabVar{+/$0$,-/$-1$,+/$1$,-/$0$}
+\end{tikzpicture}
+\end{minipage}
+\end{proprietebox}
+
+\begin{proprietebox}[Propriété 9 --- Courbes et cercle trigonométrique]
+\begin{minipage}[c]{0.4\linewidth}\raggedright
+Le point $M$ du cercle associé à $x$ et le point de la courbe du sinus d'abscisse $x$ ont
+la même ordonnée $\sin(x)$ : quand $M$ fait un tour, la courbe décrit une période,
+de longueur $2\pi$. Même lien pour le cosinus, avec l'abscisse de $M$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.56\linewidth}\centering
+\ShorthandsOff
+\begin{tikzpicture}[x=0.9cm,y=0.9cm]
+  \begin{scope}[shift={(-2.1,0)}]
+    \draw[-{Stealth[length=1.6mm]},thick] (-1.25,0)--(1.25,0);
+    \draw[-{Stealth[length=1.6mm]},thick] (0,-1.25)--(0,1.3);
+    \draw[line width=0.9pt] (0,0) circle (1);
+    \draw[red,line width=1.6pt] (1,0) arc (0:60:1);
+    \node[red,font=\scriptsize] at ({1.22*cos(28)},{1.22*sin(28)}) {$x$};
+    \path ({cos(60)},{sin(60)}) node[croix]{};
+    \node[above left,font=\scriptsize,inner sep=1pt] at ({cos(60)},{sin(60)}) {$M$};
+  \end{scope}
+  \foreach \k in {0,...,12}{\draw[grille] ({\k*pi/6},-1)--({\k*pi/6},1);}
+  \foreach \j in {-2,...,2}{\draw[grille] (0,{\j/2})--({2*pi},{\j/2});}
+  \draw[-{Stealth[length=2mm]},thick] (-0.1,0)--({2*pi+0.4},0) node[below left=-1pt,font=\scriptsize]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-1.25)--(0,1.4) node[below left=-1pt,font=\scriptsize]{$y$};
+  \draw[coulCourbe,line width=1.1pt] plot[domain=0:2*pi,samples=100] (\x,{sin(\x r)});
+  \draw[red,line width=1.6pt] (0,0)--({pi/3},0);
+  \draw[lecture] ({-2.1+cos(60)},{sin(60)})--({pi/3},{sin(60)});
+  \path ({pi/3},{sin(60)}) node[croix]{};
+  \foreach \k/\l in {3/\frac{\pi}{2},6/\pi,9/\frac{3\pi}{2},12/2\pi}{%
+    \node[below,font=\scriptsize,inner sep=1pt,outer sep=2pt,fill=white] at ({\k*pi/6},0) {$\l$};}
+  \node[coulCourbe,font=\footnotesize] at (4.1,-1.25) {$y=\sin(x)$};
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}
+
+\medskip
+Sur $\intff{-2\pi}{2\pi}$ (un carreau vaut $\dfrac{\pi}{6}$ en abscisse et $\dfrac{1}{2}$
+en ordonnée), on retrouve les variations, la parité (symétries) et la période $2\pi$
+(translations) :
+\begin{center}
+\ShorthandsOff
+\begin{tikzpicture}[x=0.95cm,y=0.95cm]
+  \reperetrigo{-12}{12}\courbecos{-12}{12}\gradcos
+  \draw[-{Stealth[length=2mm]},coulCourbeC,line width=0.8pt] (0,1.25)--({2*pi},1.25)
+    node[midway,above,font=\footnotesize,fill=white,inner sep=1pt]{$2\pi$};
+  \node[coulCourbe,font=\footnotesize,fill=white,inner sep=1pt] at (-4.4,1.25) {$y=\cos(x)$};
+\end{tikzpicture}
+
+\medskip
+\begin{tikzpicture}[x=0.95cm,y=0.95cm]
+  \reperetrigo{-12}{12}\courbesin{-12}{12}\gradsin
+  \draw[coulCourbeC,line width=0.9pt] (-1.4,-1.4)--(1.4,1.4) node[above right,font=\footnotesize,inner sep=1pt]{$(T_0)$};
+  \node[coulCourbe,font=\footnotesize,fill=white,inner sep=1pt] at (-4.4,1.25) {$y=\sin(x)$};
+\end{tikzpicture}
+\ShorthandsOn
+\end{center}
+La tangente $(T_0)$ à la courbe du sinus au point d'abscisse $0$ a pour coefficient
+directeur $\sin'(0)=\cos(0)=1$, d'où \mbox{$(T_0)\colon y=x$}.
+\end{proprietebox}
+
+\begin{proprietebox}[Propriété 10 --- Une limite à connaître]
+\[\lim_{x\to 0}\frac{\sin(x)}{x}=1.\]
+\end{proprietebox}
+
+\begin{demobox}[Démonstration de la propriété 10]
+Pour tout nombre réel $x\neq 0$, $\dfrac{\sin(x)}{x}=\dfrac{\sin(x)-\sin(0)}{x-0}$ est
+le taux d'accroissement de la fonction sinus entre $0$ et $x$. La fonction sinus est
+dérivable en $0$, donc ce taux tend vers le nombre dérivé $\sin'(0)=\cos(0)=1$ quand
+$x$ tend vers $0$.
+\end{demobox}
+
+\begin{methodebox}[Méthode 8 --- Calculer une limite à l'aide d'un taux d'accroissement]
+\etapeexemples
+Déterminer :
+\begin{center}
+a)~$\lim\limits_{x\to 0}\dfrac{\sin(3x)}{x}$ \qquad b)~$\lim\limits_{x\to 0}\dfrac{\cos(x)-1}{x}$
+\end{center}
+\begin{correction}
+\cas{a)}
+\explique{Soit la fonction $u$ définie sur $\R$ par $u(x)=\sin(3x)$ : $u$ est dérivable
+sur $\R$ et $u'(x)=3\cos(3x)$.}{forme $\sin(ax+b)$}
+\explique{Pour tout nombre réel $x\neq 0$, $\dfrac{\sin(3x)}{x}=\dfrac{u(x)-u(0)}{x-0}$,
+car $u(0)=\sin(0)=0$ : c'est le taux d'accroissement de $u$ entre $0$ et $x$.}{on
+reconnaît un taux d'accroissement}
+\explique{$u$ est dérivable en $0$, donc ce taux tend vers $u'(0)$, et
+$u'(0)=3\cos(0)=3$ : \res{$\lim\limits_{x\to 0}\dfrac{\sin(3x)}{x}=3$}.}{définition du nombre dérivé}
+\cas{b)}
+\explique{Pour tout nombre réel $x\neq 0$, $\dfrac{\cos(x)-1}{x}=\dfrac{\cos(x)-\cos(0)}{x-0}$
+est le taux d'accroissement de la fonction cosinus entre $0$ et $x$.}{$\cos(0)=1$}
+\explique{La fonction cosinus est dérivable en $0$, donc ce taux tend vers $\cos'(0)$, et
+$\cos'(0)=-\sin(0)=0$ : \res{$\lim\limits_{x\to 0}\dfrac{\cos(x)-1}{x}=0$}.}{}
+\end{correction}
+
+\etape{À vous de jouer}
+Déterminer :
+\begin{center}
+a)~$\lim\limits_{x\to 0}\dfrac{\sin(4x)}{x}$ \qquad b)~$\lim\limits_{x\to 0}\dfrac{\cos(2x)-1}{x}$
+\end{center}
+\reponse{a) $4$ ;\; b)~$0$.}
+\end{methodebox}
+
+\afaire{exercices 21 à 24}
+
+\partiecours{Étude d'une fonction trigonométrique}
+
+On étudie les variations comme pour toute fonction : dérivée, signe de la dérivée,
+tableau de variations. Le signe d'une expression en $\cos(x)$ ou en $\sin(x)$ se trouve
+en résolvant une inéquation sur le cercle (méthode~3).
+
+\begin{methodebox}[Méthode 9 --- Étudier les variations d'une fonction trigonométrique]
+\etapeexemples
+Soit la fonction $f$ définie et dérivable sur $\intff{0}{\pi}$ par $f(x)=x+2\cos(x)$.
+\begin{questions}[label=\alph*)]
+  \item Montrer que, pour tout $x\in\intff{0}{\pi}$, $f'(x)=1-2\sin(x)$.
+  \item Étudier le signe de $f'(x)$ sur $\intff{0}{\pi}$.
+  \item Dresser le tableau de variations de $f$ sur $\intff{0}{\pi}$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{Pour tout $x\in\intff{0}{\pi}$ :
+\res{$f'(x)=1+2\times\bigl(-\sin(x)\bigr)=1-2\sin(x)$}.}{$\cos'(x)=-\sin(x)$}
+\cas{b)}
+\begin{calculs}
+1-2\sin(x) &\geq 0 &\qquad& \\
+\iff -2\sin(x) &\geq -1 &&\\
+\iff \sin(x) &\leq \frac{1}{2} && \rem{on divise par $-2<0$ : le sens change}\\
+\iff x &\in \intff{0}{\frac{\pi}{6}}\cup\intff{\frac{5\pi}{6}}{\pi} && \rem{sur $\intff{0}{\pi}$, lecture sur le cercle}
+\end{calculs}
+\explique{\res{$f'(x)\geq 0$ sur $\intff{0}{\dfrac{\pi}{6}}$ et sur $\intff{\dfrac{5\pi}{6}}{\pi}$,
+$f'(x)\leq 0$ sur $\intff{\dfrac{\pi}{6}}{\dfrac{5\pi}{6}}$} ; $f'$ ne s'annule qu'en
+$\dfrac{\pi}{6}$ et en $\dfrac{5\pi}{6}$.}{on conclut sur le signe}
+\cas{c)}
+\explique{Images aux bornes et aux points où $f'$ s'annule :}{valeurs remarquables}
+\begin{calculs}
+f(0) &= 0+2\cos(0) = 2 &\qquad& \\
+f\left(\frac{\pi}{6}\right) &= \frac{\pi}{6}+2\times\frac{\sqrt{3}}{2} = \frac{\pi}{6}+\sqrt{3} && \rem{environ $2{,}26$}\\
+f\left(\frac{5\pi}{6}\right) &= \frac{5\pi}{6}+2\times\left(-\frac{\sqrt{3}}{2}\right) = \frac{5\pi}{6}-\sqrt{3} && \rem{environ $0{,}89$}\\
+f(\pi) &= \pi+2\cos(\pi) = \pi-2 && \rem{environ $1{,}14$}
+\end{calculs}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+  \tkzTabInit[lgt=2,espcl=2.8]{$x$/0.8,$f'(x)$/0.8,$f(x)$/1.8}{$0$,$\dfrac{\pi}{6}$,$\dfrac{5\pi}{6}$,$\pi$}
+  \tkzTabLine{,+,z,-,z,+,}
+  \tkzTabVar{-/$2$,+/$\frac{\pi}{6}+\sqrt{3}$,-/$\frac{5\pi}{6}-\sqrt{3}$,+/$\pi-2$}
+\end{tikzpicture}
+\end{center}
+\explique{$f$ est \res{strictement croissante sur $\intff{0}{\dfrac{\pi}{6}}$ et sur
+$\intff{\dfrac{5\pi}{6}}{\pi}$, strictement décroissante sur
+$\intff{\dfrac{\pi}{6}}{\dfrac{5\pi}{6}}$}.}{$f'$ ne s'annule qu'en des points isolés}
+\end{correction}
+
+\etape{À vous de jouer}
+Soit la fonction $g$ définie et dérivable sur $\intff{0}{\pi}$ par $g(x)=x-2\sin(x)$.
+\begin{questions}[label=\alph*)]
+  \item Montrer que, pour tout $x\in\intff{0}{\pi}$, $g'(x)=1-2\cos(x)$.
+  \item Étudier le signe de $g'(x)$ sur $\intff{0}{\pi}$.
+  \item Dresser le tableau de variations de $g$ sur $\intff{0}{\pi}$.
+\end{questions}
+\reponse{b) $g'(x)\leq 0$ sur $\intff{0}{\frac{\pi}{3}}$, $g'(x)\geq 0$ sur
+$\intff{\frac{\pi}{3}}{\pi}$ ;\; c)~$g$ décroît de $0$ à $\frac{\pi}{3}-\sqrt{3}$, puis
+croît jusqu'à $\pi$.}
+\end{methodebox}
+
+Pour une fonction paire ou impaire et périodique, on réduit d'abord l'intervalle d'étude
+(méthode~7), puis on étudie les variations sur cet intervalle seulement.
+
+\begin{exemplebox}[Exemple --- Étude sur un intervalle réduit]
+Soit la fonction $f$ définie sur $\R$ par $f(x)=2\cos(3x)+1$. D'après la méthode~7, il
+suffit de l'étudier sur $\intff{0}{\dfrac{\pi}{3}}$.
+
+\smallskip
+\begin{minipage}[c]{0.52\linewidth}\raggedright
+$f$ est dérivable sur $\R$ et, pour tout $x\in\R$, $f'(x)=2\times\bigl(-3\sin(3x)\bigr)$,
+soit $f'(x)=-6\sin(3x)$.
+
+\smallskip
+Si $x\in\intff{0}{\dfrac{\pi}{3}}$, alors $3x\in\intff{0}{\pi}$, donc $\sin(3x)\geq 0$ et
+$f'(x)\leq 0$ : $f$ est décroissante sur $\intff{0}{\dfrac{\pi}{3}}$, de $f(0)=3$ à
+$f\left(\dfrac{\pi}{3}\right)=2\cos(\pi)+1$, soit $-1$.
+
+\smallskip
+La courbe sur $\intff{0}{\dfrac{\pi}{3}}$ (en bleu) se complète par symétrie d'axe
+l'axe des ordonnées (en rouge), puis par translations de $\dfrac{2\pi}{3}$ (en vert).
+\end{minipage}\hfill
+\begin{minipage}[c]{0.45\linewidth}\centering
+\ShorthandsOff
+\begin{tikzpicture}[x=0.9cm,y=0.9cm]
+  \foreach \k in {-6,...,6}{\draw[grille] ({\k*pi/6},-1.25)--({\k*pi/6},3.25);}
+  \foreach \j in {-2,...,6}{\draw[grille] ({-pi},{\j/2})--({pi},{\j/2});}
+  \draw[-{Stealth[length=2mm]},thick] ({-pi-0.15},0)--({pi+0.4},0) node[below left=-1pt,font=\scriptsize]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-1.35)--(0,3.6) node[below left=-1pt,font=\scriptsize]{$y$};
+  \foreach \j in {1,2,3}{\node[left,font=\scriptsize,inner sep=1pt] at (0,\j) {$\j$};}
+  \node[left,font=\scriptsize,inner sep=1pt,fill=white] at (0,-1) {$-1$};
+  \foreach \k/\l in {-6/-\pi,-2/-\frac{\pi}{3},2/\frac{\pi}{3},6/\pi}{%
+    \draw ({\k*pi/6},0.05)--({\k*pi/6},-0.05);
+    \node[below,font=\scriptsize,inner sep=1pt,outer sep=2pt,fill=white] at ({\k*pi/6},-0.02) {$\l$};}
+  \draw[coulCourbeC,line width=1.1pt] plot[domain=-pi:-pi/3,samples=60] (\x,{2*cos(3*\x r)+1});
+  \draw[coulCourbeC,line width=1.1pt] plot[domain=pi/3:pi,samples=60] (\x,{2*cos(3*\x r)+1});
+  \draw[coulCourbeB,line width=1.1pt] plot[domain=-pi/3:0,samples=40] (\x,{2*cos(3*\x r)+1});
+  \draw[coulCourbe,line width=1.3pt] plot[domain=0:pi/3,samples=40] (\x,{2*cos(3*\x r)+1});
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}
+\end{exemplebox}
+
+\afaire{exercices 25 à 30}
+
+\end{document}

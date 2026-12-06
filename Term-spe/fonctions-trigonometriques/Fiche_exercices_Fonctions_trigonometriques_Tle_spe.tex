@@ -1,0 +1,871 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.0}
+\documentclass[a4paper,10pt]{article}
+\makeatletter
+\newif\iflycee@niveaux
+\lycee@niveauxtrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.6cm}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\footnotesize Page \thepage{} / \pageref{LastPage}}
+
+\newcommand{\titrefiche}[2]{%
+  \begin{center}
+    \Large\textbf{#1}\\[2pt]
+    \large\textbf{#2}\\[2pt]
+  \end{center}
+  \vspace{0.10cm}}
+
+\setlength{\columnseprule}{0.4pt}
+\setlength{\columnsep}{15pt}
+\renewcommand{\columnseprulecolor}{\color{black!45}}
+\setlength{\multicolsep}{2pt}
+
+\newcounter{partiefiche}
+\renewcommand{\thepartiefiche}{\Roman{partiefiche}}
+\newif\ifapresbandeau
+\newcommand{\lycee@bandeau}[1]{%
+  \par\penalty-600
+  \vspace{0.08cm}%
+  \noindent\colorbox{coulPart}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \color{white}\bfseries\raggedright\strut#1\strut}}%
+  \nopagebreak\par\nopagebreak
+  \vspace{0.06cm}\nopagebreak
+  \apresbandeautrue}
+\newcommand{\partiefiche}[1]{%
+  \refstepcounter{partiefiche}%
+  \lycee@bandeau{\signet{1}{\thepartiefiche{} --- #1}\thepartiefiche{} --- #1}}
+\newcommand{\partiefichesansnum}[1]{\lycee@bandeau{\signet{1}{#1}#1}}
+
+\newcounter{exo}
+\newlength{\espaceexo}\setlength{\espaceexo}{7pt}
+\newlength{\espacetitre}\setlength{\espacetitre}{2pt}
+\newcommand{\exo}[1][\relax]{%
+  \par
+  \ifapresbandeau\apresbandeaufalse\else\penalty-150\addvspace{\espaceexo}\fi
+  \refstepcounter{exo}%
+  \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+  \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+  \ifx\relax#1\relax\else\textbf{ : #1}\fi
+  \par\nopagebreak\vspace{\espacetitre}\nopagebreak
+  \ignorespaces}
+
+\setlist[enumerate]{nosep,leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[itemize]{nosep,leftmargin=*,topsep=2pt}
+\newcommand{\choix}[3]{\par\hspace*{1em}%
+  \makebox[0.3\linewidth][l]{a) #1}\makebox[0.3\linewidth][l]{b) #2}c) #3}
+\newcommand{\deux}[2]{\par\hspace*{0.6em}%
+  \makebox[0.48\linewidth][l]{#1}#2}
+\newcommand{\trois}[3]{\par\hspace*{0.6em}%
+  \makebox[0.32\linewidth][l]{#1}\makebox[0.32\linewidth][l]{#2}#3}
+
+  \renewcommand{\exo}[1][\relax]{%
+    \ifapresbandeau\apresbandeaufalse\else\par\penalty-150\fi
+    \refstepcounter{exo}%
+    \vspace{0.05cm}%
+    \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+    \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+    \ifx\relax#1\relax\else\textbf{ : #1}\fi%
+    \par\nopagebreak
+    \ignorespaces}
+  \newcommand{\rappel}[1]{%
+    \par\vspace{0.06cm}\nopagebreak
+    \noindent\fcolorbox{black!35}{black!5}{%
+      \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+        \small\textbf{Rappel.} #1}}%
+    \par\vspace{0.06cm}\nopagebreak}
+  \setlist[enumerate]{nosep,leftmargin=*}
+  \setlist[itemize]{nosep,leftmargin=*}
+  \setlength{\multicolsep}{3pt plus 1pt minus 1pt}
+  \setlength{\premulticols}{10pt}
+  \setlength{\postmulticols}{10pt}
+  \newlist{expr}{enumerate}{1}
+  \setlist[expr]{label={\Alph*\ $=$},nosep,leftmargin=*,itemsep=0pt}
+
+\renewenvironment{center}{\par\addvspace{3pt}\centering}{\par\addvspace{3pt}}
+\formulesserrees
+\AtBeginDocument{\formulesserrees}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\setlength{\parskip}{0pt}
+
+\RequirePackage{ragged2e}
+\setlength{\RaggedRightRightskip}{0pt plus 1fil}
+\AtBeginDocument{\RaggedRight\binoppenalty=10000 \relpenalty=10000 }
+\g@addto@macro\@parboxrestore{\RaggedRight}
+\makeatother
+\usepackage{tkz-tab}
+\newcommand{\e}{\mathrm{e}}
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.7cm,headheight=12pt}
+
+\newtcblisting{python}{%
+  listing only,enhanced,breakable,
+  colback=black!3,colframe=black!35,boxrule=0.5pt,arc=1pt,
+  left=6pt,right=6pt,top=2pt,bottom=2pt,
+  listing options={language=Python,basicstyle=\ttfamily\small,
+    keywordstyle=\color{coulMeth}\bfseries,columns=fullflexible,
+    keepspaces=true,showstringspaces=false,aboveskip=0pt,belowskip=0pt}}
+
+\begin{document}
+\titrefiche{Terminale spécialité --- Fonctions trigonométriques}{Fiche d'exercices du chapitre}
+
+\begin{multicols}{2}\raggedcolumns
+
+\partiefiche{Cosinus et sinus d'un nombre réel (rappels)}
+
+\exo[Valeurs exactes]
+Donner la valeur exacte de chaque nombre, en s'aidant du cercle trigonométrique.
+\begin{enumerate}[label=\alph*)]
+  \item $\cos\left(\dfrac{3\pi}{4}\right)$
+  \item $\sin\left(\dfrac{5\pi}{6}\right)$
+  \item $\cos\left(-\dfrac{\pi}{3}\right)$
+  \item $\sin\left(-\dfrac{3\pi}{4}\right)$
+  \item $\cos\left(\dfrac{7\pi}{6}\right)$
+  \item $\sin\left(\dfrac{13\pi}{6}\right)$
+\end{enumerate}
+
+\exo[Angles associés]
+Pour tout nombre réel $x$, exprimer chaque nombre en fonction de $\cos(x)$ ou de $\sin(x)$.
+\begin{enumerate}[label=\alph*)]
+  \item $A=\sin(\pi-x)-\sin(\pi+x)$
+  \item $B=\cos(-x)+\cos(\pi+x)+\cos(\pi-x)$
+  \item $C=\sin(x+3\pi)$
+  \item $D=\cos(x-\pi)$
+  \item $E=2\sin(-x)+\sin(x+2\pi)$
+\end{enumerate}
+
+\exo[Du cosinus au sinus]
+Dans chaque cas, calculer la valeur exacte demandée.
+\begin{enumerate}[label=\alph*)]
+  \item $\alpha\in\intff{0}{\dfrac{\pi}{2}}$ et $\sin(\alpha)=\dfrac{1}{3}$ : calculer $\cos(\alpha)$.
+  \item $\alpha\in\intff{\dfrac{\pi}{2}}{\pi}$ et $\cos(\alpha)=-\dfrac{3}{5}$ : calculer $\sin(\alpha)$.
+  \item $\alpha\in\intff{-\pi}{-\dfrac{\pi}{2}}$ et $\sin(\alpha)=-\dfrac{5}{13}$ : calculer $\cos(\alpha)$.
+\end{enumerate}
+
+\exo[Simplifier une expression]
+\begin{enumerate}
+  \item Montrer que $\cos\left(\dfrac{\pi}{6}\right)+\cos\left(\dfrac{5\pi}{6}\right)=0$.
+  \item Écrire le nombre suivant à l'aide de $\cos\left(\dfrac{\pi}{5}\right)$ et de
+        $\sin\left(\dfrac{\pi}{5}\right)$ seulement :
+        \[A=3\cos\left(-\frac{\pi}{5}\right)+2\cos\left(\frac{6\pi}{5}\right)
+        -\sin\left(\frac{4\pi}{5}\right)+2\sin\left(-\frac{\pi}{5}\right).\]
+\end{enumerate}
+
+\partiefiche{Équations trigonométriques}
+
+\exo[Sur l'intervalle $\intff{-\pi}{\pi}$]
+Résoudre dans $\intff{-\pi}{\pi}$ chaque équation.
+\begin{enumerate}[label=\alph*)]
+  \item $\cos(x)=\dfrac{1}{2}$
+  \item $\sin(x)=-\dfrac{\sqrt{2}}{2}$
+  \item $\sin(x)=\dfrac{\sqrt{3}}{2}$
+  \item $\cos(x)=-1$
+  \item $\sin(x)=0$
+\end{enumerate}
+
+\exo[Sur $\R$]
+Résoudre dans $\R$ chaque équation.
+\begin{enumerate}[label=\alph*)]
+  \item $\cos(x)=\dfrac{\sqrt{3}}{2}$
+  \item $\sin(x)=-\dfrac{1}{2}$
+  \item $2\cos(x)+\sqrt{2}=0$
+  \item $\sin(x)=\sin\left(\dfrac{\pi}{5}\right)$
+\end{enumerate}
+
+\exo[Se ramener à une équation connue]
+Résoudre dans $\intff{-\pi}{\pi}$ chaque équation.
+\begin{enumerate}[label=\alph*)]
+  \item $4\sin^{2}(x)=1$
+  \item $\bigl(2\cos(x)-1\bigr)\bigl(\sin(x)+1\bigr)=0$
+  \item $2\sin^{2}(x)-\sin(x)-1=0$ (on pourra poser $X=\sin(x)$)
+\end{enumerate}
+
+\exo[Équations en $\cos(2x)$ et $\sin(2x)$]
+\begin{enumerate}
+  \item \begin{enumerate}[label=\alph*)]
+          \item Résoudre dans $\R$ l'équation $\cos(2x)=\dfrac{1}{2}$ (on pourra poser
+                $X=2x$).
+          \item En déduire les solutions de cette équation dans $\intff{-\pi}{\pi}$.
+        \end{enumerate}
+  \item Mêmes questions pour l'équation $\sin(2x)=\dfrac{\sqrt{2}}{2}$.
+\end{enumerate}
+
+\partiefiche{Inéquations trigonométriques}
+
+\exo[Lire un arc sur le cercle]
+Résoudre dans $\intff{-\pi}{\pi}$ chaque inéquation.
+\begin{enumerate}[label=\alph*)]
+  \item $2\cos(x)-1\leq 0$
+  \item $\sqrt{2}\sin(x)+1>0$
+  \item $\cos(x)<0$
+  \item $2\sin(x)-\sqrt{3}\geq 0$
+\end{enumerate}
+
+\exo[Le signe d'un produit]
+\begin{enumerate}
+  \item Dresser le tableau de signes de $2\cos(x)+\sqrt{2}$ sur $\intff{-\pi}{\pi}$.
+  \item Justifier que, pour tout nombre réel $x$, $1-\sin(x)\geq 0$, et dire pour quelle
+        valeur de $\intff{-\pi}{\pi}$ ce nombre est nul.
+  \item En déduire l'ensemble des solutions dans $\intff{-\pi}{\pi}$ de l'inéquation
+        $\bigl(2\cos(x)+\sqrt{2}\bigr)\bigl(1-\sin(x)\bigr)\leq 0$.
+\end{enumerate}
+
+\exo[Comparer cosinus et sinus]
+\begin{enumerate}
+  \item À l'aide d'un cercle trigonométrique, résoudre dans $\intff{-\pi}{\pi}$
+        l'équation $\cos(x)=\sin(x)$.
+  \item Sur ce cercle, tracer la droite d'équation $y=x$. Où sont les points $M$ du
+        cercle dont l'abscisse est plus grande que l'ordonnée ?
+  \item En déduire l'ensemble des solutions dans $\intff{-\pi}{\pi}$ de l'inéquation
+        $\cos(x)>\sin(x)$.
+\end{enumerate}
+
+\exo[Respirer au repos]
+Le débit d'air, en litres par seconde, dans les poumons d'une personne au repos est
+modélisé par la fonction $f$ définie sur $\intff{0}{4}$ par
+$f(t)=0{,}6\sin\left(\dfrac{\pi}{2}t\right)$, où $t$ est le temps, en secondes. La
+personne inspire quand le débit est positif.
+\begin{enumerate}
+  \item Résoudre dans $\intff{0}{2\pi}$ l'inéquation $\sin(X)\geq 0$.
+  \item Encadrer $\dfrac{\pi}{2}t$ quand $t\in\intff{0}{4}$, puis en déduire pendant
+        quel intervalle de temps la personne inspire.
+  \item Quel est le débit maximal, et à quel instant est-il atteint ?
+  \item Pendant combien de temps le débit dépasse-t-il $0{,}3$~L/s ?
+\end{enumerate}
+
+\partiefiche{Parité}
+
+\exo[Paire, impaire, ou ni l'un ni l'autre]
+Pour chaque fonction, définie sur $\R$, étudier la parité.
+\begin{enumerate}[label=\alph*)]
+  \item $f(x)=x^{2}\cos(x)$
+  \item $g(x)=\dfrac{\sin(x)}{x^{2}+1}$
+  \item $h(x)=x+\cos(x)$
+  \item $k(x)=\cos(x)+\cos^{2}(x)$
+  \item $m(x)=\sin(x)\cos(x)$
+\end{enumerate}
+
+\exo[Vrai ou faux : parité]
+Pour chaque affirmation, dire si elle est vraie ou fausse, en justifiant (une preuve
+ou un contre-exemple). Les fonctions sont définies sur $\R$.
+\begin{enumerate}
+  \item La somme de deux fonctions impaires est impaire.
+  \item Le produit de deux fonctions impaires est impair.
+  \item Si $f$ est impaire, alors $f(0)=0$.
+  \item Une fonction ne peut pas être à la fois paire et impaire.
+\end{enumerate}
+
+\exo[Utiliser l'imparité]
+Soit la fonction $h$ définie sur $\R$ par $h(x)=\sin(x)+x\cos(x)$.
+\begin{enumerate}
+  \item Démontrer que $h$ est impaire.
+  \item Que peut-on en déduire pour sa courbe représentative dans un repère
+        orthonormé ?
+  \item Calculer $h\left(\dfrac{\pi}{2}\right)$ et $h(\pi)$, puis en déduire, sans
+        calcul, $h\left(-\dfrac{\pi}{2}\right)$ et $h(-\pi)$.
+\end{enumerate}
+
+\partiefiche{Périodicité}
+
+\exo[Démontrer une période]
+Pour chaque fonction, définie sur $\R$, montrer que le nombre $T$ est une période.
+\begin{enumerate}[label=\alph*)]
+  \item $f(x)=\sin(4x+1)$ ; $T=\dfrac{\pi}{2}$
+  \item $g(x)=3\cos(\pi x)+1$ ; $T=2$
+  \item $h(x)=\cos\left(\dfrac{x}{2}\right)$ ; $T=4\pi$
+  \item $k(x)=\cos^{2}(x)-\sin^{2}(x)$ ; $T=\pi$
+\end{enumerate}
+
+\exo[Conjecturer, puis démontrer]
+On a tracé la courbe de la fonction $g$ définie sur $\R$ par $g(x)=1{,}5\sin(\pi x)$.
+\begin{center}
+\ShorthandsOff
+\begin{tikzpicture}[x=0.95cm,y=0.95cm]
+  \foreach \k in {-3,...,3}{\draw[grille] (\k,-1.8)--(\k,1.8);}
+  \foreach \j in {-1.5,-1,-0.5,0.5,1,1.5}{\draw[grille] (-3.3,\j)--(3.3,\j);}
+  \draw[-{Stealth[length=2mm]},thick] (-3.4,0)--(3.6,0) node[below left=-1pt,font=\scriptsize]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-1.9)--(0,2.1) node[below left=-1pt,font=\scriptsize]{$y$};
+  \foreach \k in {-3,-2,-1,1,2,3}{\node[below,font=\scriptsize,inner sep=1pt,fill=white] at (\k,-0.05) {$\k$};}
+  \foreach \j in {-1,1}{\node[left,font=\scriptsize,inner sep=1pt,fill=white] at (-0.02,\j) {$\j$};}
+  \node[below left,font=\scriptsize,inner sep=1pt] at (0,0) {$O$};
+  \draw[coulCourbe,line width=1.1pt] plot[domain=-3.2:3.2,samples=120] (\x,{1.5*sin(180*\x)});
+  \node[coulCourbe,font=\footnotesize,fill=white,inner sep=1pt] at (2.5,1.8) {$\Cg$};
+\end{tikzpicture}
+\ShorthandsOn
+\end{center}
+\begin{enumerate}
+  \item Conjecturer graphiquement la parité de $g$, puis démontrer cette conjecture.
+  \item Conjecturer graphiquement une période de $g$, puis la démontrer.
+  \item On sait que $g(0{,}5)=1{,}5$. En déduire $g(-0{,}5)$, $g(2{,}5)$ et $g(-1{,}5)$.
+\end{enumerate}
+
+\exo[Compléter une courbe]
+Dans chaque cas, reproduire le graphique et compléter la courbe sur
+$\intff{-2\pi}{2\pi}$.
+\begin{enumerate}[label=\alph*)]
+  \item $f$ est paire, périodique de période $2\pi$ ; sa courbe sur $\intff{0}{\pi}$ :
+        \begin{center}
+        \ShorthandsOff
+        \begin{tikzpicture}[x=0.8cm,y=0.8cm]
+          \foreach \k in {-4,...,4}{\draw[grille] (\k,-1.3)--(\k,2.3);}
+          \foreach \j in {-1,1,2}{\draw[grille] (-4.3,\j)--(4.3,\j);}
+          \draw[-{Stealth[length=2mm]},thick] (-4.4,0)--(4.6,0) node[below left=-1pt,font=\scriptsize]{$x$};
+          \draw[-{Stealth[length=2mm]},thick] (0,-1.4)--(0,2.6) node[below left=-1pt,font=\scriptsize]{$y$};
+          \foreach \k/\l in {-4/-2\pi,-2/-\pi,2/\pi,4/2\pi}{\node[below,font=\scriptsize,inner sep=1pt,fill=white] at (\k,-0.05) {$\l$};}
+          \node[below,font=\scriptsize,inner sep=1pt,fill=white] at (1,-0.05) {$\frac{\pi}{2}$};
+          \foreach \j in {1,2}{\node[left,font=\scriptsize,inner sep=1pt,fill=white] at (-0.02,\j) {$\j$};}
+          \draw[coulCourbe,line width=1.2pt] (0,2)--(1,0)--(2,-1);
+        \end{tikzpicture}
+        \ShorthandsOn
+        \end{center}
+  \item $g$ est impaire, périodique de période $\pi$ ; sa courbe sur
+        $\intff{0}{\dfrac{\pi}{2}}$ :
+        \begin{center}
+        \ShorthandsOff
+        \begin{tikzpicture}[x=0.8cm,y=0.8cm]
+          \foreach \k in {-4,...,4}{\draw[grille] (\k,-1.3)--(\k,1.3);}
+          \foreach \j in {-1,1}{\draw[grille] (-4.3,\j)--(4.3,\j);}
+          \draw[-{Stealth[length=2mm]},thick] (-4.4,0)--(4.6,0) node[below left=-1pt,font=\scriptsize]{$x$};
+          \draw[-{Stealth[length=2mm]},thick] (0,-1.4)--(0,1.6) node[below left=-1pt,font=\scriptsize]{$y$};
+          \foreach \k/\l in {-4/-2\pi,-2/-\pi,2/\pi,4/2\pi}{\node[below,font=\scriptsize,inner sep=1pt,fill=white] at (\k,-0.05) {$\l$};}
+          \node[below,font=\scriptsize,inner sep=1pt,fill=white] at (1,-0.05) {$\frac{\pi}{2}$};
+          \node[left,font=\scriptsize,inner sep=1pt,fill=white] at (-0.02,1) {$1$};
+          \draw[coulCourbe,line width=1.2pt] (0,0)--(0.5,1)--(1,0);
+        \end{tikzpicture}
+        \ShorthandsOn
+        \end{center}
+\end{enumerate}
+
+\exo[Réduire l'intervalle d'étude]
+Pour chaque fonction, définie sur $\R$ : étudier la parité, montrer que le nombre $T$
+est une période, en déduire un intervalle d'étude le plus court possible et dire
+comment obtenir la courbe sur $\R$.
+\begin{enumerate}[label=\alph*)]
+  \item $f(x)=\sin(3x)$ ; $T=\dfrac{2\pi}{3}$
+  \item $g(x)=\cos(4x)-1$ ; $T=\dfrac{\pi}{2}$
+  \item $k(x)=\cos(x)+\cos^{2}(x)$ ; $T=2\pi$
+\end{enumerate}
+
+\exo[Une bouée houlomotrice]
+Une bouée, reliée à un générateur, produit de l'électricité en montant et en descendant
+avec la houle. Sa hauteur au-dessus du fond, en mètres, est modélisée par la fonction $h$
+définie sur $\intfo{0}{+\infty}$ par $h(t)=0{,}8\cos\left(\dfrac{\pi}{3}t\right)+12$,
+où $t$ est le temps, en secondes.
+\begin{enumerate}
+  \item Montrer que $h$ est périodique de période $6$. Que représente ce nombre ?
+  \item Donner la hauteur maximale et la hauteur minimale de la bouée, et des instants
+        où elles sont atteintes.
+  \item Déterminer les instants de $\intff{0}{6}$ où la bouée est à $12{,}4$~m du fond.
+\end{enumerate}
+
+\partiefiche{Dérivées, variations et courbes}
+
+\exo[Dériver]
+Pour chaque fonction, définie et dérivable sur $\R$, déterminer la fonction dérivée,
+sous forme factorisée quand c'est possible.
+\begin{enumerate}[label=\alph*)]
+  \item $f(x)=x^{2}+\cos(x)$
+  \item $g(x)=\sin(3x-1)$
+  \item $h(x)=x\cos(x)$
+  \item $k(x)=\cos^{2}(x)$
+  \item $m(x)=\dfrac{\sin(x)}{2+\cos(x)}$
+  \item $p(x)=\e^{-x}\cos(x)$
+\end{enumerate}
+
+\exo[La courbe du sinus et sa tangente en $\pi$]
+On note $\mathcal{C}$ la courbe de la fonction sinus dans un repère orthonormé.
+\begin{enumerate}
+  \item Déterminer une équation de la tangente $(T_{\pi})$ à $\mathcal{C}$ au point
+        d'abscisse $\pi$.
+  \item Soit la fonction $g$ définie sur $\R$ par $g(x)=\sin(x)+x-\pi$. Étudier les
+        variations de $g$.
+  \item Calculer $g(\pi)$, puis en déduire le signe de $g(x)$ sur $\R$.
+  \item En déduire la position de $\mathcal{C}$ par rapport à $(T_{\pi})$. Que se
+        passe-t-il au point d'abscisse $\pi$ ?
+\end{enumerate}
+
+\exo[Limites et taux d'accroissement]
+Déterminer chaque limite en reconnaissant un taux d'accroissement.
+\begin{enumerate}[label=\alph*)]
+  \item $\lim\limits_{x\to 0}\dfrac{\sin(5x)}{x}$
+  \item $\lim\limits_{x\to 0}\dfrac{\cos^{2}(x)-1}{x}$
+  \item $\lim\limits_{x\to \pi}\dfrac{\sin(x)}{x-\pi}$
+  \item $\lim\limits_{x\to -\frac{\pi}{4}}\dfrac{\sin(x)+\cos(x)}{x+\frac{\pi}{4}}$
+  \item $\lim\limits_{x\to 0}\dfrac{\e^{x}-\cos(x)}{x}$
+\end{enumerate}
+
+\exo[Limites en $+\infty$ par comparaison]
+Déterminer chaque limite en $+\infty$, en encadrant $\cos(x)$ ou $\sin(x)$.
+\begin{enumerate}[label=\alph*)]
+  \item $f(x)=\dfrac{\sin(x)}{x}$
+  \item $g(x)=x+2\cos(x)$
+  \item $h(x)=\dfrac{3x-\sin(x)}{x+1}$
+\end{enumerate}
+
+\partiefiche{Étude d'une fonction trigonométrique}
+
+\exo[Deux inégalités à connaître]
+\begin{enumerate}
+  \item Soit la fonction $f$ définie sur $\intfo{0}{+\infty}$ par $f(x)=x-\sin(x)$.
+        Étudier les variations de $f$, puis en déduire que, pour tout nombre réel
+        $x\geq 0$, $\sin(x)\leq x$.
+  \item Soit la fonction $g$ définie sur $\intfo{0}{+\infty}$ par
+        $g(x)=\cos(x)-1+\dfrac{x^{2}}{2}$. Montrer que $g'(x)=f(x)$, puis en déduire
+        que, pour tout nombre réel $x\geq 0$, $\cos(x)\geq 1-\dfrac{x^{2}}{2}$.
+  \item En déduire un encadrement de $\cos(0{,}1)$ d'amplitude $0{,}005$.
+\end{enumerate}
+
+\exo[Étude complète sur un intervalle réduit]
+Soit la fonction $f$ définie sur $\R$ par $f(x)=\cos^{2}(x)-2\cos(x)+3$.
+\begin{enumerate}
+  \item Montrer que, pour tout nombre réel $x$, $f(x)=\bigl(\cos(x)-1\bigr)^{2}+2$. En
+        déduire que $f(x)\geq 2$.
+  \item Montrer que $f$ est paire et périodique de période $2\pi$. En déduire qu'il
+        suffit de l'étudier sur $\intff{0}{\pi}$.
+  \item Montrer que, pour tout nombre réel $x$, $f'(x)=2\sin(x)\bigl(1-\cos(x)\bigr)$.
+  \item Dresser le tableau de variations de $f$ sur $\intff{0}{\pi}$.
+  \item Tracer l'allure de la courbe de $f$ sur $\intff{-2\pi}{2\pi}$.
+\end{enumerate}
+
+\exo[Le plus grand triangle dans un vitrail]
+\begin{minipage}[t]{0.6\linewidth}\raggedright
+Un vitrail circulaire a pour rayon $1$~m. On y découpe un triangle $AMN$ : dans un
+repère orthonormé $(O\,;x\,;y)$ d'unité $1$~m, $A(-1\,;0)$, $M$ est le point du cercle
+associé à $x\in\intff{0}{\pi}$ et $N$ son symétrique par rapport à l'axe des abscisses.
+On note $H$ le milieu de $[MN]$ et $\mathcal{A}(x)$ l'aire du triangle $AMN$, en m$^{2}$.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\linewidth}\centering\vspace{-2mm}
+\ShorthandsOff
+\begin{tikzpicture}[x=1.25cm,y=1.25cm]
+  \fill[coulCourbe!15] (-1,0)--({cos(55)},{sin(55)})--({cos(55)},{-sin(55)})--cycle;
+  \draw[-{Stealth[length=1.6mm]},thick] (-1.3,0)--(1.35,0) node[below left=-1pt,font=\scriptsize]{$x$};
+  \draw[-{Stealth[length=1.6mm]},thick] (0,-1.25)--(0,1.3) node[below left=-1pt,font=\scriptsize]{$y$};
+  \draw[line width=0.8pt] (0,0) circle (1);
+  \draw[coulCourbe,line width=1pt] (-1,0)--({cos(55)},{sin(55)})--({cos(55)},{-sin(55)})--cycle;
+  \draw[red,line width=1.1pt] (0.3,0) arc (0:55:0.3);
+  \node[red,font=\scriptsize] at ({0.45*cos(27)},{0.45*sin(27)}) {$x$};
+  \draw[dashed] (0,0)--({cos(55)},{sin(55)});
+  \path (-1,0) node[croix]{} ({cos(55)},{sin(55)}) node[croix]{} ({cos(55)},{-sin(55)}) node[croix]{} ({cos(55)},0) node[croix]{};
+  \node[above left,font=\scriptsize,inner sep=1pt] at (-1,0) {$A$};
+  \node[above right,font=\scriptsize,inner sep=1pt] at ({cos(55)},{sin(55)}) {$M$};
+  \node[below right,font=\scriptsize,inner sep=1pt] at ({cos(55)},{-sin(55)}) {$N$};
+  \node[below right,font=\scriptsize,inner sep=1pt] at ({cos(55)},0) {$H$};
+  \node[below left,font=\scriptsize,inner sep=1pt] at (0,0) {$O$};
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}
+\begin{enumerate}
+  \item Exprimer $MN$ et $AH$ en fonction de $x$, puis montrer que
+        $\mathcal{A}(x)=\sin(x)\bigl(1+\cos(x)\bigr)$.
+  \item On admet que $\mathcal{A}$ est dérivable sur $\intff{0}{\pi}$. Montrer que
+        $\mathcal{A}'(x)=\bigl(2\cos(x)-1\bigr)\bigl(\cos(x)+1\bigr)$.
+  \item Étudier le signe de $\mathcal{A}'(x)$ sur $\intff{0}{\pi}$, puis dresser le
+        tableau de variations de $\mathcal{A}$.
+  \item En déduire la valeur de $x$ pour laquelle l'aire est maximale, et cette aire.
+  \item Quelle est alors la nature du triangle $AMN$ ?
+\end{enumerate}
+
+\exo[La plus grande fenêtre sous une arche]
+\begin{minipage}[t]{0.6\linewidth}\raggedright
+Une fenêtre rectangulaire $MNRS$ est placée sous une arche en demi-cercle de rayon
+$1$~m. Dans un repère orthonormé $(O\,;x\,;y)$ d'unité $1$~m, $M$ est le point du
+demi-cercle associé à $x\in\intff{0}{\dfrac{\pi}{2}}$, $N$ son symétrique par rapport
+à l'axe des ordonnées, $R$ et $S$ les projetés de $N$ et de $M$ sur l'axe des
+abscisses. On note $\mathcal{B}(x)$ l'aire de la fenêtre, en m$^{2}$.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\linewidth}\centering\vspace{2mm}
+\ShorthandsOff
+\begin{tikzpicture}[x=1.25cm,y=1.25cm]
+  \fill[coulCourbe!15] ({cos(40)},0) rectangle ({-cos(40)},{sin(40)});
+  \draw[-{Stealth[length=1.6mm]},thick] (-1.3,0)--(1.35,0) node[below left=-1pt,font=\scriptsize]{$x$};
+  \draw[-{Stealth[length=1.6mm]},thick] (0,-0.15)--(0,1.3) node[below left=-1pt,font=\scriptsize]{$y$};
+  \draw[line width=0.8pt] (1,0) arc (0:180:1);
+  \draw[coulCourbe,line width=1pt] ({cos(40)},0) rectangle ({-cos(40)},{sin(40)});
+  \draw[red,line width=1.1pt] (0.28,0) arc (0:40:0.28);
+  \node[red,font=\scriptsize] at ({0.43*cos(20)},{0.43*sin(20)}) {$x$};
+  \draw[dashed] (0,0)--({cos(40)},{sin(40)});
+  \path ({cos(40)},{sin(40)}) node[croix]{} ({-cos(40)},{sin(40)}) node[croix]{} ({-cos(40)},0) node[croix]{} ({cos(40)},0) node[croix]{};
+  \node[above right,font=\scriptsize,inner sep=1pt] at ({cos(40)},{sin(40)}) {$M$};
+  \node[above left,font=\scriptsize,inner sep=1pt] at ({-cos(40)},{sin(40)}) {$N$};
+  \node[below,font=\scriptsize,inner sep=2pt] at ({-cos(40)},0) {$R$};
+  \node[below,font=\scriptsize,inner sep=2pt] at ({cos(40)},0) {$S$};
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}
+\begin{enumerate}
+  \item Montrer que $\mathcal{B}(x)=2\sin(x)\cos(x)$.
+  \item On admet que $\mathcal{B}$ est dérivable sur $\intff{0}{\dfrac{\pi}{2}}$.
+        Montrer que
+        $\mathcal{B}'(x)=2\bigl(\sqrt{2}\cos(x)-1\bigr)\bigl(\sqrt{2}\cos(x)+1\bigr)$.
+  \item Dresser le tableau de variations de $\mathcal{B}$ sur
+        $\intff{0}{\dfrac{\pi}{2}}$.
+  \item En déduire les dimensions de la fenêtre d'aire maximale, et cette aire.
+\end{enumerate}
+
+\exo[Encadrer une solution par balayage]
+\begin{enumerate}
+  \item Soit la fonction $f$ définie sur $\intff{0}{\dfrac{\pi}{2}}$ par
+        $f(x)=\cos(x)-\dfrac{x}{2}$. Démontrer que l'équation $\cos(x)=\dfrac{x}{2}$
+        admet une unique solution $\alpha$ dans $\intff{0}{\dfrac{\pi}{2}}$.
+  \item On considère la fonction Python ci-dessous.
+\begin{python}
+from math import cos
+def balayage(p):
+    a = 0
+    while cos(a) > a/2:
+        a = a + p
+    return a - p, a
+\end{python}
+        \begin{enumerate}[label=\alph*)]
+          \item Expliquer le rôle de cette fonction.
+          \item À l'aide de la calculatrice, dire ce que renvoie \texttt{balayage(0.1)}.
+          \item Exécuter \texttt{balayage(0.001)} et donner un encadrement de $\alpha$.
+        \end{enumerate}
+  \item On admet que l'équation $\sin(x)=\dfrac{x}{2}$ admet une unique solution $\beta$
+        dans $\intff{\dfrac{\pi}{3}}{\pi}$. Modifier la fonction pour obtenir un
+        encadrement de $\beta$ d'amplitude $10^{-3}$.
+\end{enumerate}
+
+\exo[La fonction tangente]
+La fonction tangente est définie sur $\intoo{-\dfrac{\pi}{2}}{\dfrac{\pi}{2}}$ par
+$\tan(x)=\dfrac{\sin(x)}{\cos(x)}$.
+\begin{enumerate}
+  \item Justifier que, pour tout $x\in\intoo{-\dfrac{\pi}{2}}{\dfrac{\pi}{2}}$,
+        $\cos(x)>0$.
+  \item Démontrer que la fonction tangente est impaire.
+  \item On admet qu'elle est dérivable. Montrer que
+        $\tan'(x)=\dfrac{1}{\cos^{2}(x)}$, puis que $\tan'(x)=1+\tan^{2}(x)$.
+  \item Déterminer la limite de $\tan(x)$ quand $x$ tend vers $\dfrac{\pi}{2}$ par
+        valeurs inférieures, puis dresser le tableau de variations de la fonction
+        tangente sur $\intfo{0}{\dfrac{\pi}{2}}$.
+  \item Déterminer une équation de la tangente $(T_0)$ à sa courbe au point d'abscisse
+        $0$, puis calculer $\tan\left(\dfrac{\pi}{4}\right)$.
+\end{enumerate}
+
+\partiefichesansnum{Exercices type bac}
+
+\exo[D'après bac 2026, vrai ou faux]
+Pour chacune des affirmations suivantes, indiquer si elle est vraie ou fausse.
+Chaque réponse doit être justifiée. Une réponse non justifiée ne rapporte aucun point.
+\begin{enumerate}
+  \item On considère la fonction $f$ définie sur l'intervalle
+        $\intff{\dfrac{\pi}{2}}{\pi}$ par $f(x)=x-\cos(x)$.
+
+        \textbf{Affirmation 1 :} sur l'intervalle $\intff{\dfrac{\pi}{2}}{\pi}$, la
+        courbe représentative de la fonction $f$ est au-dessus de ses tangentes.
+  \item On considère l'équation différentielle suivante, où $y$ est une fonction de la
+        variable réelle $x$ définie et dérivable sur $\R$ :
+        $(E_1)\colon\ y'+y=2\cos(x)$.
+
+        \textbf{Affirmation 2 :} la fonction $f$ définie sur $\R$ par
+        $f(x)=4\e^{-x}+\cos(x)+\sin(x)$ est solution de l'équation différentielle
+        $(E_1)$.
+  \item On considère l'équation différentielle
+        $(E_2)\colon\ y'+y=\e^{-x}\cos(x)$, où $y$ est une fonction de la variable $x$,
+        dérivable sur $\R$.
+
+        \textbf{Affirmation 3 :} la fonction $h$ définie sur $\R$ par
+        $h(x)=\e^{-x}\sin(x)$ est solution de $(E_2)$ sur $\R$.
+
+        \textbf{Affirmation 4 :} les solutions de $(E_2)$ sur $\R$ sont les fonctions
+        $k$ définies sur $\R$ par $k(x)=C\e^{-x}\sin(x)$, où $C$ est une constante
+        réelle.
+\end{enumerate}
+
+\exo[D'après bac 2025, Amérique du Nord]
+On désigne par $f$ la fonction définie sur l'intervalle $\intff{0}{\pi}$ par
+$f(x)=\e^{x}\sin(x)$. On note $\Cf$ la courbe représentative de $f$ dans un repère.
+
+\smallskip
+\textbf{Partie A}
+\begin{enumerate}
+  \item \begin{enumerate}[label=\alph*)]
+          \item Démontrer que pour tout nombre réel $x$ de l'intervalle $\intff{0}{\pi}$,
+                $f'(x)=\e^{x}\bigl(\sin(x)+\cos(x)\bigr)$.
+          \item Justifier que la fonction $f$ est strictement croissante sur
+                l'intervalle $\intff{0}{\dfrac{\pi}{2}}$.
+        \end{enumerate}
+  \item \begin{enumerate}[label=\alph*)]
+          \item Déterminer une équation de la tangente $(T_0)$ à la courbe $\Cf$ au point
+                d'abscisse $0$.
+          \item Démontrer que la fonction $f$ est convexe sur l'intervalle
+                $\intff{0}{\dfrac{\pi}{2}}$.
+          \item En déduire que pour tout nombre réel $x$ de l'intervalle
+                $\intff{0}{\dfrac{\pi}{2}}$, $\e^{x}\sin(x)\geq x$.
+        \end{enumerate}
+  \item Justifier que le point d'abscisse $\dfrac{\pi}{2}$ de la courbe représentative
+        de la fonction $f$ est un point d'inflexion.
+\end{enumerate}
+
+\textbf{Partie B}
+
+On note
+$I=\displaystyle\int_{0}^{\frac{\pi}{2}}\e^{x}\sin(x)\,\mathrm{d}x$ et
+$J=\displaystyle\int_{0}^{\frac{\pi}{2}}\e^{x}\cos(x)\,\mathrm{d}x$.
+\begin{enumerate}
+  \item En intégrant par parties l'intégrale $I$ de deux manières différentes, établir
+        les deux relations suivantes : $I=1+J$ et $I=\e^{\frac{\pi}{2}}-J$.
+  \item En déduire que $I=\dfrac{1+\e^{\frac{\pi}{2}}}{2}$.
+  \item On note $g$ la fonction définie sur $\R$ par $g(x)=x$. Les courbes
+        représentatives des fonctions $f$ et $g$ sont tracées dans le repère
+        orthogonal ci-dessous sur l'intervalle $\intff{0}{\pi}$.
+
+        Calculer la valeur exacte de l'aire du domaine grisé situé entre les courbes
+        $\Cf$ et $\Cg$ et les droites d'équation $x=0$ et $x=\dfrac{\pi}{2}$.
+        \begin{center}
+        \ShorthandsOff
+        \begin{tikzpicture}[x=1.6cm,y=0.42cm]
+          \fill[black!18] plot[domain=0:pi/2,samples=60] (\x,{exp(\x)*sin(\x r)}) -- (pi/2,pi/2) -- (0,0) -- cycle;
+          \foreach \k in {1,2,3}{\draw[grille] (\k,0)--(\k,9);}
+          \foreach \j in {2,4,6,8}{\draw[grille] (0,\j)--(3.4,\j);}
+          \draw[-{Stealth[length=2mm]},thick] (0,0)--(3.6,0) node[below left=-1pt,font=\scriptsize]{$x$};
+          \draw[-{Stealth[length=2mm]},thick] (0,0)--(0,9.4) node[below left=-1pt,font=\scriptsize]{$y$};
+          \foreach \k in {1,2,3}{\node[below,font=\scriptsize,inner sep=2pt] at (\k,0) {$\k$};}
+          \foreach \j in {2,4,6,8}{\node[left,font=\scriptsize,inner sep=2pt] at (0,\j) {$\j$};}
+          \node[below left,font=\scriptsize,inner sep=1pt] at (0,0) {$0$};
+          \draw[dotted,line width=1pt] (pi/2,0)--(pi/2,pi/2);
+          \draw[line width=1pt] (pi/2,pi/2)--(pi/2,{exp(pi/2)});
+          \draw[coulCourbe,line width=1.1pt] plot[domain=0:pi,samples=120] (\x,{exp(\x)*sin(\x r)});
+          \draw[line width=1.1pt] (0,0)--(pi,pi);
+          \node[coulCourbe,font=\footnotesize,fill=white,inner sep=1pt] at (2.75,7) {$\Cf$};
+          \node[font=\footnotesize,fill=white,inner sep=1pt] at (2.75,1.8) {$\Cg$};
+        \end{tikzpicture}
+        \ShorthandsOn
+        \end{center}
+\end{enumerate}
+
+\exo[D'après bac 2026, Asie]
+\begin{enumerate}
+  \item On considère la fonction $g$ définie sur l'intervalle $\intff{0}{2\pi}$ par
+        $g(x)=x\cos(x)-\sin(x)$. On admet que la fonction $g$ est dérivable sur
+        l'intervalle $\intff{0}{2\pi}$ et on note $g'$ sa dérivée.
+        \begin{enumerate}[label=\alph*)]
+          \item Montrer que pour tout nombre réel $x$ de l'intervalle $\intff{0}{2\pi}$,
+                on a $g'(x)=-x\sin(x)$.
+          \item On donne le tableau de variations de la fonction $g$ sur l'intervalle
+                $\intff{0}{2\pi}$ ci-dessous. Justifier chacun des éléments qui figurent
+                dans ce tableau de variations.
+                \begin{center}
+                \begin{tikzpicture}[scale=0.85]
+                  \tkzTabInit[lgt=1.2,espcl=2]{$x$/0.7,$g$/1.6}{$0$,$\pi$,$2\pi$}
+                  \tkzTabVar{+/$0$,-/$-\pi$,+/$2\pi$}
+                \end{tikzpicture}
+                \end{center}
+          \item Montrer qu'il existe une unique valeur réelle $\alpha$ dans l'intervalle
+                $\intff{\pi}{2\pi}$ telle que $g(\alpha)=0$.
+          \item En déduire le tableau de signes de la fonction $g$ sur l'intervalle
+                $\intff{0}{2\pi}$.
+        \end{enumerate}
+  \item On considère la fonction $f$ définie sur l'intervalle $\intof{0}{2\pi}$ par
+        $f(x)=\dfrac{\sin(x)}{x}$. On admet que la fonction $f$ est dérivable sur
+        l'intervalle $\intof{0}{2\pi}$ et on note $f'$ sa dérivée.
+        \begin{enumerate}[label=\alph*)]
+          \item Montrer que pour tout nombre réel $x$ de l'intervalle $\intof{0}{2\pi}$
+                on a $f'(x)=\dfrac{g(x)}{x^{2}}$.
+          \item Étudier le signe de la fonction $f'$ sur l'intervalle $\intof{0}{2\pi}$.
+          \item En déduire le sens de variation de la fonction $f$ sur l'intervalle
+                $\intof{0}{2\pi}$.
+          \item Déterminer la limite de $f$ en $0$. On pourra utiliser le taux
+                d'accroissement de la fonction sinus en $0$.
+        \end{enumerate}
+  \item On considère deux nombres réels $r$ et $s$ qui vérifient l'inégalité
+        $0<r<s<\pi$. Montrer que $\dfrac{r}{s}<\dfrac{\sin(r)}{\sin(s)}$.
+\end{enumerate}
+
+\end{multicols}
+
+\end{document}

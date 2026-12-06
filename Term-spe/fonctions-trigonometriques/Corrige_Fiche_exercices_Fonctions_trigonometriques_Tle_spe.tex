@@ -1,0 +1,1450 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\iflycee@unecolonne
+\lycee@unecolonnetrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.8pt,arc=2pt,
+  left=6pt,right=6pt,top=8pt,bottom=5pt,
+  before skip=9pt,after skip=4pt,
+  coltitle=white,fonttitle=\bfseries\small,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+\newcounter{exo}
+\newtcolorbox{exercice}[1][]{exercice corrige,
+  phantom={\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+\geometry{top=1.8cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+\renewcommand{\lycee@pied}{\thepage}
+
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  before skip=8pt,after skip=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+
+\newcommand{\entetefiche}[2]{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.92\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.4pt,arc=3pt,halign=center,top=6pt,bottom=6pt]
+      {\large\bfseries\color{coulPart} CORRIGÉ --- FICHE D'EXERCICES}\\[3pt]
+      {\normalsize\bfseries #1}\\[2pt]
+      {\normalsize #2}
+    \end{tcolorbox}
+  \end{center}}
+
+\newcounter{partie}
+\newcommand{\partie}[1]{%
+  \stepcounter{partie}%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}\Roman{partie} --- #1\signet{1}{\Roman{partie} --- #1}
+  \end{tcolorbox}}
+\newcommand{\partiesansnum}[1]{%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}#1\signet{1}{#1}
+  \end{tcolorbox}}
+
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=3pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\newlist{expr}{enumerate}{1}
+\setlist[expr]{label={\Alph*\ $=$},leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\res}[1]{{\color{coulRep}#1}}
+\newcommand{\rem}[1]{\par\smallskip{\small\itshape\color{black!60}$\rightarrow$ #1}}
+\newenvironment{calculs}{\par\smallskip\noindent$\displaystyle\begin{aligned}[t]}%
+  {\end{aligned}$\par\smallskip}
+\newcommand{\justif}[1]{\quad\text{\small\itshape\color{black!60}#1}}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.6\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.37\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+
+\setlength{\parskip}{2pt}
+
+\makeatother
+\usepackage{tkz-tab}
+\geometry{top=1.8cm,bottom=1.6cm,left=1.8cm,right=1.8cm,headheight=14pt,footskip=30pt}
+\entete{Chapitre 13 --- Fonctions trigonométriques --- corrigé}{Terminale spécialité}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{4pt}
+
+\let\casligne\cas
+\renewcommand{\cas}[1]{\casligne{#1}\par\nopagebreak}
+\newcommand{\e}{\mathrm{e}}
+
+\ShorthandsOff
+\tikzset{lecture/.style={dashed,black!60,line width=0.6pt}}
+\newcommand{\cerclebase}{%
+  \draw[-{Stealth[length=2mm]},thick] (-1.3,0)--(1.3,0) node[below,font=\scriptsize,inner sep=2pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-1.3)--(0,1.3) node[right,font=\scriptsize,inner sep=2pt]{$y$};
+  \draw[line width=0.9pt] (0,0) circle (1);
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$O$};}
+\newcommand{\ptc}[2]{%
+  \path[coulCourbeB] ({cos(#1)},{sin(#1)}) node[croix]{};
+  \node[font=\scriptsize,inner sep=1pt,align=center] at ({1.32*cos(#1)},{1.32*sin(#1)}) {#2};}
+\newcommand{\verticale}[1]{\draw[lecture] ({cos(#1)},-1.15)--({cos(#1)},1.15);}
+\newcommand{\horizontale}[1]{\draw[lecture] (-1.15,{sin(#1)})--(1.15,{sin(#1)});}
+\newcommand{\arcsol}[2]{\draw[red,line width=1.8pt] ({cos(#1)},{sin(#1)}) arc (#1:#2:1);}
+\ShorthandsOn
+
+\begin{document}
+
+\entetefiche{Chapitre 13 --- Fonctions trigonométriques}{Terminale spécialité mathématiques}
+
+\partie{Cosinus et sinus d'un nombre réel (rappels)}
+
+\begin{exo}[Valeurs exactes]
+\explique{On se ramène à un angle de $\intff{0}{\dfrac{\pi}{2}}$ par les angles associés
+($-x$, $\pi-x$, $\pi+x$) ou en retirant un tour ($2\pi$).}{propriétés 1 et 2 du cours}
+\cas{a)}
+\begin{calculs}
+\cos\left(\frac{3\pi}{4}\right) &= \cos\left(\pi-\frac{\pi}{4}\right) &&\justif{$\frac{3\pi}{4}=\frac{4\pi}{4}-\frac{\pi}{4}$}\\
+\cos\left(\frac{3\pi}{4}\right) &= -\cos\left(\frac{\pi}{4}\right) &&\justif{$\cos(\pi-x)=-\cos(x)$}\\
+\cos\left(\frac{3\pi}{4}\right) &= \res{-\frac{\sqrt{2}}{2}} &&
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+\sin\left(\frac{5\pi}{6}\right) &= \sin\left(\pi-\frac{\pi}{6}\right) &&\justif{$\frac{5\pi}{6}=\frac{6\pi}{6}-\frac{\pi}{6}$}\\
+\sin\left(\frac{5\pi}{6}\right) &= \sin\left(\frac{\pi}{6}\right) &&\justif{$\sin(\pi-x)=\sin(x)$}\\
+\sin\left(\frac{5\pi}{6}\right) &= \res{\frac{1}{2}} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+\cos\left(-\frac{\pi}{3}\right) &= \cos\left(\frac{\pi}{3}\right) &&\justif{$\cos(-x)=\cos(x)$}\\
+\cos\left(-\frac{\pi}{3}\right) &= \res{\frac{1}{2}} &&
+\end{calculs}
+\cas{d)}
+\begin{calculs}
+\sin\left(-\frac{3\pi}{4}\right) &= -\sin\left(\frac{3\pi}{4}\right) &&\justif{$\sin(-x)=-\sin(x)$}\\
+\sin\left(-\frac{3\pi}{4}\right) &= -\sin\left(\frac{\pi}{4}\right) &&\justif{$\sin(\pi-x)=\sin(x)$ avec $x=\frac{\pi}{4}$}\\
+\sin\left(-\frac{3\pi}{4}\right) &= \res{-\frac{\sqrt{2}}{2}} &&
+\end{calculs}
+\cas{e)}
+\begin{calculs}
+\cos\left(\frac{7\pi}{6}\right) &= \cos\left(\pi+\frac{\pi}{6}\right) &&\justif{$\frac{7\pi}{6}=\frac{6\pi}{6}+\frac{\pi}{6}$}\\
+\cos\left(\frac{7\pi}{6}\right) &= -\cos\left(\frac{\pi}{6}\right) &&\justif{$\cos(\pi+x)=-\cos(x)$}\\
+\cos\left(\frac{7\pi}{6}\right) &= \res{-\frac{\sqrt{3}}{2}} &&
+\end{calculs}
+\cas{f)}
+\begin{calculs}
+\sin\left(\frac{13\pi}{6}\right) &= \sin\left(\frac{\pi}{6}+2\pi\right) &&\justif{$\frac{13\pi}{6}=\frac{\pi}{6}+\frac{12\pi}{6}$ : un tour de plus}\\
+\sin\left(\frac{13\pi}{6}\right) &= \sin\left(\frac{\pi}{6}\right) &&\justif{$\sin(x+2k\pi)=\sin(x)$}\\
+\sin\left(\frac{13\pi}{6}\right) &= \res{\frac{1}{2}} &&
+\end{calculs}
+\rem{Pour vérifier un signe, placer le point sur le cercle : $\frac{7\pi}{6}$ est dans le
+quart en bas à gauche, son cosinus est négatif.}
+\end{exo}
+
+\begin{exo}[Angles associés]
+\cas{a)}
+\begin{calculs}
+A &= \sin(\pi-x)-\sin(\pi+x) &&\\
+A &= \sin(x)-\bigl(-\sin(x)\bigr) &&\justif{$\sin(\pi-x)=\sin(x)$ et $\sin(\pi+x)=-\sin(x)$}\\
+A &= \res{2\sin(x)} &&
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+B &= \cos(-x)+\cos(\pi+x)+\cos(\pi-x) &&\\
+B &= \cos(x)-\cos(x)-\cos(x) &&\justif{les trois formules du cours}\\
+B &= \res{-\cos(x)} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+C &= \sin(x+3\pi) &&\\
+C &= \sin(x+\pi+2\pi) &&\justif{$3\pi=\pi+2\pi$}\\
+C &= \sin(x+\pi) &&\justif{on retire un tour}\\
+C &= \res{-\sin(x)} &&
+\end{calculs}
+\cas{d)}
+\begin{calculs}
+D &= \cos(x-\pi) &&\\
+D &= \cos(x-\pi+2\pi) &&\justif{on ajoute un tour}\\
+D &= \cos(x+\pi) &&\\
+D &= \res{-\cos(x)} &&
+\end{calculs}
+\cas{e)}
+\begin{calculs}
+E &= 2\sin(-x)+\sin(x+2\pi) &&\\
+E &= -2\sin(x)+\sin(x) &&\justif{sinus est impaire et $2\pi$-périodique}\\
+E &= \res{-\sin(x)} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Du cosinus au sinus]
+\explique{Dans les trois cas, on part de $\cos^{2}(\alpha)+\sin^{2}(\alpha)=1$, puis le
+signe se lit sur le cercle, selon l'intervalle où se trouve $\alpha$.}{méthode 1 c) du cours}
+\cas{a)}
+\begin{calculs}
+\cos^{2}(\alpha) &= 1-\sin^{2}(\alpha) &&\justif{$\cos^{2}(\alpha)+\sin^{2}(\alpha)=1$}\\
+\cos^{2}(\alpha) &= 1-\frac{1}{9} &&\\
+\cos^{2}(\alpha) &= \frac{8}{9} &&
+\end{calculs}
+\explique{$\alpha\in\intff{0}{\dfrac{\pi}{2}}$, donc $\cos(\alpha)\geq 0$ : \res{$\cos(\alpha)=\dfrac{\sqrt{8}}{3}=\dfrac{2\sqrt{2}}{3}$}.}{quart en haut à droite ; $\sqrt{8}=2\sqrt{2}$}
+\cas{b)}
+\begin{calculs}
+\sin^{2}(\alpha) &= 1-\cos^{2}(\alpha) &&\\
+\sin^{2}(\alpha) &= 1-\frac{9}{25} &&\\
+\sin^{2}(\alpha) &= \frac{16}{25} &&
+\end{calculs}
+\explique{$\alpha\in\intff{\dfrac{\pi}{2}}{\pi}$, donc $\sin(\alpha)\geq 0$ : \res{$\sin(\alpha)=\dfrac{4}{5}$}.}{moitié haute du cercle}
+\cas{c)}
+\begin{calculs}
+\cos^{2}(\alpha) &= 1-\sin^{2}(\alpha) &&\\
+\cos^{2}(\alpha) &= 1-\frac{25}{169} &&\\
+\cos^{2}(\alpha) &= \frac{144}{169} &&
+\end{calculs}
+\explique{$\alpha\in\intff{-\pi}{-\dfrac{\pi}{2}}$, donc $\cos(\alpha)\leq 0$ : \res{$\cos(\alpha)=-\dfrac{12}{13}$}.}{quart en bas à gauche}
+\rem{Erreur fréquente : oublier le signe. L'équation $\cos^{2}(\alpha)=\frac{144}{169}$ a
+deux solutions, $\frac{12}{13}$ et $-\frac{12}{13}$ ; c'est l'intervalle qui tranche.}
+\end{exo}
+
+\begin{exo}[Simplifier une expression]
+\cas{1)}
+\begin{calculs}
+\cos\left(\frac{5\pi}{6}\right) &= \cos\left(\pi-\frac{\pi}{6}\right) &&\\
+\cos\left(\frac{5\pi}{6}\right) &= -\cos\left(\frac{\pi}{6}\right) &&\justif{$\cos(\pi-x)=-\cos(x)$}
+\end{calculs}
+\explique{Donc \res{$\cos\left(\dfrac{\pi}{6}\right)+\cos\left(\dfrac{5\pi}{6}\right)=0$}.}{inutile de connaître la valeur $\frac{\sqrt{3}}{2}$}
+\cas{2)}
+\explique{On ramène chaque angle à $\dfrac{\pi}{5}$ :
+$\dfrac{6\pi}{5}=\pi+\dfrac{\pi}{5}$ et $\dfrac{4\pi}{5}=\pi-\dfrac{\pi}{5}$.}{angles associés}
+\begin{calculs}
+A &= 3\cos\left(-\frac{\pi}{5}\right)+2\cos\left(\frac{6\pi}{5}\right)-\sin\left(\frac{4\pi}{5}\right)+2\sin\left(-\frac{\pi}{5}\right) &&\\
+A &= 3\cos\left(\frac{\pi}{5}\right)-2\cos\left(\frac{\pi}{5}\right)-\sin\left(\frac{\pi}{5}\right)-2\sin\left(\frac{\pi}{5}\right) &&\justif{$\cos(-x)$, $\cos(\pi+x)$, $\sin(\pi-x)$, $\sin(-x)$}\\
+A &= \res{\cos\left(\frac{\pi}{5}\right)-3\sin\left(\frac{\pi}{5}\right)} &&\justif{on regroupe}
+\end{calculs}
+\end{exo}
+
+\partie{Équations trigonométriques}
+
+\begin{exo}[Sur l'intervalle $\intff{-\pi}{\pi}$]
+\explique{Sur $\intff{-\pi}{\pi}$, on lit les solutions sur le cercle : verticale
+d'abscisse $a$ pour $\cos(x)=a$, horizontale d'ordonnée $a$ pour $\sin(x)=a$.}{méthode 2 du cours}
+\begin{minipage}[c]{0.62\linewidth}\raggedright
+\cas{a)}
+\explique{La verticale d'abscisse $\dfrac{1}{2}$ coupe le cercle en deux points :
+\res{$S=\ens{-\dfrac{\pi}{3}\,;\dfrac{\pi}{3}}$}.}{$\cos\left(\frac{\pi}{3}\right)=\frac{1}{2}$, cosinus pair}
+\cas{b)}
+\explique{L'horizontale d'ordonnée $-\dfrac{\sqrt{2}}{2}$ coupe le cercle en bas :
+\res{$S=\ens{-\dfrac{3\pi}{4}\,;-\dfrac{\pi}{4}}$}.}{figure ci-contre}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.34\linewidth}\centering
+\ShorthandsOff
+\begin{tikzpicture}[x=1.3cm,y=1.3cm]
+  \cerclebase\horizontale{-45}
+  \node[left,coulCourbeB,font=\scriptsize,fill=white,inner sep=1pt] at (0,{sin(-45)}) {$-\frac{\sqrt{2}}{2}$};
+  \ptc{-45}{$-\frac{\pi}{4}$}\ptc{-135}{$-\frac{3\pi}{4}$}
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}
+\cas{c)}
+\explique{\res{$S=\ens{\dfrac{\pi}{3}\,;\dfrac{2\pi}{3}}$}.}{$\sin\left(\frac{\pi}{3}\right)=\frac{\sqrt{3}}{2}$ et $\frac{2\pi}{3}=\pi-\frac{\pi}{3}$}
+\cas{d)}
+\explique{Le seul point d'abscisse $-1$ est le point $(-1\,;0)$, associé à $-\pi$ et à
+$\pi$ : \res{$S=\ens{-\pi\,;\pi}$}.}{les deux bornes de l'intervalle}
+\cas{e)}
+\explique{Les points d'ordonnée $0$ sont $(1\,;0)$ et $(-1\,;0)$ :
+\res{$S=\ens{-\pi\,;0\,;\pi}$}.}{trois solutions}
+\rem{Le point $(-1\,;0)$ correspond à deux nombres de $\intff{-\pi}{\pi}$, $-\pi$ et
+$\pi$ : ne pas en oublier un.}
+\end{exo}
+
+\begin{exo}[Sur $\R$]
+\explique{On écrit le second membre comme un cosinus (ou un sinus) connu, puis on applique
+la propriété 3 : $\cos(x)=\cos(a)\iff x=a+2k\pi$ ou $x=-a+2k\pi$ ;
+$\sin(x)=\sin(a)\iff x=a+2k\pi$ ou $x=\pi-a+2k\pi$, avec $k\in\Z$.}{méthode 2 a) du cours}
+\cas{a)}
+\begin{calculs}
+\cos(x) &= \frac{\sqrt{3}}{2} &&\\
+\iff \cos(x) &= \cos\left(\frac{\pi}{6}\right) &&\justif{valeur lue sur le cercle}\\
+\iff x &= \frac{\pi}{6}+2k\pi\ \text{ou}\ x=-\frac{\pi}{6}+2k\pi\ \text{avec}\ k\in\Z &&\justif{propriété 3}
+\end{calculs}
+\explique{\res{$S=\ens{\dfrac{\pi}{6}+2k\pi\ \text{avec}\ k\in\Z}\cup\ens{-\dfrac{\pi}{6}+2k\pi\ \text{avec}\ k\in\Z}$}.}{}
+\cas{b)}
+\begin{calculs}
+\sin(x) &= -\frac{1}{2} &&\\
+\iff \sin(x) &= \sin\left(-\frac{\pi}{6}\right) &&\justif{sinus impaire}\\
+\iff x &= -\frac{\pi}{6}+2k\pi\ \text{ou}\ x=\frac{7\pi}{6}+2k\pi\ \text{avec}\ k\in\Z &&\justif{$\pi-\left(-\frac{\pi}{6}\right)=\frac{7\pi}{6}$}
+\end{calculs}
+\explique{\res{$S=\ens{-\dfrac{\pi}{6}+2k\pi\ \text{avec}\ k\in\Z}\cup\ens{\dfrac{7\pi}{6}+2k\pi\ \text{avec}\ k\in\Z}$}.}{$\frac{7\pi}{6}$ et $-\frac{5\pi}{6}$ désignent le même point}
+\cas{c)}
+\begin{calculs}
+2\cos(x)+\sqrt{2} &= 0 &&\\
+\iff \cos(x) &= -\frac{\sqrt{2}}{2} &&\justif{on retire $\sqrt{2}$, on divise par $2$}\\
+\iff \cos(x) &= \cos\left(\frac{3\pi}{4}\right) &&\\
+\iff x &= \frac{3\pi}{4}+2k\pi\ \text{ou}\ x=-\frac{3\pi}{4}+2k\pi\ \text{avec}\ k\in\Z &&
+\end{calculs}
+\explique{\res{$S=\ens{\dfrac{3\pi}{4}+2k\pi\ \text{avec}\ k\in\Z}\cup\ens{-\dfrac{3\pi}{4}+2k\pi\ \text{avec}\ k\in\Z}$}.}{}
+\cas{d)}
+\begin{calculs}
+\sin(x) &= \sin\left(\frac{\pi}{5}\right) &&\\
+\iff x &= \frac{\pi}{5}+2k\pi\ \text{ou}\ x=\frac{4\pi}{5}+2k\pi\ \text{avec}\ k\in\Z &&\justif{$\pi-\frac{\pi}{5}=\frac{4\pi}{5}$}
+\end{calculs}
+\explique{\res{$S=\ens{\dfrac{\pi}{5}+2k\pi\ \text{avec}\ k\in\Z}\cup\ens{\dfrac{4\pi}{5}+2k\pi\ \text{avec}\ k\in\Z}$}.}{pas besoin de connaître $\sin\left(\frac{\pi}{5}\right)$}
+\end{exo}
+
+\begin{exo}[Se ramener à une équation connue]
+\cas{a)}
+\begin{calculs}
+4\sin^{2}(x) &= 1 &&\\
+\iff 4\sin^{2}(x)-1 &= 0 &&\\
+\iff \bigl(2\sin(x)-1\bigr)\bigl(2\sin(x)+1\bigr) &= 0 &&\justif{$a^{2}-b^{2}=(a-b)(a+b)$}
+\end{calculs}
+\explique{C'est une équation produit : $A\times B=0\iff A=0$ ou $B=0$.}{}
+\eqproduit{2\sin(x)-1 &= 0\\ \sin(x) &= \frac{1}{2}}{2\sin(x)+1 &= 0\\ \sin(x) &= -\frac{1}{2}}
+\explique{Sur $\intff{-\pi}{\pi}$ : $\sin(x)=\dfrac{1}{2}$ pour $x=\dfrac{\pi}{6}$ ou
+$x=\dfrac{5\pi}{6}$ ; $\sin(x)=-\dfrac{1}{2}$ pour $x=-\dfrac{\pi}{6}$ ou
+$x=-\dfrac{5\pi}{6}$.}{lecture sur le cercle}
+\explique{\res{$S=\ens{-\dfrac{5\pi}{6}\,;-\dfrac{\pi}{6}\,;\dfrac{\pi}{6}\,;\dfrac{5\pi}{6}}$}.}{solutions rangées}
+\cas{b)}
+\explique{C'est une équation produit : $A\times B=0\iff A=0$ ou $B=0$.}{}
+\eqproduit{2\cos(x)-1 &= 0\\ \cos(x) &= \frac{1}{2}}{\sin(x)+1 &= 0\\ \sin(x) &= -1}
+\explique{Sur $\intff{-\pi}{\pi}$ : $\cos(x)=\dfrac{1}{2}$ pour $x=-\dfrac{\pi}{3}$ ou
+$x=\dfrac{\pi}{3}$ ; $\sin(x)=-1$ pour $x=-\dfrac{\pi}{2}$ seulement.}{le point $(0\,;-1)$}
+\explique{\res{$S=\ens{-\dfrac{\pi}{2}\,;-\dfrac{\pi}{3}\,;\dfrac{\pi}{3}}$}.}{}
+\cas{c)}
+\explique{On pose $X=\sin(x)$ : l'équation devient $2X^{2}-X-1=0$, du second degré.}{changement de variable}
+\begin{calculs}
+\Delta &= (-1)^{2}-4\times 2\times(-1) &&\justif{$\Delta=b^{2}-4ac$}\\
+\Delta &= 9 &&
+\end{calculs}
+\begin{calculs}
+X_{1} &= \frac{1-3}{4} = -\frac{1}{2} &&\justif{$\frac{-b-\sqrt{\Delta}}{2a}$}\\
+X_{2} &= \frac{1+3}{4} = 1 &&\justif{$\frac{-b+\sqrt{\Delta}}{2a}$}
+\end{calculs}
+\explique{On revient à $x$ : $\sin(x)=-\dfrac{1}{2}$ ou $\sin(x)=1$. Sur $\intff{-\pi}{\pi}$,
+$\sin(x)=-\dfrac{1}{2}$ pour $x=-\dfrac{5\pi}{6}$ ou $x=-\dfrac{\pi}{6}$, et $\sin(x)=1$
+pour $x=\dfrac{\pi}{2}$.}{lecture sur le cercle}
+\explique{\res{$S=\ens{-\dfrac{5\pi}{6}\,;-\dfrac{\pi}{6}\,;\dfrac{\pi}{2}}$}.}{}
+\rem{Le changement de variable donne des valeurs de $X=\sin(x)$, pas de $x$ : il reste à
+résoudre $\sin(x)=X_{1}$ et $\sin(x)=X_{2}$.}
+\end{exo}
+
+\begin{exo}[Équations en $\cos(2x)$ et $\sin(2x)$]
+\cas{1) a)}
+\explique{On pose $X=2x$ : $\cos(X)=\dfrac{1}{2}$, comme à l'exercice 6.}{changement de variable}
+\begin{calculs}
+\cos(2x) &= \frac{1}{2} &&\\
+\iff \cos(2x) &= \cos\left(\frac{\pi}{3}\right) &&\\
+\iff 2x &= \frac{\pi}{3}+2k\pi\ \text{ou}\ 2x=-\frac{\pi}{3}+2k\pi\ \text{avec}\ k\in\Z &&\justif{propriété 3, avec $X=2x$}\\
+\iff x &= \frac{\pi}{6}+k\pi\ \text{ou}\ x=-\frac{\pi}{6}+k\pi\ \text{avec}\ k\in\Z &&\justif{on divise par $2$ et $2k\pi$ devient $k\pi$}
+\end{calculs}
+\explique{\res{$S=\ens{\dfrac{\pi}{6}+k\pi\ \text{avec}\ k\in\Z}\cup\ens{-\dfrac{\pi}{6}+k\pi\ \text{avec}\ k\in\Z}$}.}{}
+\cas{1) b)}
+\explique{On garde les solutions de $\intff{-\pi}{\pi}$ en donnant à $k$ les valeurs $-1$,
+$0$ et $1$, on obtient $\dfrac{\pi}{6}-\pi=-\dfrac{5\pi}{6}$, $\dfrac{\pi}{6}$,
+$-\dfrac{\pi}{6}$ et $-\dfrac{\pi}{6}+\pi=\dfrac{5\pi}{6}$ ; les autres valeurs de $k$
+sortent de l'intervalle.}{$\frac{\pi}{6}+\pi=\frac{7\pi}{6}>\pi$}
+\explique{\res{$S=\ens{-\dfrac{5\pi}{6}\,;-\dfrac{\pi}{6}\,;\dfrac{\pi}{6}\,;\dfrac{5\pi}{6}}$}.}{quatre solutions, deux fois plus qu'avec $\cos(x)$}
+\cas{2) a)}
+\begin{calculs}
+\sin(2x) &= \frac{\sqrt{2}}{2} &&\\
+\iff \sin(2x) &= \sin\left(\frac{\pi}{4}\right) &&\\
+\iff 2x &= \frac{\pi}{4}+2k\pi\ \text{ou}\ 2x=\frac{3\pi}{4}+2k\pi\ \text{avec}\ k\in\Z &&\justif{$\pi-\frac{\pi}{4}=\frac{3\pi}{4}$}\\
+\iff x &= \frac{\pi}{8}+k\pi\ \text{ou}\ x=\frac{3\pi}{8}+k\pi\ \text{avec}\ k\in\Z &&\justif{on divise par $2$}
+\end{calculs}
+\explique{\res{$S=\ens{\dfrac{\pi}{8}+k\pi\ \text{avec}\ k\in\Z}\cup\ens{\dfrac{3\pi}{8}+k\pi\ \text{avec}\ k\in\Z}$}.}{}
+\cas{2) b)}
+\explique{Avec $k=0$ et $k=-1$ : $\dfrac{\pi}{8}$, $\dfrac{3\pi}{8}$,
+$\dfrac{\pi}{8}-\pi=-\dfrac{7\pi}{8}$ et $\dfrac{3\pi}{8}-\pi=-\dfrac{5\pi}{8}$.}{avec $k=1$, on dépasse $\pi$}
+\explique{\res{$S=\ens{-\dfrac{7\pi}{8}\,;-\dfrac{5\pi}{8}\,;\dfrac{\pi}{8}\,;\dfrac{3\pi}{8}}$}.}{}
+\end{exo}
+
+\partie{Inéquations trigonométriques}
+
+\begin{exo}[Lire un arc sur le cercle]
+\explique{On isole $\cos(x)$ ou $\sin(x)$, on résout l'équation pour trouver les bornes,
+puis on lit l'arc sur le cercle : à droite ou à gauche d'une verticale pour le cosinus,
+au-dessus ou au-dessous d'une horizontale pour le sinus.}{méthode 3 du cours}
+\begin{minipage}[c]{0.62\linewidth}\raggedright
+\cas{a)}
+\explique{$2\cos(x)-1\leq 0\iff\cos(x)\leq\dfrac{1}{2}$. Les points d'abscisse
+$\dfrac{1}{2}$ sont associés à $-\dfrac{\pi}{3}$ et $\dfrac{\pi}{3}$ ; ceux d'abscisse
+inférieure sont à gauche de la verticale (arc rouge).}{bornes comprises : inégalité large}
+\explique{\res{$S=\intff{-\pi}{-\dfrac{\pi}{3}}\cup\intff{\dfrac{\pi}{3}}{\pi}$}.}{l'arc passe par $(-1\,;0)$, associé à $-\pi$ et $\pi$}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.34\linewidth}\centering
+\ShorthandsOff
+\begin{tikzpicture}[x=1.3cm,y=1.3cm]
+  \cerclebase\verticale{60}\arcsol{60}{300}
+  \ptc{60}{$\frac{\pi}{3}$}\ptc{-60}{$-\frac{\pi}{3}$}
+  \node[above left,font=\scriptsize,inner sep=1pt] at (-1,0) {$\pi$};
+  \node[below left,font=\scriptsize,inner sep=1pt] at (-1,0) {$-\pi$};
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}
+
+\begin{minipage}[c]{0.62\linewidth}\raggedright
+\cas{b)}
+\explique{$\sqrt{2}\sin(x)+1>0\iff\sin(x)>-\dfrac{\sqrt{2}}{2}$. Les points d'ordonnée
+$-\dfrac{\sqrt{2}}{2}$ sont associés à $-\dfrac{3\pi}{4}$ et $-\dfrac{\pi}{4}$ ; on garde
+ceux au-dessus de l'horizontale (arc rouge).}{on divise par $\sqrt{2}>0$ ; $\frac{1}{\sqrt{2}}=\frac{\sqrt{2}}{2}$}
+\explique{\res{$S=\intfo{-\pi}{-\dfrac{3\pi}{4}}\cup\intof{-\dfrac{\pi}{4}}{\pi}$}.}{bornes exclues : inégalité stricte}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.34\linewidth}\centering
+\ShorthandsOff
+\begin{tikzpicture}[x=1.3cm,y=1.3cm]
+  \cerclebase\horizontale{-45}\arcsol{-45}{225}
+  \ptc{-45}{$-\frac{\pi}{4}$}\ptc{-135}{$-\frac{3\pi}{4}$}
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}
+\cas{c)}
+\explique{Les points d'abscisse $0$ sont associés à $-\dfrac{\pi}{2}$ et $\dfrac{\pi}{2}$ ;
+ceux d'abscisse négative sont dans la moitié gauche du cercle.}{verticale : l'axe des ordonnées}
+\explique{\res{$S=\intfo{-\pi}{-\dfrac{\pi}{2}}\cup\intof{\dfrac{\pi}{2}}{\pi}$}.}{}
+\cas{d)}
+\explique{$2\sin(x)-\sqrt{3}\geq 0\iff\sin(x)\geq\dfrac{\sqrt{3}}{2}$ : points au-dessus
+de l'horizontale d'ordonnée $\dfrac{\sqrt{3}}{2}$, entre ceux associés à $\dfrac{\pi}{3}$
+et $\dfrac{2\pi}{3}$.}{un seul arc, en haut}
+\explique{\res{$S=\intff{\dfrac{\pi}{3}}{\dfrac{2\pi}{3}}$}.}{}
+\end{exo}
+
+\begin{exo}[Le signe d'un produit]
+\cas{1)}
+\explique{$2\cos(x)+\sqrt{2}\geq 0\iff\cos(x)\geq-\dfrac{\sqrt{2}}{2}$ : points à droite
+de la verticale d'abscisse $-\dfrac{\sqrt{2}}{2}$, c'est-à-dire
+$x\in\intff{-\dfrac{3\pi}{4}}{\dfrac{3\pi}{4}}$ ; l'expression s'annule en
+$-\dfrac{3\pi}{4}$ et $\dfrac{3\pi}{4}$.}{lecture sur le cercle}
+\begin{center}
+\begin{tikzpicture}
+  \tkzTabInit[lgt=3,espcl=2.2]{$x$/0.9,$2\cos(x)+\sqrt{2}$/0.8}{$-\pi$,$-\dfrac{3\pi}{4}$,$\dfrac{3\pi}{4}$,$\pi$}
+  \tkzTabLine{,-,z,+,z,-,}
+\end{tikzpicture}
+\end{center}
+\cas{2)}
+\explique{Pour tout nombre réel $x$, $\sin(x)\leq 1$, donc \res{$1-\sin(x)\geq 0$}. Il est
+nul si et seulement si $\sin(x)=1$, soit, sur $\intff{-\pi}{\pi}$,
+\res{$x=\dfrac{\pi}{2}$}.}{le point $(0\,;1)$}
+\cas{3)}
+\begin{center}
+\begin{tikzpicture}
+  \tkzTabInit[lgt=4.4,espcl=2]{$x$/0.9,$2\cos(x)+\sqrt{2}$/0.8,$1-\sin(x)$/0.8,$\bigl(2\cos(x)+\sqrt{2}\bigr)\bigl(1-\sin(x)\bigr)$/0.8}{$-\pi$,$-\dfrac{3\pi}{4}$,$\dfrac{\pi}{2}$,$\dfrac{3\pi}{4}$,$\pi$}
+  \tkzTabLine{,-,z,+,t,+,z,-,}
+  \tkzTabLine{,+,t,+,z,+,t,+,}
+  \tkzTabLine{,-,z,+,z,+,z,-,}
+\end{tikzpicture}
+\end{center}
+\explique{Le produit est négatif ou nul sur $\intff{-\pi}{-\dfrac{3\pi}{4}}$, sur
+$\intff{\dfrac{3\pi}{4}}{\pi}$, et il s'annule aussi en $\dfrac{\pi}{2}$ :
+\res{$S=\intff{-\pi}{-\dfrac{3\pi}{4}}\cup\ens{\dfrac{\pi}{2}}\cup\intff{\dfrac{3\pi}{4}}{\pi}$}.}{règle des signes}
+\rem{Le nombre $\dfrac{\pi}{2}$ est solution, car l'inégalité est large : un produit nul
+est bien $\leq 0$. On l'oublie facilement.}
+\end{exo}
+
+\begin{exo}[Comparer cosinus et sinus]
+\begin{minipage}[c]{0.62\linewidth}\raggedright
+\cas{1)}
+\explique{$\cos(x)=\sin(x)$ : le point $M$ associé à $x$ a la même abscisse et la même
+ordonnée, il est sur la droite d'équation $y=x$. Elle coupe le cercle aux points associés
+à $\dfrac{\pi}{4}$ et $-\dfrac{3\pi}{4}$.}{$\cos\left(\frac{\pi}{4}\right)=\sin\left(\frac{\pi}{4}\right)=\frac{\sqrt{2}}{2}$}
+\explique{\res{$S=\ens{-\dfrac{3\pi}{4}\,;\dfrac{\pi}{4}}$}.}{}
+\cas{2)}
+\explique{Les points dont l'abscisse est plus grande que l'ordonnée sont
+\res{sous la droite d'équation $y=x$} (arc rouge).}{par exemple $(1\,;0)$ : $1>0$}
+\cas{3)}
+\explique{L'arc rouge va du point associé à $-\dfrac{3\pi}{4}$ à celui associé à
+$\dfrac{\pi}{4}$, en passant par $0$ : \res{$S=\intoo{-\dfrac{3\pi}{4}}{\dfrac{\pi}{4}}$}.}{bornes exclues : inégalité stricte}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.34\linewidth}\centering
+\ShorthandsOff
+\begin{tikzpicture}[x=1.3cm,y=1.3cm]
+  \cerclebase
+  \draw[coulCourbeB,line width=0.8pt] (-1.15,-1.15)--(1.15,1.15) node[above,font=\scriptsize]{$y=x$};
+  \arcsol{-135}{45}
+  \ptc{45}{$\frac{\pi}{4}$}\ptc{-135}{$-\frac{3\pi}{4}$}
+\end{tikzpicture}
+\ShorthandsOn
+\end{minipage}
+\end{exo}
+
+\begin{exo}[Respirer au repos]
+\cas{1)}
+\explique{Sur $\intff{0}{2\pi}$, $\sin(X)\geq 0$ pour les points de la moitié haute du
+cercle, de $0$ à $\pi$, et pour $X=2\pi$ (point $(1\,;0)$) :
+\res{$S=\intff{0}{\pi}\cup\ens{2\pi}$}.}{ordonnée positive ou nulle}
+\cas{2)}
+\explique{Si $0\leq t\leq 4$, alors $0\leq\dfrac{\pi}{2}t\leq 2\pi$ : on pose
+$X=\dfrac{\pi}{2}t$, qui décrit $\intff{0}{2\pi}$.}{on multiplie par $\frac{\pi}{2}>0$}
+\begin{calculs}
+f(t) &\geq 0 &&\\
+\iff \sin(X) &\geq 0 &&\justif{on divise par $0{,}6>0$}\\
+\iff X &\in \intff{0}{\pi}\cup\ens{2\pi} &&\justif{question 1)}\\
+\iff t &\in \intff{0}{2}\cup\ens{4} &&\justif{$t=\frac{2}{\pi}X$ ; $X=\pi$ pour $t=2$}
+\end{calculs}
+\explique{La personne inspire \res{pendant les deux premières secondes, de $t=0$ à
+$t=2$} ; en $t=4$, le débit est nul.}{phrase de conclusion}
+\cas{3)}
+\explique{$f(t)\leq 0{,}6$, avec égalité quand $\sin\left(\dfrac{\pi}{2}t\right)=1$,
+soit $\dfrac{\pi}{2}t=\dfrac{\pi}{2}$, donc $t=1$.}{$\sin(X)=1$ pour $X=\frac{\pi}{2}$ seulement sur $\intff{0}{2\pi}$}
+\explique{Le débit maximal est \res{$0{,}6$~L/s, atteint à $t=1$~s}.}{}
+\cas{4)}
+\begin{calculs}
+f(t) &> 0{,}3 &&\\
+\iff \sin(X) &> \frac{1}{2} &&\justif{on divise par $0{,}6>0$}\\
+\iff X &\in \intoo{\frac{\pi}{6}}{\frac{5\pi}{6}} &&\justif{au-dessus de l'horizontale d'ordonnée $\frac{1}{2}$}\\
+\iff t &\in \intoo{\frac{1}{3}}{\frac{5}{3}} &&\justif{$t=\frac{2}{\pi}X$}
+\end{calculs}
+\explique{Le débit dépasse $0{,}3$~L/s pendant $\dfrac{5}{3}-\dfrac{1}{3}=\dfrac{4}{3}$~s,
+soit \res{environ $1{,}33$~s}.}{}
+\end{exo}
+
+\partie{Parité}
+
+\begin{exo}[Paire, impaire, ou ni l'un ni l'autre]
+\explique{$\R$ est symétrique par rapport à $0$. Pour chaque fonction, soit $x\in\R$ :
+on calcule $f(-x)$ et on le compare à $f(x)$.}{méthode 4 du cours}
+\cas{a)}
+\begin{calculs}
+f(-x) &= (-x)^{2}\cos(-x) &&\justif{on remplace $x$ par $-x$}\\
+f(-x) &= x^{2}\cos(x) &&\justif{$(-x)^{2}=x^{2}$ ; cosinus est paire}\\
+f(-x) &= f(x) &&
+\end{calculs}
+\explique{Donc \res{$f$ est paire}.}{}
+\cas{b)}
+\begin{calculs}
+g(-x) &= \frac{\sin(-x)}{(-x)^{2}+1} &&\\
+g(-x) &= \frac{-\sin(x)}{x^{2}+1} &&\justif{sinus est impaire}\\
+g(-x) &= -g(x) &&
+\end{calculs}
+\explique{Donc \res{$g$ est impaire}.}{}
+\cas{c)}
+\explique{$h(\pi)=\pi+\cos(\pi)$, soit $\pi-1$, et $h(-\pi)=-\pi+\cos(-\pi)$, soit $-\pi-1$.}{un contre-exemple suffit}
+\explique{$h(-\pi)\neq h(\pi)$ : $h$ n'est pas paire ; $h(-\pi)\neq -h(\pi)$, car
+$-h(\pi)=1-\pi$ : $h$ n'est pas impaire. Donc \res{$h$ n'est ni paire ni impaire}.}{deux contre-exemples, ou un seul nombre qui contredit les deux}
+\cas{d)}
+\begin{calculs}
+k(-x) &= \cos(-x)+\cos^{2}(-x) &&\\
+k(-x) &= \cos(x)+\cos^{2}(x) &&\justif{cosinus est paire}\\
+k(-x) &= k(x) &&
+\end{calculs}
+\explique{Donc \res{$k$ est paire}.}{}
+\cas{e)}
+\begin{calculs}
+m(-x) &= \sin(-x)\cos(-x) &&\\
+m(-x) &= -\sin(x)\cos(x) &&\justif{sinus impaire, cosinus paire}\\
+m(-x) &= -m(x) &&
+\end{calculs}
+\explique{Donc \res{$m$ est impaire}.}{}
+\end{exo}
+
+\begin{exo}[Vrai ou faux : parité]
+\cas{1)}
+\explique{Soit $f$ et $g$ impaires et $x\in\R$ :
+$(f+g)(-x)=f(-x)+g(-x)=-f(x)-g(x)$, soit $-(f+g)(x)$.}{définition}
+\explique{\res{Vrai} : la somme de deux fonctions impaires est impaire.}{}
+\cas{2)}
+\explique{Contre-exemple : $f(x)=g(x)=x$, impaires ; leur produit $x\mapsto x^{2}$ vaut
+$1$ en $1$ et en $-1$, alors qu'une fonction impaire prendrait des valeurs opposées.}{le produit est même pair}
+\explique{\res{Faux}.}{}
+\cas{3)}
+\explique{Avec $x=0$ : $f(-0)=-f(0)$, soit $f(0)=-f(0)$, donc $2f(0)=0$ et $f(0)=0$.}{$-0=0$}
+\explique{\res{Vrai}.}{la courbe passe par l'origine}
+\cas{4)}
+\explique{Contre-exemple : la fonction nulle vérifie $f(-x)=f(x)$ et $f(-x)=-f(x)$ pour
+tout $x$.}{c'est la seule}
+\explique{\res{Faux}.}{}
+\end{exo}
+
+\begin{exo}[Utiliser l'imparité]
+\cas{1)}
+\explique{$\R$ est symétrique par rapport à $0$. Soit $x\in\R$.}{}
+\begin{calculs}
+h(-x) &= \sin(-x)+(-x)\cos(-x) &&\justif{on remplace $x$ par $-x$}\\
+h(-x) &= -\sin(x)-x\cos(x) &&\justif{sinus impaire, cosinus paire}\\
+h(-x) &= -h(x) &&\justif{on factorise par $-1$}
+\end{calculs}
+\explique{Donc \res{$h$ est impaire}.}{}
+\cas{2)}
+\explique{\res{Sa courbe est symétrique par rapport à l'origine $O$} du repère.}{propriété d'une fonction impaire}
+\cas{3)}
+\begin{calculs}
+h\left(\frac{\pi}{2}\right) &= \sin\left(\frac{\pi}{2}\right)+\frac{\pi}{2}\cos\left(\frac{\pi}{2}\right) &&\\
+h\left(\frac{\pi}{2}\right) &= 1+\frac{\pi}{2}\times 0 &&\\
+h\left(\frac{\pi}{2}\right) &= \res{1} &&
+\end{calculs}
+\begin{calculs}
+h(\pi) &= \sin(\pi)+\pi\cos(\pi) &&\\
+h(\pi) &= \res{-\pi} &&\justif{$\sin(\pi)=0$, $\cos(\pi)=-1$}
+\end{calculs}
+\explique{$h$ est impaire : \res{$h\left(-\dfrac{\pi}{2}\right)=-1$ et $h(-\pi)=\pi$}.}{$h(-x)=-h(x)$}
+\end{exo}
+
+\partie{Périodicité}
+
+\begin{exo}[Démontrer une période]
+\explique{Pour chaque fonction, soit $x\in\R$ : on calcule l'image de $x+T$ et on
+retrouve celle de $x$.}{méthode 5 du cours}
+\cas{a)}
+\begin{calculs}
+f\left(x+\frac{\pi}{2}\right) &= \sin\left(4\left(x+\frac{\pi}{2}\right)+1\right) &&\\
+f\left(x+\frac{\pi}{2}\right) &= \sin(4x+1+2\pi) &&\justif{$4\times\frac{\pi}{2}=2\pi$}\\
+f\left(x+\frac{\pi}{2}\right) &= \sin(4x+1) &&\justif{sinus est $2\pi$-périodique}
+\end{calculs}
+\explique{Donc \res{$f$ est périodique de période $\dfrac{\pi}{2}$}.}{}
+\cas{b)}
+\begin{calculs}
+g(x+2) &= 3\cos\bigl(\pi(x+2)\bigr)+1 &&\\
+g(x+2) &= 3\cos(\pi x+2\pi)+1 &&\\
+g(x+2) &= 3\cos(\pi x)+1 &&\justif{cosinus est $2\pi$-périodique}
+\end{calculs}
+\explique{Donc \res{$g$ est périodique de période $2$}.}{}
+\cas{c)}
+\begin{calculs}
+h(x+4\pi) &= \cos\left(\frac{x+4\pi}{2}\right) &&\\
+h(x+4\pi) &= \cos\left(\frac{x}{2}+2\pi\right) &&\\
+h(x+4\pi) &= \cos\left(\frac{x}{2}\right) &&
+\end{calculs}
+\explique{Donc \res{$h$ est périodique de période $4\pi$}.}{}
+\cas{d)}
+\begin{calculs}
+k(x+\pi) &= \cos^{2}(x+\pi)-\sin^{2}(x+\pi) &&\\
+k(x+\pi) &= \bigl(-\cos(x)\bigr)^{2}-\bigl(-\sin(x)\bigr)^{2} &&\justif{$\cos(\pi+x)=-\cos(x)$, $\sin(\pi+x)=-\sin(x)$}\\
+k(x+\pi) &= \cos^{2}(x)-\sin^{2}(x) &&\justif{les carrés effacent les signes}
+\end{calculs}
+\explique{Donc \res{$k$ est périodique de période $\pi$}.}{plus courte que celle de cosinus et sinus}
+\end{exo}
+
+\begin{exo}[Conjecturer, puis démontrer]
+\cas{1)}
+\explique{La courbe semble symétrique par rapport à l'origine : on conjecture que $g$ est
+impaire. Soit $x\in\R$ :}{lecture graphique}
+\begin{calculs}
+g(-x) &= 1{,}5\sin(-\pi x) &&\\
+g(-x) &= -1{,}5\sin(\pi x) &&\justif{sinus est impaire}\\
+g(-x) &= -g(x) &&
+\end{calculs}
+\explique{Donc \res{$g$ est impaire}.}{}
+\cas{2)}
+\explique{Le motif se répète tous les $2$ carreaux : on conjecture que $2$ est une période.
+Soit $x\in\R$ :}{par exemple de $0$ à $2$}
+\begin{calculs}
+g(x+2) &= 1{,}5\sin(\pi x+2\pi) &&\\
+g(x+2) &= 1{,}5\sin(\pi x) &&
+\end{calculs}
+\explique{Donc \res{$g$ est périodique de période $2$}.}{}
+\cas{3)}
+\begin{calculs}
+g(-0{,}5) &= -g(0{,}5) &&\justif{$g$ impaire}\\
+g(-0{,}5) &= \res{-1{,}5} &&
+\end{calculs}
+\begin{calculs}
+g(2{,}5) &= g(0{,}5+2) &&\\
+g(2{,}5) &= g(0{,}5) &&\justif{période $2$}\\
+g(2{,}5) &= \res{1{,}5} &&
+\end{calculs}
+\begin{calculs}
+g(-1{,}5) &= g(-1{,}5+2) &&\justif{période $2$}\\
+g(-1{,}5) &= g(0{,}5) &&\\
+g(-1{,}5) &= \res{1{,}5} &&
+\end{calculs}
+\explique{On peut contrôler ces trois valeurs sur la courbe.}{}
+\end{exo}
+
+\begin{exo}[Compléter une courbe]
+\cas{a)}
+\explique{$f$ est paire : on trace d'abord le symétrique de l'arc donné par rapport à l'axe
+des ordonnées (en rouge), ce qui donne la courbe sur $\intff{-\pi}{\pi}$, de longueur
+$2\pi$ ; puis on la reproduit par translations de $2\pi$ vers la droite et vers la gauche
+(en vert).}{méthode 6 du cours}
+\begin{center}
+\ShorthandsOff
+\begin{tikzpicture}[x=0.9cm,y=0.9cm]
+  \foreach \k in {-4,...,4}{\draw[grille] (\k,-1.3)--(\k,2.3);}
+  \foreach \j in {-1,1,2}{\draw[grille] (-4.3,\j)--(4.3,\j);}
+  \draw[-{Stealth[length=2mm]},thick] (-4.4,0)--(4.6,0) node[below left=-1pt,font=\scriptsize]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-1.4)--(0,2.6) node[below left=-1pt,font=\scriptsize]{$y$};
+  \foreach \k/\l in {-4/-2\pi,-2/-\pi,2/\pi,4/2\pi}{\node[below,font=\scriptsize,inner sep=1pt,fill=white] at (\k,-0.05) {$\l$};}
+  \node[below,font=\scriptsize,inner sep=1pt,fill=white] at (1,-0.05) {$\frac{\pi}{2}$};
+  \foreach \j in {1,2}{\node[left,font=\scriptsize,inner sep=1pt,fill=white] at (-0.02,\j) {$\j$};}
+  \draw[coulCourbeC,line width=1.2pt] (-4,2)--(-3,0)--(-2,-1) (2,-1)--(3,0)--(4,2);
+  \draw[red,line width=1.2pt] (-2,-1)--(-1,0)--(0,2);
+  \draw[coulCourbe,line width=1.4pt] (0,2)--(1,0)--(2,-1);
+\end{tikzpicture}
+\ShorthandsOn
+\end{center}
+\cas{b)}
+\explique{$g$ est impaire : on trace le symétrique de l'arc donné par rapport à l'origine
+(en rouge), ce qui donne la courbe sur $\intff{-\dfrac{\pi}{2}}{\dfrac{\pi}{2}}$, de
+longueur $\pi$ ; puis on la reproduit par translations de $\pi$ (en vert).}{la période est $\pi$, pas $2\pi$}
+\begin{center}
+\ShorthandsOff
+\begin{tikzpicture}[x=0.9cm,y=0.9cm]
+  \foreach \k in {-4,...,4}{\draw[grille] (\k,-1.3)--(\k,1.3);}
+  \foreach \j in {-1,1}{\draw[grille] (-4.3,\j)--(4.3,\j);}
+  \draw[-{Stealth[length=2mm]},thick] (-4.4,0)--(4.6,0) node[below left=-1pt,font=\scriptsize]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-1.4)--(0,1.6) node[below left=-1pt,font=\scriptsize]{$y$};
+  \foreach \k/\l in {-4/-2\pi,-2/-\pi,2/\pi,4/2\pi}{\node[below,font=\scriptsize,inner sep=1pt,fill=white] at (\k,-0.05) {$\l$};}
+  \node[below,font=\scriptsize,inner sep=1pt,fill=white] at (1,-0.05) {$\frac{\pi}{2}$};
+  \node[left,font=\scriptsize,inner sep=1pt,fill=white] at (-0.02,1) {$1$};
+  \draw[coulCourbeC,line width=1.2pt] (-4,0)--(-3.5,1)--(-3,0)--(-2.5,-1)--(-2,0)--(-1.5,1)--(-1,0) (1,0)--(1.5,-1)--(2,0)--(2.5,1)--(3,0)--(3.5,-1)--(4,0);
+  \draw[red,line width=1.2pt] (-1,0)--(-0.5,-1)--(0,0);
+  \draw[coulCourbe,line width=1.4pt] (0,0)--(0.5,1)--(1,0);
+\end{tikzpicture}
+\ShorthandsOn
+\end{center}
+\rem{Vérification : une fonction impaire de période $\pi$ vérifie
+$g\left(\frac{\pi}{2}\right)=g\left(-\frac{\pi}{2}\right)=-g\left(\frac{\pi}{2}\right)$,
+donc $g\left(\frac{\pi}{2}\right)=0$ : les morceaux se raccordent bien.}
+\end{exo}
+
+\begin{exo}[Réduire l'intervalle d'étude]
+\explique{Une fonction paire ou impaire de période $T$ s'étudie sur
+$\intff{0}{\dfrac{T}{2}}$ ; on complète par symétrie, puis par translations de $T$.}{propriété 6 et méthode 7 du cours}
+\cas{a)}
+\explique{Soit $x\in\R$ : $f(-x)=\sin(-3x)$, soit $-\sin(3x)$, donc $f(-x)=-f(x)$ :
+$f$ est impaire.}{sinus est impaire}
+\explique{$f\left(x+\dfrac{2\pi}{3}\right)=\sin(3x+2\pi)$, soit $\sin(3x)$ : $f$ est
+périodique de période $\dfrac{2\pi}{3}$.}{$3\times\frac{2\pi}{3}=2\pi$}
+\explique{On étudie $f$ sur \res{$\intff{0}{\dfrac{\pi}{3}}$}, puis on complète par
+symétrie de centre $O$ et par translations de $\dfrac{2\pi}{3}$.}{$\frac{T}{2}=\frac{\pi}{3}$}
+\cas{b)}
+\explique{Soit $x\in\R$ : $g(-x)=\cos(-4x)-1$, soit $\cos(4x)-1$ : $g$ est paire.}{cosinus est paire}
+\explique{$g\left(x+\dfrac{\pi}{2}\right)=\cos(4x+2\pi)-1$, soit $g(x)$ : $g$ est
+périodique de période $\dfrac{\pi}{2}$.}{$4\times\frac{\pi}{2}=2\pi$}
+\explique{On étudie $g$ sur \res{$\intff{0}{\dfrac{\pi}{4}}$}, puis on complète par
+symétrie d'axe l'axe des ordonnées et par translations de $\dfrac{\pi}{2}$.}{$\frac{T}{2}=\frac{\pi}{4}$}
+\cas{c)}
+\explique{$k$ est paire (exercice 13 d). Soit $x\in\R$ :
+$k(x+2\pi)=\cos(x+2\pi)+\cos^{2}(x+2\pi)$, soit $k(x)$ : $k$ est périodique de période
+$2\pi$.}{cosinus est $2\pi$-périodique}
+\explique{On étudie $k$ sur \res{$\intff{0}{\pi}$}, puis on complète par symétrie d'axe
+l'axe des ordonnées et par translations de $2\pi$.}{$\frac{T}{2}=\pi$}
+\end{exo}
+
+\begin{exo}[Une bouée houlomotrice]
+\cas{1)}
+\explique{Soit $t\geq 0$.}{}
+\begin{calculs}
+h(t+6) &= 0{,}8\cos\left(\frac{\pi}{3}(t+6)\right)+12 &&\\
+h(t+6) &= 0{,}8\cos\left(\frac{\pi}{3}t+2\pi\right)+12 &&\justif{$\frac{\pi}{3}\times 6=2\pi$}\\
+h(t+6) &= h(t) &&\justif{cosinus est $2\pi$-périodique}
+\end{calculs}
+\explique{\res{$h$ est périodique de période $6$} : la bouée retrouve la même hauteur
+toutes les $6$~s, \res{c'est la durée d'une oscillation}.}{période de la houle}
+\cas{2)}
+\explique{Pour tout $t$, $-1\leq\cos\left(\dfrac{\pi}{3}t\right)\leq 1$, donc, en
+multipliant par $0{,}8>0$ et en ajoutant $12$, on obtient $11{,}2\leq h(t)\leq 12{,}8$.}{encadrement du cosinus}
+\explique{La hauteur maximale \res{$12{,}8$~m} est atteinte quand
+$\cos\left(\dfrac{\pi}{3}t\right)=1$, par exemple \res{en $t=0$} (ou $t=6$) ; la hauteur
+minimale \res{$11{,}2$~m} quand $\cos\left(\dfrac{\pi}{3}t\right)=-1$, soit
+$\dfrac{\pi}{3}t=\pi$, \res{en $t=3$}.}{la bouée monte et descend de $1{,}6$~m}
+\cas{3)}
+\begin{calculs}
+h(t) &= 12{,}4 &&\\
+\iff 0{,}8\cos\left(\frac{\pi}{3}t\right) &= 0{,}4 &&\justif{on retire $12$}\\
+\iff \cos\left(\frac{\pi}{3}t\right) &= \frac{1}{2} &&\justif{on divise par $0{,}8$}
+\end{calculs}
+\explique{Pour $t\in\intff{0}{6}$, $X=\dfrac{\pi}{3}t$ décrit $\intff{0}{2\pi}$ ; sur cet
+intervalle, $\cos(X)=\dfrac{1}{2}$ pour $X=\dfrac{\pi}{3}$ ou $X=\dfrac{5\pi}{3}$, donc
+$t=1$ ou $t=5$.}{$t=\frac{3}{\pi}X$}
+\explique{La bouée est à $12{,}4$~m du fond \res{aux instants $t=1$~s et $t=5$~s}.}{une fois en descendant, une fois en montant}
+\end{exo}
+
+\partie{Dérivées, variations et courbes}
+
+\begin{exo}[Dériver]
+\explique{On utilise $\cos'=-\sin$, $\sin'=\cos$, $\bigl(\cos(u)\bigr)'=-u'\sin(u)$,
+$\bigl(\sin(u)\bigr)'=u'\cos(u)$, et les formules du produit et du quotient.}{propriété 7 du cours}
+\cas{a)}
+\explique{\res{$f'(x)=2x-\sin(x)$}.}{somme}
+\cas{b)}
+\explique{Avec $u(x)=3x-1$ et $u'(x)=3$ : \res{$g'(x)=3\cos(3x-1)$}.}{$\bigl(\sin(u)\bigr)'=u'\cos(u)$}
+\cas{c)}
+\explique{Produit $uv$ avec $u(x)=x$ et $v(x)=\cos(x)$ :
+\res{$h'(x)=\cos(x)-x\sin(x)$}.}{$u'v+uv'$}
+\cas{d)}
+\explique{$k=u^{2}$ avec $u=\cos$ : $k'(x)=2\cos(x)\times\bigl(-\sin(x)\bigr)$, soit
+\res{$k'(x)=-2\sin(x)\cos(x)$}.}{$(u^{2})'=2u'u$}
+\cas{e)}
+\explique{Quotient $\dfrac{u}{v}$ avec $u(x)=\sin(x)$ et $v(x)=2+\cos(x)$, qui ne s'annule
+pas ($v(x)\geq 1$).}{$\left(\frac{u}{v}\right)'=\frac{u'v-uv'}{v^{2}}$}
+\begin{calculs}
+m'(x) &= \frac{\cos(x)\bigl(2+\cos(x)\bigr)-\sin(x)\bigl(-\sin(x)\bigr)}{\bigl(2+\cos(x)\bigr)^{2}} &&\\
+m'(x) &= \frac{2\cos(x)+\cos^{2}(x)+\sin^{2}(x)}{\bigl(2+\cos(x)\bigr)^{2}} &&\\
+m'(x) &= \res{\frac{2\cos(x)+1}{\bigl(2+\cos(x)\bigr)^{2}}} &&\justif{$\cos^{2}(x)+\sin^{2}(x)=1$}
+\end{calculs}
+\cas{f)}
+\explique{Produit avec $u(x)=\e^{-x}$, $u'(x)=-\e^{-x}$, et $v(x)=\cos(x)$ :}{$u'v+uv'$}
+\begin{calculs}
+p'(x) &= -\e^{-x}\cos(x)+\e^{-x}\bigl(-\sin(x)\bigr) &&\\
+p'(x) &= \res{-\e^{-x}\bigl(\cos(x)+\sin(x)\bigr)} &&\justif{facteur $\e^{-x}$ mis en avant}
+\end{calculs}
+\end{exo}
+
+\begin{exo}[La courbe du sinus et sa tangente en $\pi$]
+\cas{1)}
+\begin{calculs}
+y &= \sin'(\pi)(x-\pi)+\sin(\pi) &&\justif{$y=f'(a)(x-a)+f(a)$}\\
+y &= \cos(\pi)(x-\pi)+0 &&\\
+y &= -x+\pi &&
+\end{calculs}
+\explique{\res{$(T_{\pi})\colon y=-x+\pi$}.}{}
+\cas{2)}
+\explique{$g$ est dérivable sur $\R$ et $g'(x)=\cos(x)+1$. Or $\cos(x)\geq -1$, donc
+$g'(x)\geq 0$, et $g'$ ne s'annule qu'en des valeurs isolées ($x=\pi+2k\pi$) :
+\res{$g$ est strictement croissante sur $\R$}.}{dérivée positive}
+\cas{3)}
+\explique{$g(\pi)=\sin(\pi)+\pi-\pi$, soit \res{$g(\pi)=0$}.}{}
+\explique{$g$ est croissante : si $x<\pi$, $g(x)<g(\pi)$, soit $g(x)<0$ ; si $x>\pi$,
+$g(x)>0$. \res{$g(x)<0$ sur $\intoo{-\infty}{\pi}$ et $g(x)>0$ sur
+$\intoo{\pi}{+\infty}$}.}{une fonction croissante conserve l'ordre}
+\cas{4)}
+\explique{$g(x)=\sin(x)-(-x+\pi)$ : c'est l'écart entre la courbe et la tangente.}{signe de la différence}
+\explique{\res{$\mathcal{C}$ est sous $(T_{\pi})$ pour $x<\pi$ et au-dessus pour $x>\pi$} :
+\res{la courbe traverse sa tangente au point d'abscisse $\pi$}, c'est un point
+d'inflexion.}{la dérivée seconde $-\sin(x)$ change de signe en $\pi$}
+\end{exo}
+
+\begin{exo}[Limites et taux d'accroissement]
+\explique{On reconnaît $\dfrac{u(x)-u(a)}{x-a}$ ; $u$ étant dérivable en $a$, ce taux tend
+vers $u'(a)$.}{méthode 8 du cours}
+\cas{a)}
+\explique{$u(x)=\sin(5x)$, $u(0)=0$ et $\dfrac{\sin(5x)}{x}=\dfrac{u(x)-u(0)}{x-0}$ ;
+$u'(x)=5\cos(5x)$ et $u'(0)=5$ : \res{$\lim\limits_{x\to 0}\dfrac{\sin(5x)}{x}=5$}.}{}
+\cas{b)}
+\explique{$u(x)=\cos^{2}(x)$, $u(0)=1$ ; $u'(x)=-2\sin(x)\cos(x)$ et $u'(0)=0$ :
+\res{$\lim\limits_{x\to 0}\dfrac{\cos^{2}(x)-1}{x}=0$}.}{dérivée de l'exercice 21 d)}
+\cas{c)}
+\explique{$\sin(\pi)=0$, donc $\dfrac{\sin(x)}{x-\pi}=\dfrac{\sin(x)-\sin(\pi)}{x-\pi}$, qui
+tend vers $\sin'(\pi)=\cos(\pi)$ : \res{$\lim\limits_{x\to\pi}\dfrac{\sin(x)}{x-\pi}=-1$}.}{$a=\pi$}
+\cas{d)}
+\explique{$u(x)=\sin(x)+\cos(x)$ ; $u\left(-\dfrac{\pi}{4}\right)=-\dfrac{\sqrt{2}}{2}+\dfrac{\sqrt{2}}{2}$,
+soit $0$, et $x+\dfrac{\pi}{4}=x-\left(-\dfrac{\pi}{4}\right)$.}{$a=-\frac{\pi}{4}$}
+\begin{calculs}
+u'(x) &= \cos(x)-\sin(x) &&\\
+u'\left(-\frac{\pi}{4}\right) &= \frac{\sqrt{2}}{2}-\left(-\frac{\sqrt{2}}{2}\right) &&\\
+u'\left(-\frac{\pi}{4}\right) &= \sqrt{2} &&
+\end{calculs}
+\explique{\res{$\lim\limits_{x\to -\frac{\pi}{4}}\dfrac{\sin(x)+\cos(x)}{x+\frac{\pi}{4}}=\sqrt{2}$}.}{}
+\cas{e)}
+\explique{$u(x)=\e^{x}-\cos(x)$, $u(0)=1-1$, soit $0$ ; $u'(x)=\e^{x}+\sin(x)$ et
+$u'(0)=1$ : \res{$\lim\limits_{x\to 0}\dfrac{\e^{x}-\cos(x)}{x}=1$}.}{}
+\rem{Avant d'appliquer la méthode, vérifier que $u(a)=0$ : c'est ce qui permet d'écrire
+le numérateur $u(x)-u(a)$.}
+\end{exo}
+
+\begin{exo}[Limites en $+\infty$ par comparaison]
+\cas{a)}
+\explique{Pour tout $x>0$, $-1\leq\sin(x)\leq 1$, donc $-\dfrac{1}{x}\leq f(x)\leq\dfrac{1}{x}$.}{on divise par $x>0$}
+\explique{$\lim\limits_{x\to+\infty}\dfrac{1}{x}=0$ et $\lim\limits_{x\to+\infty}-\dfrac{1}{x}=0$ ;
+d'après le théorème des gendarmes, \res{$\lim\limits_{x\to+\infty}f(x)=0$}.}{}
+\cas{b)}
+\explique{Pour tout $x$, $\cos(x)\geq -1$, donc $g(x)\geq x-2$. Or
+$\lim\limits_{x\to+\infty}(x-2)=+\infty$ ; par comparaison,
+\res{$\lim\limits_{x\to+\infty}g(x)=+\infty$}.}{minoration suffit}
+\cas{c)}
+\explique{Pour tout $x>0$, $-1\leq -\sin(x)\leq 1$, donc
+$\dfrac{3x-1}{x+1}\leq h(x)\leq\dfrac{3x+1}{x+1}$.}{on divise par $x+1>0$}
+\explique{Pour $x>0$, $\dfrac{3x-1}{x+1}=\dfrac{3-\frac{1}{x}}{1+\frac{1}{x}}$, qui tend
+vers $3$ par quotient ; de même pour $\dfrac{3x+1}{x+1}$.}{on factorise par $x$, $x\neq 0$}
+\explique{D'après le théorème des gendarmes, \res{$\lim\limits_{x\to+\infty}h(x)=3$}.}{}
+\end{exo}
+
+\partie{Étude d'une fonction trigonométrique}
+
+\begin{exo}[Deux inégalités à connaître]
+\cas{1)}
+\explique{$f$ est dérivable et $f'(x)=1-\cos(x)\geq 0$, car $\cos(x)\leq 1$ : $f$ est
+croissante sur $\intfo{0}{+\infty}$.}{dérivée positive}
+\explique{Pour tout $x\geq 0$, $f(x)\geq f(0)$, avec $f(0)=0$, donc $x-\sin(x)\geq 0$ :
+\res{$\sin(x)\leq x$}.}{croissante : l'ordre est conservé}
+\cas{2)}
+\explique{$g'(x)=-\sin(x)+x$, soit \res{$g'(x)=f(x)$}. D'après 1), $g'(x)\geq 0$ sur
+$\intfo{0}{+\infty}$ : $g$ est croissante.}{}
+\explique{Pour tout $x\geq 0$, $g(x)\geq g(0)$, avec $g(0)=1-1+0$, soit $0$. Donc
+$\cos(x)-1+\dfrac{x^{2}}{2}\geq 0$ : \res{$\cos(x)\geq 1-\dfrac{x^{2}}{2}$}.}{}
+\cas{3)}
+\explique{Avec $x=0{,}1$ : $1-\dfrac{0{,}01}{2}\leq\cos(0{,}1)\leq 1$, soit
+\res{$0{,}995\leq\cos(0{,}1)\leq 1$}.}{la majoration vient de $\cos(x)\leq 1$}
+\rem{La calculatrice donne $\cos(0{,}1)\approx 0{,}99500$ : la minoration est très
+précise près de $0$.}
+\end{exo}
+
+\begin{exo}[Étude complète sur un intervalle réduit]
+\cas{1)}
+\begin{calculs}
+\bigl(\cos(x)-1\bigr)^{2}+2 &= \cos^{2}(x)-2\cos(x)+1+2 &&\justif{$(a-b)^{2}=a^{2}-2ab+b^{2}$}\\
+\bigl(\cos(x)-1\bigr)^{2}+2 &= f(x) &&
+\end{calculs}
+\explique{Un carré est positif, donc \res{$f(x)\geq 2$}.}{}
+\cas{2)}
+\explique{Soit $x\in\R$ : $f(-x)=\cos^{2}(-x)-2\cos(-x)+3$, soit $f(x)$, car cosinus est
+paire : $f$ est paire. $f(x+2\pi)=f(x)$, car $\cos(x+2\pi)=\cos(x)$ : $f$ est
+$2\pi$-périodique.}{$\R$ est symétrique par rapport à $0$}
+\explique{D'après la propriété 6, \res{il suffit d'étudier $f$ sur $\intff{0}{\pi}$}
+($\frac{T}{2}=\pi$), puis de compléter par symétrie d'axe l'axe des ordonnées et par
+translations de $2\pi$.}{méthode 7 du cours}
+\cas{3)}
+\begin{calculs}
+f'(x) &= 2\cos(x)\bigl(-\sin(x)\bigr)-2\bigl(-\sin(x)\bigr) &&\justif{$(u^{2})'=2u'u$}\\
+f'(x) &= -2\sin(x)\cos(x)+2\sin(x) &&\\
+f'(x) &= \res{2\sin(x)\bigl(1-\cos(x)\bigr)} &&\justif{facteur commun $2\sin(x)$}
+\end{calculs}
+\cas{4)}
+\explique{Sur $\intff{0}{\pi}$, $\sin(x)\geq 0$ et $1-\cos(x)\geq 0$, donc $f'(x)\geq 0$,
+nul seulement en $0$ et en $\pi$ : $f$ est strictement croissante.}{lecture sur le cercle}
+\begin{calculs}
+f(0) &= 1-2+3 = 2 &&\justif{$\cos(0)=1$}\\
+f(\pi) &= 1+2+3 = 6 &&\justif{$\cos(\pi)=-1$}
+\end{calculs}
+\begin{center}
+\begin{tikzpicture}
+  \tkzTabInit[lgt=1.8,espcl=3]{$x$/0.8,$f'(x)$/0.8,$f(x)$/1.6}{$0$,$\pi$}
+  \tkzTabLine{z,+,z}
+  \tkzTabVar{-/$2$,+/$6$}
+\end{tikzpicture}
+\end{center}
+\explique{\res{$f$ est croissante sur $\intff{0}{\pi}$, de $2$ à $6$}.}{}
+\cas{5)}
+\explique{On trace la courbe sur $\intff{0}{\pi}$ (en bleu), son symétrique par rapport à
+l'axe des ordonnées (en rouge), puis on la reproduit par translations de $2\pi$ (en vert).}{une unité = $0{,}6$~cm sur les deux axes}
+\begin{center}
+\ShorthandsOff
+\begin{tikzpicture}[x=0.6cm,y=0.6cm]
+  \foreach \k in {-4,...,4}{\draw[grille] ({\k*pi/2},0)--({\k*pi/2},6.5);}
+  \foreach \j in {1,...,6}{\draw[grille] ({-2*pi},\j)--({2*pi},\j);}
+  \draw[-{Stealth[length=2mm]},thick] ({-2*pi-0.3},0)--({2*pi+0.6},0) node[below left=-1pt,font=\scriptsize]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,-0.3)--(0,7) node[below left=-1pt,font=\scriptsize]{$y$};
+  \foreach \k/\l in {-4/-2\pi,-2/-\pi,2/\pi,4/2\pi}{\node[below,font=\scriptsize,inner sep=2pt] at ({\k*pi/2},0) {$\l$};}
+  \foreach \j in {2,4,6}{\node[left,font=\scriptsize,inner sep=1pt,fill=white] at (0,\j) {$\j$};}
+  \draw[coulCourbeC,line width=1.1pt] plot[domain=-2*pi:-pi,samples=60] (\x,{cos(\x r)^2-2*cos(\x r)+3});
+  \draw[coulCourbeC,line width=1.1pt] plot[domain=pi:2*pi,samples=60] (\x,{cos(\x r)^2-2*cos(\x r)+3});
+  \draw[red,line width=1.1pt] plot[domain=-pi:0,samples=60] (\x,{cos(\x r)^2-2*cos(\x r)+3});
+  \draw[coulCourbe,line width=1.3pt] plot[domain=0:pi,samples=60] (\x,{cos(\x r)^2-2*cos(\x r)+3});
+\end{tikzpicture}
+\ShorthandsOn
+\end{center}
+\end{exo}
+
+\begin{exo}[Le plus grand triangle dans un vitrail]
+\cas{1)}
+\explique{$M\bigl(\cos(x)\,;\sin(x)\bigr)$ et $N\bigl(\cos(x)\,;-\sin(x)\bigr)$, avec
+$\sin(x)\geq 0$ sur $\intff{0}{\pi}$ : \res{$MN=2\sin(x)$}. $H\bigl(\cos(x)\,;0\bigr)$ et
+$A(-1\,;0)$ : \res{$AH=1+\cos(x)$}.}{$(AH)$ est la hauteur issue de $A$, perpendiculaire à $(MN)$}
+\begin{calculs}
+\mathcal{A}(x) &= \frac{MN\times AH}{2} &&\justif{aire d'un triangle}\\
+\mathcal{A}(x) &= \frac{2\sin(x)\bigl(1+\cos(x)\bigr)}{2} &&\\
+\mathcal{A}(x) &= \res{\sin(x)\bigl(1+\cos(x)\bigr)} &&
+\end{calculs}
+\cas{2)}
+\explique{Produit $uv$ avec $u(x)=\sin(x)$ et $v(x)=1+\cos(x)$ :}{$u'v+uv'$}
+\begin{calculs}
+\mathcal{A}'(x) &= \cos(x)\bigl(1+\cos(x)\bigr)+\sin(x)\bigl(-\sin(x)\bigr) &&\\
+\mathcal{A}'(x) &= \cos(x)+\cos^{2}(x)-\bigl(1-\cos^{2}(x)\bigr) &&\justif{$\sin^{2}(x)=1-\cos^{2}(x)$}\\
+\mathcal{A}'(x) &= 2\cos^{2}(x)+\cos(x)-1 &&\\
+\mathcal{A}'(x) &= \res{\bigl(2\cos(x)-1\bigr)\bigl(\cos(x)+1\bigr)} &&\justif{on développe pour vérifier}
+\end{calculs}
+\cas{3)}
+\explique{Sur $\intff{0}{\pi}$, $\cos(x)+1\geq 0$ (nul en $\pi$) : $\mathcal{A}'(x)$ est
+du signe de $2\cos(x)-1$, positif si et seulement si $\cos(x)\geq\dfrac{1}{2}$, soit
+$x\in\intff{0}{\dfrac{\pi}{3}}$.}{lecture sur le cercle}
+\begin{calculs}
+\mathcal{A}\left(\frac{\pi}{3}\right) &= \frac{\sqrt{3}}{2}\left(1+\frac{1}{2}\right) &&\\
+\mathcal{A}\left(\frac{\pi}{3}\right) &= \frac{3\sqrt{3}}{4} &&\justif{environ $1{,}30$}
+\end{calculs}
+\begin{center}
+\begin{tikzpicture}
+  \tkzTabInit[lgt=2.6,espcl=2.8]{$x$/0.8,$2\cos(x)-1$/0.8,$\cos(x)+1$/0.8,$\mathcal{A}'(x)$/0.8,$\mathcal{A}(x)$/1.6}{$0$,$\dfrac{\pi}{3}$,$\pi$}
+  \tkzTabLine{,+,z,-,}
+  \tkzTabLine{,+,t,+,z}
+  \tkzTabLine{,+,z,-,z}
+  \tkzTabVar{-/$0$,+/$\frac{3\sqrt{3}}{4}$,-/$0$}
+\end{tikzpicture}
+\end{center}
+\explique{\res{$\mathcal{A}$ est croissante sur $\intff{0}{\dfrac{\pi}{3}}$ et décroissante sur $\intff{\dfrac{\pi}{3}}{\pi}$}.}{$\mathcal{A}(0)=\mathcal{A}(\pi)=0$ : triangle aplati}
+\cas{4)}
+\explique{L'aire est maximale pour \res{$x=\dfrac{\pi}{3}$ ; elle vaut
+$\dfrac{3\sqrt{3}}{4}\approx 1{,}30$~m$^{2}$}.}{on répond à la question posée}
+\cas{5)}
+\explique{Pour $x=\dfrac{\pi}{3}$ : $M\left(\dfrac{1}{2}\,;\dfrac{\sqrt{3}}{2}\right)$,
+$MN=2\times\dfrac{\sqrt{3}}{2}$, soit $\sqrt{3}$, et
+$AM=\sqrt{\left(\dfrac{3}{2}\right)^{2}+\left(\dfrac{\sqrt{3}}{2}\right)^{2}}=\sqrt{3}$.}{$AM=\sqrt{(x_{M}-x_{A})^{2}+(y_{M}-y_{A})^{2}}$}
+\explique{Par symétrie $AN=AM$ : $AM=AN=MN$, \res{le triangle $AMN$ est équilatéral}.}{}
+\end{exo}
+
+\begin{exo}[La plus grande fenêtre sous une arche]
+\cas{1)}
+\explique{$M\bigl(\cos(x)\,;\sin(x)\bigr)$ et $N\bigl(-\cos(x)\,;\sin(x)\bigr)$, avec
+$\cos(x)\geq 0$ et $\sin(x)\geq 0$ sur $\intff{0}{\dfrac{\pi}{2}}$ : la largeur est
+$MN=2\cos(x)$, la hauteur $MS=\sin(x)$.}{longueur et largeur du rectangle}
+\explique{\res{$\mathcal{B}(x)=MN\times MS=2\sin(x)\cos(x)$}.}{}
+\cas{2)}
+\begin{calculs}
+\mathcal{B}'(x) &= 2\bigl(\cos(x)\cos(x)+\sin(x)\bigl(-\sin(x)\bigr)\bigr) &&\justif{$u'v+uv'$}\\
+\mathcal{B}'(x) &= 2\bigl(\cos^{2}(x)-\sin^{2}(x)\bigr) &&\\
+\mathcal{B}'(x) &= 2\bigl(2\cos^{2}(x)-1\bigr) &&\justif{$\sin^{2}(x)=1-\cos^{2}(x)$}\\
+\mathcal{B}'(x) &= \res{2\bigl(\sqrt{2}\cos(x)-1\bigr)\bigl(\sqrt{2}\cos(x)+1\bigr)} &&\justif{$a^{2}-b^{2}=(a-b)(a+b)$, $a=\sqrt{2}\cos(x)$}
+\end{calculs}
+\cas{3)}
+\explique{Sur $\intff{0}{\dfrac{\pi}{2}}$, $\sqrt{2}\cos(x)+1>0$ : $\mathcal{B}'(x)$ est du
+signe de $\sqrt{2}\cos(x)-1$, positif si et seulement si $\cos(x)\geq\dfrac{\sqrt{2}}{2}$,
+soit $x\in\intff{0}{\dfrac{\pi}{4}}$.}{lecture sur le cercle}
+\begin{calculs}
+\mathcal{B}\left(\frac{\pi}{4}\right) &= 2\times\frac{\sqrt{2}}{2}\times\frac{\sqrt{2}}{2} &&\\
+\mathcal{B}\left(\frac{\pi}{4}\right) &= 1 &&
+\end{calculs}
+\begin{center}
+\begin{tikzpicture}
+  \tkzTabInit[lgt=2,espcl=2.8]{$x$/0.8,$\mathcal{B}'(x)$/0.8,$\mathcal{B}(x)$/1.6}{$0$,$\dfrac{\pi}{4}$,$\dfrac{\pi}{2}$}
+  \tkzTabLine{,+,z,-,}
+  \tkzTabVar{-/$0$,+/$1$,-/$0$}
+\end{tikzpicture}
+\end{center}
+\explique{\res{$\mathcal{B}$ est croissante sur $\intff{0}{\dfrac{\pi}{4}}$ et décroissante sur $\intff{\dfrac{\pi}{4}}{\dfrac{\pi}{2}}$}.}{}
+\cas{4)}
+\explique{L'aire est maximale pour $x=\dfrac{\pi}{4}$ : la fenêtre mesure alors
+$2\cos\left(\dfrac{\pi}{4}\right)=\sqrt{2}$~m de large et
+$\sin\left(\dfrac{\pi}{4}\right)=\dfrac{\sqrt{2}}{2}$~m de haut, soit \res{environ
+$1{,}41$~m sur $0{,}71$~m, pour une aire de $1$~m$^{2}$}.}{deux fois plus large que haute}
+\end{exo}
+
+\begin{exo}[Encadrer une solution par balayage]
+\cas{1)}
+\explique{$f$ est dérivable, donc continue, sur $\intff{0}{\dfrac{\pi}{2}}$, et
+$f'(x)=-\sin(x)-\dfrac{1}{2}$. Sur cet intervalle, $\sin(x)\geq 0$, donc $f'(x)<0$ : $f$
+est strictement décroissante.}{continuité et stricte monotonie}
+\explique{$f(0)=1$ et $f\left(\dfrac{\pi}{2}\right)=0-\dfrac{\pi}{4}$, soit
+$-\dfrac{\pi}{4}<0$ : $0$ est compris entre $f\left(\dfrac{\pi}{2}\right)$ et $f(0)$.}{valeurs aux bornes}
+\explique{D'après le corollaire du théorème des valeurs intermédiaires, l'équation
+$f(x)=0$, c'est-à-dire $\cos(x)=\dfrac{x}{2}$, \res{admet une unique solution $\alpha$
+dans $\intff{0}{\dfrac{\pi}{2}}$}.}{théorème de la bijection}
+\cas{2) a)}
+\explique{Partant de $a=0$, la fonction augmente $a$ du pas $p$ tant que
+$\cos(a)>\dfrac{a}{2}$, c'est-à-dire tant que $f(a)>0$ ; elle s'arrête au premier $a$ où
+$f(a)\leq 0$. Alors $f(a-p)>0\geq f(a)$, et $\alpha$ est entre $a-p$ et $a$ : \res{elle
+renvoie un encadrement de $\alpha$ d'amplitude $p$}.}{$f$ décroissante : $f>0$ avant $\alpha$}
+\cas{2) b)}
+\explique{$f(1)=\cos(1)-0{,}5\approx 0{,}040>0$ et $f(1{,}1)=\cos(1{,}1)-0{,}55\approx -0{,}096<0$ :
+la boucle s'arrête à $a=1{,}1$, et la fonction renvoie \res{$(1\,;1{,}1)$}.}{Python peut afficher $0.9999999999999999$ : arrondis des nombres à virgule}
+\cas{2) c)}
+\explique{\texttt{balayage(0.001)} renvoie environ $(1{,}029\,;1{,}030)$ :
+\res{$1{,}029<\alpha<1{,}030$}.}{$\alpha\approx 1{,}0299$}
+\cas{3)}
+\explique{On part de $a=\dfrac{\pi}{3}$ et on teste $\sin(a)>\dfrac{a}{2}$ ; la fonction
+$x\mapsto\sin(x)-\dfrac{x}{2}$ est positive avant $\beta$ et négative après.}{$\sin\left(\frac{\pi}{3}\right)\approx 0{,}87>\frac{\pi}{6}\approx 0{,}52$ : la boucle démarre}
+\begin{center}
+\begin{minipage}{0.5\linewidth}
+\begin{verbatim}
+from math import sin, pi
+def balayage2(p):
+    a = pi/3
+    while sin(a) > a/2:
+        a = a + p
+    return a - p, a
+\end{verbatim}
+\end{minipage}
+\end{center}
+\explique{\texttt{balayage2(0.001)} renvoie environ $(1{,}8952\,;1{,}8962)$ :
+\res{$1{,}895<\beta<1{,}897$}, et plus précisément $\beta\approx 1{,}8955$.}{les valeurs testées sont $\frac{\pi}{3}+k\times 0{,}001$, pas des millièmes ronds}
+\end{exo}
+
+\begin{exo}[La fonction tangente]
+\cas{1)}
+\explique{Si $x\in\intoo{-\dfrac{\pi}{2}}{\dfrac{\pi}{2}}$, le point $M$ associé à $x$ est
+dans la moitié droite du cercle, privée des points $(0\,;1)$ et $(0\,;-1)$ : son abscisse
+est strictement positive, \res{$\cos(x)>0$}.}{lecture sur le cercle}
+\cas{2)}
+\explique{L'intervalle est symétrique par rapport à $0$. Soit $x$ dans cet intervalle :
+$\tan(-x)=\dfrac{\sin(-x)}{\cos(-x)}=\dfrac{-\sin(x)}{\cos(x)}$, soit $-\tan(x)$ :
+\res{la fonction tangente est impaire}.}{sinus impaire, cosinus paire}
+\cas{3)}
+\begin{calculs}
+\tan'(x) &= \frac{\cos(x)\cos(x)-\sin(x)\bigl(-\sin(x)\bigr)}{\cos^{2}(x)} &&\justif{$\left(\frac{u}{v}\right)'=\frac{u'v-uv'}{v^{2}}$}\\
+\tan'(x) &= \frac{\cos^{2}(x)+\sin^{2}(x)}{\cos^{2}(x)} &&\\
+\tan'(x) &= \res{\frac{1}{\cos^{2}(x)}} &&\justif{$\cos^{2}(x)+\sin^{2}(x)=1$}
+\end{calculs}
+\begin{calculs}
+\tan'(x) &= \frac{\cos^{2}(x)}{\cos^{2}(x)}+\frac{\sin^{2}(x)}{\cos^{2}(x)} &&\justif{à partir de la deuxième ligne}\\
+\tan'(x) &= \res{1+\tan^{2}(x)} &&
+\end{calculs}
+\cas{4)}
+\explique{Quand $x$ tend vers $\dfrac{\pi}{2}$ par valeurs inférieures, $\sin(x)$ tend vers
+$1$ et $\cos(x)$ tend vers $0$ en restant positif : par quotient,
+\res{$\lim\limits_{x\to\frac{\pi}{2},\,x<\frac{\pi}{2}}\tan(x)=+\infty$}.}{$\frac{1}{0^{+}}$}
+\explique{$\tan'(x)>0$ : la fonction tangente est strictement croissante, de $\tan(0)=0$
+à $+\infty$.}{}
+\begin{center}
+\begin{tikzpicture}
+  \tkzTabInit[lgt=1.8,espcl=3]{$x$/0.8,$\tan'(x)$/0.8,$\tan(x)$/1.6}{$0$,$\dfrac{\pi}{2}$}
+  \tkzTabLine{,+,d}
+  \tkzTabVar{-/$0$,+D/$+\infty$}
+\end{tikzpicture}
+\end{center}
+\cas{5)}
+\explique{$\tan(0)=0$ et $\tan'(0)=1$, donc $(T_0)\colon y=1\times(x-0)+0$, soit
+\res{$(T_0)\colon y=x$}.}{$y=f'(a)(x-a)+f(a)$}
+\explique{$\tan\left(\dfrac{\pi}{4}\right)=\dfrac{\frac{\sqrt{2}}{2}}{\frac{\sqrt{2}}{2}}$,
+soit \res{$\tan\left(\dfrac{\pi}{4}\right)=1$}.}{}
+\end{exo}
+
+\partie{Exercices type bac}
+
+\begin{exo}[D'après bac 2026, vrai ou faux]
+\cas{Affirmation 1}
+\explique{$f$ est deux fois dérivable : $f'(x)=1+\sin(x)$ et $f''(x)=\cos(x)$. Sur
+$\intff{\dfrac{\pi}{2}}{\pi}$, $\cos(x)\leq 0$ : $f$ est concave.}{signe de la dérivée seconde}
+\explique{La courbe d'une fonction concave est en dessous de ses tangentes :
+\res{l'affirmation 1 est fausse}.}{convexe : au-dessus ; concave : en dessous}
+\cas{Affirmation 2}
+\begin{calculs}
+f'(x) &= -4\e^{-x}-\sin(x)+\cos(x) &&
+\end{calculs}
+\begin{calculs}
+f'(x)+f(x) &= -4\e^{-x}-\sin(x)+\cos(x)+4\e^{-x}+\cos(x)+\sin(x) &&\\
+f'(x)+f(x) &= 2\cos(x) &&
+\end{calculs}
+\explique{$f$ vérifie $(E_1)$ sur $\R$ : \res{l'affirmation 2 est vraie}.}{on remplace $y$ par $f$}
+\cas{Affirmation 3}
+\begin{calculs}
+h'(x) &= -\e^{-x}\sin(x)+\e^{-x}\cos(x) &&\justif{$u'v+uv'$}
+\end{calculs}
+\begin{calculs}
+h'(x)+h(x) &= -\e^{-x}\sin(x)+\e^{-x}\cos(x)+\e^{-x}\sin(x) &&\\
+h'(x)+h(x) &= \e^{-x}\cos(x) &&
+\end{calculs}
+\explique{\res{L'affirmation 3 est vraie}.}{}
+\cas{Affirmation 4}
+\explique{Avec $C=0$, $k$ est la fonction nulle : $k'(0)+k(0)=0$, alors que
+$\e^{0}\cos(0)=1$. La fonction nulle n'est pas solution de $(E_2)$ :
+\res{l'affirmation 4 est fausse}.}{un contre-exemple suffit}
+\rem{Les solutions de $(E_2)$ sont les fonctions $x\mapsto C\e^{-x}+\e^{-x}\sin(x)$ :
+solutions de $y'+y=0$, plus la solution particulière $h$.}
+\end{exo}
+
+\begin{exo}[D'après bac 2025, Amérique du Nord]
+\textbf{Partie A}
+
+\cas{1) a)}
+\begin{calculs}
+f'(x) &= \e^{x}\sin(x)+\e^{x}\cos(x) &&\justif{$u'v+uv'$ avec $u=\exp$, $v=\sin$}\\
+f'(x) &= \res{\e^{x}\bigl(\sin(x)+\cos(x)\bigr)} &&
+\end{calculs}
+\cas{1) b)}
+\explique{Sur $\intff{0}{\dfrac{\pi}{2}}$, $\sin(x)\geq 0$ et $\cos(x)\geq 0$, et ils ne
+s'annulent pas en même temps : $\sin(x)+\cos(x)>0$. Comme $\e^{x}>0$, $f'(x)>0$ :
+\res{$f$ est strictement croissante sur $\intff{0}{\dfrac{\pi}{2}}$}.}{quart en haut à droite du cercle}
+\cas{2) a)}
+\explique{$f(0)=0$ et $f'(0)=1\times(0+1)$, soit $1$, donc $(T_0)\colon y=1\times(x-0)+0$, soit
+\res{$(T_0)\colon y=x$}.}{$y=f'(a)(x-a)+f(a)$}
+\cas{2) b)}
+\begin{calculs}
+f''(x) &= \e^{x}\bigl(\sin(x)+\cos(x)\bigr)+\e^{x}\bigl(\cos(x)-\sin(x)\bigr) &&\justif{on dérive $f'$, produit}\\
+f''(x) &= 2\e^{x}\cos(x) &&
+\end{calculs}
+\explique{Sur $\intff{0}{\dfrac{\pi}{2}}$, $\cos(x)\geq 0$, donc $f''(x)\geq 0$ :
+\res{$f$ est convexe sur $\intff{0}{\dfrac{\pi}{2}}$}.}{}
+\cas{2) c)}
+\explique{Une fonction convexe a sa courbe au-dessus de ses tangentes, en particulier de
+$(T_0)$ : pour tout $x\in\intff{0}{\dfrac{\pi}{2}}$, $f(x)\geq x$, soit
+\res{$\e^{x}\sin(x)\geq x$}.}{inégalité de convexité}
+\cas{3)}
+\explique{$f''(x)=2\e^{x}\cos(x)$ est du signe de $\cos(x)$ : positive sur
+$\intfo{0}{\dfrac{\pi}{2}}$, négative sur $\intof{\dfrac{\pi}{2}}{\pi}$. La dérivée
+seconde change de signe en $\dfrac{\pi}{2}$ : \res{le point d'abscisse $\dfrac{\pi}{2}$
+est un point d'inflexion}.}{convexe, puis concave}
+
+\medskip
+\textbf{Partie B}
+
+\cas{1)}
+\explique{Première manière : $u(x)=\sin(x)$, $u'(x)=\cos(x)$, $v'(x)=\e^{x}$,
+$v(x)=\e^{x}$.}{$\int uv'=[uv]-\int u'v$}
+\begin{calculs}
+I &= \Bigl[\e^{x}\sin(x)\Bigr]_{0}^{\frac{\pi}{2}}-\int_{0}^{\frac{\pi}{2}}\e^{x}\cos(x)\,\mathrm{d}x &&\\
+I &= \e^{\frac{\pi}{2}}\times 1-\e^{0}\times 0-J &&\\
+I &= \res{\e^{\frac{\pi}{2}}-J} &&
+\end{calculs}
+\explique{Seconde manière : $u(x)=\e^{x}$, $u'(x)=\e^{x}$, $v'(x)=\sin(x)$,
+$v(x)=-\cos(x)$.}{on échange les rôles}
+\begin{calculs}
+I &= \Bigl[-\e^{x}\cos(x)\Bigr]_{0}^{\frac{\pi}{2}}-\int_{0}^{\frac{\pi}{2}}\e^{x}\bigl(-\cos(x)\bigr)\,\mathrm{d}x &&\\
+I &= -\e^{\frac{\pi}{2}}\times 0+\e^{0}\times 1+J &&\\
+I &= \res{1+J} &&
+\end{calculs}
+\cas{2)}
+\explique{En additionnant les deux relations : $2I=1+\e^{\frac{\pi}{2}}$, donc
+\res{$I=\dfrac{1+\e^{\frac{\pi}{2}}}{2}$}.}{$J$ s'élimine}
+\cas{3)}
+\explique{D'après A 2) c), $f(x)\geq x$ sur $\intff{0}{\dfrac{\pi}{2}}$ : $\Cf$ est
+au-dessus de $\Cg$, et l'aire du domaine est l'intégrale de $f-g$.}{courbe du dessus moins celle du dessous}
+\begin{calculs}
+\mathcal{A} &= \int_{0}^{\frac{\pi}{2}}\bigl(\e^{x}\sin(x)-x\bigr)\,\mathrm{d}x &&\\
+\mathcal{A} &= I-\Bigl[\frac{x^{2}}{2}\Bigr]_{0}^{\frac{\pi}{2}} &&\justif{linéarité}\\
+\mathcal{A} &= \res{\frac{1+\e^{\frac{\pi}{2}}}{2}-\frac{\pi^{2}}{8}} &&\justif{$\frac{1}{2}\left(\frac{\pi}{2}\right)^{2}=\frac{\pi^{2}}{8}$}
+\end{calculs}
+\explique{L'aire vaut environ $1{,}67$ unité d'aire.}{valeur approchée, pour contrôler sur la figure}
+\end{exo}
+
+\begin{exo}[D'après bac 2026, Asie]
+\cas{1) a)}
+\begin{calculs}
+g'(x) &= 1\times\cos(x)+x\bigl(-\sin(x)\bigr)-\cos(x) &&\justif{produit $x\cos(x)$, puis $-\sin'=-\cos$}\\
+g'(x) &= \res{-x\sin(x)} &&
+\end{calculs}
+\cas{1) b)}
+\begin{calculs}
+g(0) &= 0\times 1-0 = 0 &&\\
+g(\pi) &= \pi\times(-1)-0 = -\pi &&\\
+g(2\pi) &= 2\pi\times 1-0 = 2\pi &&
+\end{calculs}
+\explique{Sur $\intff{0}{2\pi}$, $-x\leq 0$ ; $\sin(x)\geq 0$ sur $\intff{0}{\pi}$ et
+$\sin(x)\leq 0$ sur $\intff{\pi}{2\pi}$.}{moitié haute, puis moitié basse du cercle}
+\begin{center}
+\begin{tikzpicture}
+  \tkzTabInit[lgt=2.6,espcl=2.6]{$x$/0.7,$-x$/0.7,$\sin(x)$/0.7,$g'(x)$/0.7,$g(x)$/1.5}{$0$,$\pi$,$2\pi$}
+  \tkzTabLine{z,-,t,-,t}
+  \tkzTabLine{z,+,z,-,z}
+  \tkzTabLine{z,-,z,+,z}
+  \tkzTabVar{+/$0$,-/$-\pi$,+/$2\pi$}
+\end{tikzpicture}
+\end{center}
+\explique{$g'$ ne s'annule qu'en $0$, $\pi$ et $2\pi$ : \res{$g$ est strictement
+décroissante sur $\intff{0}{\pi}$ et strictement croissante sur $\intff{\pi}{2\pi}$}, avec
+les valeurs du tableau.}{chaque élément est justifié}
+\cas{1) c)}
+\explique{Sur $\intff{\pi}{2\pi}$, $g$ est continue (car dérivable) et strictement
+croissante ; $g(\pi)=-\pi<0$ et $g(2\pi)=2\pi>0$.}{hypothèses vérifiées une à une}
+\explique{D'après le corollaire du théorème des valeurs intermédiaires, \res{il existe un
+unique $\alpha\in\intff{\pi}{2\pi}$ tel que $g(\alpha)=0$}.}{}
+\cas{1) d)}
+\explique{Sur $\intof{0}{\pi}$, $g$ décroît depuis $g(0)=0$ : $g(x)<0$. Sur
+$\intfo{\pi}{\alpha}$, $g$ croît jusqu'à $g(\alpha)=0$ : $g(x)<0$. Sur
+$\intof{\alpha}{2\pi}$, $g(x)>0$.}{monotonie sur chaque morceau}
+\begin{center}
+\begin{tikzpicture}
+  \tkzTabInit[lgt=2,espcl=2.6]{$x$/0.7,$g(x)$/0.7}{$0$,$\alpha$,$2\pi$}
+  \tkzTabLine{z,-,z,+,}
+\end{tikzpicture}
+\end{center}
+\explique{\res{$g(x)\leq 0$ sur $\intff{0}{\alpha}$ et $g(x)\geq 0$ sur $\intff{\alpha}{2\pi}$}.}{}
+\cas{2) a)}
+\begin{calculs}
+f'(x) &= \frac{\cos(x)\times x-\sin(x)\times 1}{x^{2}} &&\justif{$\left(\frac{u}{v}\right)'=\frac{u'v-uv'}{v^{2}}$}\\
+f'(x) &= \res{\frac{g(x)}{x^{2}}} &&
+\end{calculs}
+\cas{2) b)}
+\explique{$x^{2}>0$ sur $\intof{0}{2\pi}$ : $f'(x)$ a le signe de $g(x)$.
+\res{$f'(x)<0$ sur $\intoo{0}{\alpha}$, $f'(\alpha)=0$, $f'(x)>0$ sur $\intof{\alpha}{2\pi}$}.}{d'après 1) d)}
+\cas{2) c)}
+\explique{\res{$f$ est décroissante sur $\intof{0}{\alpha}$ et croissante sur
+$\intff{\alpha}{2\pi}$}.}{}
+\cas{2) d)}
+\explique{Pour $x\neq 0$, $f(x)=\dfrac{\sin(x)-\sin(0)}{x-0}$ : c'est le taux
+d'accroissement de sinus entre $0$ et $x$. Sinus est dérivable en $0$, donc
+$\lim\limits_{x\to 0}f(x)=\sin'(0)=\cos(0)$ : \res{$\lim\limits_{x\to 0}f(x)=1$}.}{méthode 8 du cours}
+\cas{3)}
+\explique{$\alpha\geq\pi$, donc $0<r<s<\pi\leq\alpha$ : $r$ et $s$ sont dans
+$\intof{0}{\alpha}$, où $f$ est strictement décroissante. Donc $f(r)>f(s)$, soit
+$\dfrac{\sin(r)}{r}>\dfrac{\sin(s)}{s}$.}{une fonction décroissante renverse l'ordre}
+\explique{On multiplie par $r>0$ et on divise par $\sin(s)>0$ (car $s\in\intoo{0}{\pi}$) :
+l'ordre est conservé, donc \res{$\dfrac{\sin(r)}{\sin(s)}>\dfrac{r}{s}$}.}{multiplier par un nombre positif conserve l'ordre}
+\end{exo}
+
+\end{document}
