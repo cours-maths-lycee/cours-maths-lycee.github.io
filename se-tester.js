@@ -130,6 +130,9 @@
     var ok = 0, travail = [];
     lignes.forEach(function (l) { if (etat.coches[l.dataset.q] === 'ok') ok++; });
     Object.keys(par).forEach(function (m) { if (par[m].ok < par[m].n) travail.push(m); });
+    // méthodes à retravailler, lues par le tableau de bord de l'élève (tableau-de-bord.js)
+    etat.bilan = {fin: etat.fin, travail: travail.map(Number), methodes: Object.keys(par).map(Number)};
+    garder();
     var sig = etat.fin + ':' + ok + ':' + travail.join(',');
     if (etat.mesure !== sig) {
       etat.mesure = sig; garder();

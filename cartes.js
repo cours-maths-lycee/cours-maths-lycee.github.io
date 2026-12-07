@@ -39,7 +39,7 @@
    identifiant) : la même série pour toute la classe, sans le tirage adaptatif, lancée dès
    l'arrivée sur la page (pas d'écran d'accueil) ; sans
    « cartes » (ancien lien), tirage ordinaire. Début et fin de la série envoyés au serveur
-   (compteurs_google.gs, onglet « Séries en classe ») avec le code de l'élève (mode élève)
+   (scripts/api/src/index.js, table series_eleves) avec le code de l'élève (mode élève)
    ou, sinon, un jeton anonyme tiré par le navigateur (le tableau de bord affiche alors
    « Élève 1 », « Élève 2 »…), et à la fin les réponses carte par carte (« 1 », « 0 »,
    « - » si le temps a manqué), pour le débriefing en classe.

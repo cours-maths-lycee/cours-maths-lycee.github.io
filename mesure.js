@@ -28,7 +28,21 @@
    - merci : page ; suggestion envoyée : niveau (envoyé par suggestions.js)
    - mode présentateur : page, type (cours, exercices), largeur, corrige ;
      fin présentateur : page, minutes, corrections, outils (envoyés par presentateur.js)
-   - index : volet (méthodes, thématique), entree */
+   - index : volet (méthodes, thématique), entree
+   - connexion élève : moyen (caméra, photo, code tapé, code créé), resultat (ok, code
+     inconnu, code mal formé, QR code enseignant, QR code étranger…) ; caméra refusée ;
+     code élève créé : resultat ; déconnexion élève : depuis (connexion, bandeau)
+     (connexion.js, eleve.js)
+   - tableau de bord : etat (non connecté, élève suivi, élève libre), chapitres,
+     retravailler (nombre de méthodes), exercices (tranche : 0, 1-9, 10-29, 30-99, 100+) ;
+     tableau de bord lien : lien (méthode, chapitre, DS blanc, cartes flash), bloc ;
+     code élève supprimé (élève libre) : resultat (tableau-de-bord.js)
+   - Mes classes (mes-classes.js) : espace enseignant créé : resultat ; espace enseignant
+     ouvert : moyen (QR code, fichier, identifiant, navigateur), resultat, classes ; classe
+     créée : resultat, eleves, liste (oui, non), bonus ; élèves ajoutés : resultat, eleves ;
+     bonus réglé : bonus ; étiquettes imprimées : eleves ; fichier enseignant enregistré ;
+     liste des élèves exportée ; bilan de classe exporté : periode (toute, réglée)
+   Jamais d'identifiant d'enseignant, de code d'élève, de nom ni de prénom. */
 (function () {
   'use strict';
   try {
@@ -44,8 +58,11 @@
   var u = document.querySelector('script[data-website-id]');
   if (u) u.setAttribute('data-tag', estEleve() ? 'élève' : 'visiteur');
 
-  function track(nom, donnees) {
+  // événement envoyé avant le chargement d'umami.js (tableau de bord, Mes classes, dès la
+  // réponse du serveur) : réessayé pendant 10 secondes
+  function track(nom, donnees, essai) {
     if (window.umami && window.umami.track) window.umami.track(nom, donnees);
+    else if ((essai || 0) < 20) setTimeout(function () { track(nom, donnees, (essai || 0) + 1); }, 500);
   }
   window.umTrack = track;
 

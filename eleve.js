@@ -1,11 +1,14 @@
 var FDM_ELEVE_CONFIG = {"api": "https://fdm-api.faire-des-maths.workers.dev", "bonus": 10};
 /* Mode élève du site « Faire des maths » (chargé par toutes les pages, sans defer,
    avant marteau.js).
-   publier.py écrit avant ce fichier : var FDM_ELEVE_CONFIG = {api: <web app
-   Google Apps Script, scripts/site/compteurs_google.gs>, bonus: 10} (un bonus tous les
+   publier.py écrit avant ce fichier : var FDM_ELEVE_CONFIG = {api: <serveur
+   des compteurs, scripts/api/src/index.js>, bonus: 10} (un bonus tous les
    10 exercices comptés).
    Lien personnel envoyé par l'ENT (scripts/eleves.py) :
      https://faire-des-maths.fr/#eleve=K7F3QXPM&prenom=L%C3%A9a
+   QR code d'une classe de « Mes classes » (mes-classes.js) : https://faire-des-maths.fr/#eleve=K7F3QXPM,
+   sans prénom : le bandeau demande le prénom, gardé sur l'appareil seulement ; le bonus
+   est celui que l'enseignant a réglé pour la classe (réponse de ?eleve=, 0 = sans bonus).
    Le fragment (#…) n'est jamais envoyé au serveur du site ni au compteur de
    visites ; il est gardé dans le navigateur (localStorage), puis retiré de
    l'adresse. Le serveur des compteurs ne connaît que le code, jamais le prénom.
@@ -24,7 +27,7 @@ var FDM_ELEVE_CONFIG = {"api": "https://fdm-api.faire-des-maths.workers.dev", "b
 (function () {
   'use strict';
   var CFG = window.FDM_ELEVE_CONFIG || {};
-  var API = CFG.api, BONUS = CFG.bonus || 0;
+  var API = CFG.api;
   var AIDE = document.currentScript ? new URL('mode-emploi.html#mode-eleve', document.currentScript.src).href
     : null;
   var CLE = 'fdm-eleve:v1';
@@ -49,10 +52,17 @@ var FDM_ELEVE_CONFIG = {"api": "https://fdm-api.faire-des-maths.workers.dev", "b
   }
   var etat = lire();
   if (!API || !etat || !etat.code) return;
+  // élève connecté : le lien « Connexion » du menu laisse la place à « Mon tableau de bord »
+  document.querySelectorAll('.lien-connexion').forEach(function (a) {
+    a.textContent = 'Mon tableau de bord';
+    a.href = a.href.replace(/connexion\.html$/, 'tableau-de-bord.html');
+  });
   etat.faits = etat.faits || [];
   etat.mots = etat.mots || {};
   delete etat.ouverts;   // anciennes versions : corrigés verrouillés 5 minutes
   delete etat.places;
+  // un tous les n exercices : réglage de la classe (Mes classes), sinon celui du site
+  function bonus() { return typeof etat.bonus === 'number' ? etat.bonus : (CFG.bonus || 0); }
 
   function fait(id) { return etat.faits.indexOf(id) >= 0; }
   function signaler() {
@@ -105,6 +115,7 @@ var FDM_ELEVE_CONFIG = {"api": "https://fdm-api.faire-des-maths.workers.dev", "b
         etat.faits = j.faits || [];
         etat.nombre = etat.faits.length;
         etat.mots = j.mots || {};
+        if (typeof j.bonus === 'number') etat.bonus = j.bonus; else delete etat.bonus;
         signaler();
       })
       .catch(function () {});
@@ -118,9 +129,9 @@ var FDM_ELEVE_CONFIG = {"api": "https://fdm-api.faire-des-maths.workers.dev", "b
     nombre: function () { return etat.faits.length; },
     envoyerFait: envoyerFait,
     envoyerDsBlanc: envoyerDsBlanc,
-    envoyerSeance: envoyerSeance,
-    bonus: BONUS
+    envoyerSeance: envoyerSeance
   };
+  Object.defineProperty(window.FDM_ELEVE, 'bonus', {get: bonus, enumerable: true});
 
   // ---------- bandeau ----------
   var css = [
@@ -129,6 +140,9 @@ var FDM_ELEVE_CONFIG = {"api": "https://fdm-api.faire-des-maths.workers.dev", "b
     ' border-bottom:1px solid var(--trait);font:.95rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}',
     '.eleve-bandeau strong{color:var(--accent)}',
     '.eleve-bandeau a{color:var(--accent);white-space:nowrap}',
+    '.eleve-prenom input{font:inherit;padding:.15rem .4rem;border:1px solid var(--trait);border-radius:5px;',
+    ' background:transparent;color:var(--texte);width:10rem}',
+    '.eleve-prenom span{color:var(--doux);font-size:.85rem}',
     '.eleve-bandeau button{font:inherit;font-size:.85rem;cursor:pointer;border:1px solid var(--trait);',
     ' border-radius:5px;background:transparent;color:var(--doux);padding:.15rem .6rem}',
     '.marteau-message{margin:.2rem 0 .4rem;color:var(--doux);',
@@ -150,29 +164,49 @@ var FDM_ELEVE_CONFIG = {"api": "https://fdm-api.faire-des-maths.workers.dev", "b
   function nb(n, mot) { return n + ' ' + mot + (n > 1 ? 's' : ''); }
   // un bonus tous les BONUS exercices : bonus obtenus, puis exercices avant le prochain
   function texteBonus(n) {
-    if (!BONUS) return '';
-    var k = Math.floor(n / BONUS);
+    var B = bonus();
+    if (!B) return '';
+    var k = Math.floor(n / B);
     return ' — ' + (k ? k + ' bonus obtenu' + (k > 1 ? 's' : '') + ', encore '
-      : 'encore ') + nb(BONUS - n % BONUS, 'exercice') + ' pour le prochain bonus';
+      : 'encore ') + nb(B - n % B, 'exercice') + ' pour le prochain bonus';
+  }
+  // QR code d'une classe : pas de prénom dans le lien, l'élève le donne une fois
+  function demanderPrenom(b) {
+    if (b.querySelector('.eleve-prenom')) return;   // déjà affiché : ne pas effacer la saisie
+    b.innerHTML = '<form class="eleve-prenom"><label>Bienvenue ! Ton prénom : <input type="text" maxlength="40" ' +
+      'autocomplete="given-name" required></label> <button type="submit">Valider</button> ' +
+      '<span>Il reste sur cet appareil : il n’est envoyé à personne.</span></form>';
+    var f = b.querySelector('form');
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var p = f.querySelector('input').value.replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (!p) return;
+      etat.prenom = p;
+      window.FDM_ELEVE.prenom = p;
+      signaler();
+    };
   }
   function majBandeau() {
     var b = placerBandeau(), n = etat.faits.length, suite = texteBonus(n);
+    if (!etat.prenom) return demanderPrenom(b);
     b.innerHTML = '<span>Bonjour <strong></strong> ! <span class="eleve-nombre"></span>' +
       (AIDE ? ' <a href="' + AIDE + '">Comment ça marche ?</a>' : '') + '</span>' +
-      '<button type="button">Ce n’est pas moi</button>';
+      '<button type="button">Se déconnecter</button>';
     b.querySelector('strong').textContent = etat.prenom || '';
     b.querySelector('.eleve-nombre').textContent = (n ? nb(n, 'exercice') + ' compté' + (n > 1 ? 's' : '')
       : 'Aucun exercice compté pour l’instant') + suite + '.';
     b.querySelector('button').onclick = function () {
-      if (confirm('Quitter le mode élève sur cet appareil ?\nPour y revenir : rouvrir le lien reçu sur l’ENT.')) {
+      if (confirm('Se déconnecter sur cet appareil ?\nTes exercices restent comptés. Pour revenir : page ' +
+                  'Connexion du site, avec ton QR code ou ton code.')) {
+        if (window.umTrack) window.umTrack('déconnexion élève', {depuis: 'bandeau'});
         oublier();
         location.reload();
       }
     };
   }
   function bandeauInconnu() {
-    placerBandeau().textContent = 'Ce lien personnel n’est pas reconnu : vérifiez le lien reçu sur ' +
-      'l’ENT, ou demandez-en un nouveau à votre professeur.';
+    placerBandeau().textContent = 'Ce lien personnel n’est pas reconnu : vérifie ton lien ou ton QR code, ' +
+      'ou demandes-en un nouveau à ton professeur.';
   }
 
   function demarrer() {

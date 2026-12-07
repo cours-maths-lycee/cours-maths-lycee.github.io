@@ -8,7 +8,7 @@
    de questions et temps ; le tableau de bord tire la série (cartes lues dans la page
    cartes.html du chapitre), la même pour toute la classe : genres par tiers, niveaux
    progressifs (profil de cartes.js), parties mélangées, une part de hasard ; aperçu des
-   questions replié, « Autre tirage ». Le serveur (compteurs_google.gs, action=ouvrir) rend
+   questions replié, « Autre tirage ». Le serveur (scripts/api/src/index.js, action=ouvrir) rend
    un code public et un secret, gardé dans ce navigateur, qui seul permet de lire les
    résultats (?serie=CODE&secret=…, toutes les 4 secondes). Affichage, pensé pour
    tenir sur l'écran projeté : à gauche le code, élèves qui ont commencé, qui ont terminé
@@ -49,7 +49,74 @@
     ecrire('fdm-cartes-flash:volet', nom);
   }
   boutons.forEach(function (b) { b.onclick = function () { volet(b.dataset.volet); }; });
-  volet(lire('fdm-cartes-flash:volet') === 'prof' ? 'prof' : 'eleve');
+  if (location.hash === '#prof') {   // menu Enseignants
+    history.replaceState(null, '', location.pathname + location.search);
+    volet('prof');
+  } else volet(lire('fdm-cartes-flash:volet') === 'prof' ? 'prof' : 'eleve');
+
+
+  // ---------- choix du niveau, puis du chapitre (élève et enseignant) ----------
+  var NIVEAUX = [];
+  DONNEES.chapitres.forEach(function (c) { if (NIVEAUX.indexOf(c.niveau) < 0) NIVEAUX.push(c.niveau); });
+  function radios(zone, nom, items, coche, rappel) {   // items : [[valeur, libellé]]
+    zone.innerHTML = items.map(function (it) {
+      return '<label><input type="radio" name="' + nom + '" value="' + esc(it[0]) + '"' +
+        (String(it[0]) === String(coche) ? ' checked' : '') + '><span>' + esc(it[1]) + '</span></label>';
+    }).join('');
+    zone.onchange = function (e) { rappel(e.target.value); };
+  }
+  function indices(niveau) {
+    var l = [];
+    DONNEES.chapitres.forEach(function (c, k) { if (c.niveau === niveau) l.push(k); });
+    return l;
+  }
+  var NIV = lire('fdm-cartes-flash:niveau');
+  if (NIVEAUX.indexOf(NIV) < 0) NIV = NIVEAUX[0];
+  function cases(zone, c, prefixe) {
+    zone.innerHTML = '';
+    if (!c) return;
+    c.parties.forEach(function (p) {
+      var li = document.createElement('li');
+      li.innerHTML = '<input type="checkbox" id="' + prefixe + p[0] + '" value="' + p[0] + '" checked>' +
+        '<label for="' + prefixe + p[0] + '">' + ROMAINS[p[0]] + ' — ' + esc(p[1]) + '</label>';
+      zone.appendChild(li);
+    });
+  }
+
+  // élève : niveau, chapitre, parties, puis la page cartes.html du chapitre (#parties=…)
+  var eChap = null;
+  function eLien() {
+    var c = DONNEES.chapitres[eChap], l = $('e-lancer');
+    if (!c) { l.removeAttribute('href'); return; }
+    var p = Array.prototype.map.call($('e-parties').querySelectorAll('input:checked'), function (x) { return x.value; });
+    if (!p.length) { l.removeAttribute('href'); l.setAttribute('aria-disabled', 'true'); return; }
+    l.removeAttribute('aria-disabled');
+    l.href = c.page + '/cartes.html' + (p.length < c.parties.length ? '#parties=' + p.join(',') : '');
+  }
+  function eChapitre(k) {
+    eChap = +k;
+    ecrire('fdm-cartes-flash:chapitre', DONNEES.chapitres[eChap].page);
+    cases($('e-parties'), DONNEES.chapitres[eChap], 'cf-ep');
+    eLien();
+  }
+  function eNiveau(n) {
+    NIV = n;
+    ecrire('fdm-cartes-flash:niveau', n);
+    var l = indices(n), garde = lire('fdm-cartes-flash:chapitre'), k = l[l.length - 1];
+    l.forEach(function (i) { if (DONNEES.chapitres[i].page === garde) k = i; });
+    radios($('e-chapitres'), 'cf-e-chap', l.map(function (i) { return [i, DONNEES.chapitres[i].titre]; }), k, eChapitre);
+    if (k !== undefined) eChapitre(k);
+  }
+  if ($('e-niveaux')) {
+    radios($('e-niveaux'), 'cf-e-niv', NIVEAUX.map(function (n) { return [n, n]; }), NIV, function (n) {
+      eNiveau(n);
+    });
+    eNiveau(NIV);
+    $('e-parties').onchange = eLien;
+    $('e-tout').onclick = function () { $('e-parties').querySelectorAll('input').forEach(function (x) { x.checked = true; }); eLien(); };
+    $('e-rien').onclick = function () { $('e-parties').querySelectorAll('input').forEach(function (x) { x.checked = false; }); eLien(); };
+    $('e-lancer').onclick = function (e) { if (!this.getAttribute('href')) e.preventDefault(); };
+  }
 
   // ---------- élève : code d'une série en classe ----------
   function rejoindre(e) {
@@ -74,19 +141,23 @@
   // ---------- enseignant : préparation ----------
   var choixChap = $('chapitre');
   function chapitre() { return DONNEES.chapitres[+choixChap.value] || null; }
-  function majParties() {
-    var c = chapitre(), z = $('parties');
-    z.innerHTML = '';
-    if (!c) return;
-    c.parties.forEach(function (p) {
-      var li = document.createElement('li');
-      li.innerHTML = '<input type="checkbox" id="cf-p' + p[0] + '" value="' + p[0] + '" checked>' +
-        '<label for="cf-p' + p[0] + '">' + ROMAINS[p[0]] + ' — ' + esc(p[1]) + '</label>';
-      z.appendChild(li);
-    });
+  function majParties() { cases($('parties'), chapitre(), 'cf-p'); }
+  // niveau : ne garde dans la liste que ses chapitres (le dernier par défaut)
+  function pNiveau(n) {
+    var l = indices(n);
+    choixChap.innerHTML = l.map(function (i) {
+      return '<option value="' + i + '">' + esc(DONNEES.chapitres[i].titre) + '</option>';
+    }).join('');
+    if (l.length) choixChap.value = String(l[l.length - 1]);
+    majParties();
   }
+  radios($('p-niveaux'), 'cf-p-niv', NIVEAUX.map(function (n) { return [n, n]; }), NIV, function (n) {
+    ecrire('fdm-cartes-flash:niveau', n);
+    pNiveau(n);
+    majApercu();
+  });
+  pNiveau(NIV);
   choixChap.onchange = function () { majParties(); majApercu(); };
-  majParties();
   $('tout').onclick = function () { $('parties').querySelectorAll('input').forEach(function (x) { x.checked = true; }); majApercu(); };
   $('rien').onclick = function () { $('parties').querySelectorAll('input').forEach(function (x) { x.checked = false; }); majApercu(); };
   $('parties').onchange = majApercu;
@@ -430,6 +501,9 @@
     DONNEES.chapitres.forEach(function (c, i) { if (c.page === q.get('chapitre')) k = i; });
     if (k < 0) return;
     volet('prof');
+    var n = DONNEES.chapitres[k].niveau, r = R.querySelector('input[name="cf-p-niv"][value="' + n + '"]');
+    if (r) r.checked = true;
+    pNiveau(n);
     choixChap.value = k;
     majParties();
     var l = (q.get('parties') || '').split(',').map(Number), cases = $('parties').querySelectorAll('input');

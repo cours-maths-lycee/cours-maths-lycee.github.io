@@ -3,8 +3,8 @@
    Titre de l'exercice (affichage seul) : <span class="marteau-etat" data-exo="ID"></span>
    Réglages facultatifs, avant le script :
      window.MARTEAU_CONFIG = {durees: {frappe: 150, …}, accelere: 0.5, texte: "Fait", reduit: false};
-     window.MARTEAU_API = "https://script.google.com/…/exec" : total de tous les élèves
-     (scripts/site/compteurs_google.gs) ; sans lui, nombre propre à l'appareil (démo).
+     window.MARTEAU_API = URL_COMPTEURS (scripts/site_commun.py) : total de tous les élèves
+     (serveur, scripts/api/src/index.js) ; sans lui, nombre propre à l'appareil (démo).
    Mode élève (window.FDM_ELEVE, scripts/site/eleve.js) : « fait » = compté pour
    l'élève par le serveur, une seule fois par exercice ; une fois compté, le carré
    s'ouvre par la droite et le mot-code sort de la boîte (à recopier sur le cahier) ;
@@ -79,7 +79,7 @@
   }
   var charge = false;
   var Donnees = {
-    // nombre affiché : total de tous les élèves (serveur, scripts/site/compteurs_google.gs) ;
+    // nombre affiché : total de tous les élèves (serveur, scripts/api/src/index.js) ;
     // sans serveur (démo), le nombre de l'appareil ; null tant que le serveur n'a pas répondu
     lireCompteur: function (id) {
       if (!API) return personnel(id);
