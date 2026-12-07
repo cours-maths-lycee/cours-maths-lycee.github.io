@@ -19,9 +19,10 @@
    « Terminer la série » (un clic, bouton principal, en vue aussi en plein écran ; action=fermer : plus de nouvel élève, les résultats
    en cours arrivent encore) : débriefing à projeter, chaque question avec son pourcentage
    de réussite, dans l'ordre de la série ou les moins réussies d'abord, réponse repliée
-   (« Voir la réponse ») ; « Actualiser » pour les derniers résultats. Prénoms : fichier tableau-de-bord.json (python scripts/eleves.py
-   tableau), chargé depuis l'ordinateur du professeur et gardé dans ce navigateur, jamais
-   envoyé ; élèves sans lien personnel : « Élève 1 », « Élève 2 »… dans l'ordre d'arrivée.
+   (« Voir la réponse ») ; « Actualiser » pour les derniers résultats. Prénoms : ceux de « Mes classes » quand l'espace de l'enseignant est ouvert
+   dans ce navigateur ; en complément, un fichier (fichier de Mes classes, ou tableau-de-bord.json
+   de python scripts/eleves.py tableau) chargé depuis l'ordinateur et gardé dans ce navigateur ;
+   jamais envoyés ; élèves sans lien personnel : « Élève 1 », « Élève 2 »… dans l'ordre d'arrivée.
    Lien du mode présentateur d'une partie du cours : cartes-flash-enseignants.html#chapitre=…&parties=…
    (fin du fichier) ; un ancien lien cartes-flash.html#prof… y renvoie. */
 (function () {
@@ -227,14 +228,34 @@
   }
   $('retirer').onclick = majApercu;
 
-  // ---------- fichier des élèves (prénoms), gardé dans ce navigateur ----------
-  var ELEVES = lire('fdm-cartes-flash:eleves') || null;
+  // ---------- prénoms des élèves : Mes classes (espace ouvert dans ce navigateur), sinon fichier ----------
+  // Mes classes (mes-classes.js, fdm-mes-classes:v1) : {ens, eleves: {code: {prenom, nom}}} ; fichier chargé
+  // (fichier de Mes classes ou tableau-de-bord.json de eleves.py), gardé dans ce navigateur : il complète.
+  // Rien n'est envoyé : le serveur ne renvoie que des codes.
+  var FICHIER = lire('fdm-cartes-flash:eleves') || null, ELEVES = null, NB_MES_CLASSES = 0;
+  function mesClasses() {
+    var o = lire('fdm-mes-classes:v1'), l = [];
+    if (o && o.eleves) Object.keys(o.eleves).forEach(function (code) {
+      var e = o.eleves[code] || {};
+      if (e.prenom) l.push({code: code, prenom: String(e.prenom), initiale: String(e.nom || '').slice(0, 1).toUpperCase(), classe: ''});
+    });
+    return l;
+  }
   function majFichier() {
-    var n = ELEVES ? ELEVES.eleves.length : 0;
-    $('fichier-etat').textContent = n ? n + ' élève' + (n > 1 ? 's' : '') + ' chargé' + (n > 1 ? 's' : '') +
-      (ELEVES.classes && ELEVES.classes.length ? ' (' + ELEVES.classes.join(', ') + ')' : '') + ', sur cet ordinateur seulement.'
-      : 'Aucun fichier : les élèves apparaîtront comme « Élève 1 », « Élève 2 »…';
-    $('oublier').hidden = !n;
+    var l = mesClasses(), vus = {};
+    NB_MES_CLASSES = l.length;
+    l.forEach(function (e) { vus[e.code] = 1; });
+    var plus = FICHIER ? FICHIER.eleves.filter(function (e) { return !vus[e.code]; }) : [];
+    l = l.concat(plus);
+    ELEVES = l.length ? {eleves: l} : null;
+    var t = [];
+    if (NB_MES_CLASSES) t.push('Prénoms de Mes classes : ' + NB_MES_CLASSES + ' élève' + (NB_MES_CLASSES > 1 ? 's' : '') + '.');
+    if (FICHIER) t.push('Fichier chargé : ' + FICHIER.eleves.length + ' élève' + (FICHIER.eleves.length > 1 ? 's' : '') +
+      (FICHIER.classes && FICHIER.classes.length ? ' (' + FICHIER.classes.join(', ') + ')' : '') +
+      (plus.length < FICHIER.eleves.length ? ', dont ' + plus.length + ' en plus de Mes classes' : '') + '.');
+    $('fichier-etat').textContent = t.length ? t.join(' ') + ' Sur cet ordinateur seulement.'
+      : 'Pas de prénoms : les élèves apparaîtront comme « Élève 1 », « Élève 2 »…';
+    $('oublier').hidden = !FICHIER;
   }
   $('fichier').onchange = function () {
     var f = this.files[0];
@@ -244,20 +265,21 @@
       try {
         var d = JSON.parse(lecteur.result);
         if (!d || !Array.isArray(d.eleves)) throw new Error();
-        ELEVES = {eleves: d.eleves.filter(function (e) { return e && e.code && e.prenom; }).map(function (e) {
+        FICHIER = {eleves: d.eleves.filter(function (e) { return e && e.code && e.prenom; }).map(function (e) {
           return {code: String(e.code), prenom: String(e.prenom), initiale: String(e.initiale || ''), classe: String(e.classe || '')};
         })};
-        ELEVES.classes = ELEVES.eleves.map(function (e) { return e.classe; })
+        FICHIER.classes = FICHIER.eleves.map(function (e) { return e.classe; })
           .filter(function (c, i, a) { return c && a.indexOf(c) === i; }).sort();
-        ecrire('fdm-cartes-flash:eleves', ELEVES);
-      } catch (e) { $('fichier-etat').textContent = 'Fichier illisible : prendre tableau-de-bord.json.'; return; }
+        ecrire('fdm-cartes-flash:eleves', FICHIER);
+      } catch (e) { $('fichier-etat').textContent = 'Fichier illisible : prendre le fichier de Mes classes ou tableau-de-bord.json.'; return; }
       majFichier();
     };
     lecteur.readAsText(f);
     this.value = '';
   };
-  $('oublier').onclick = function () { ELEVES = null; ecrire('fdm-cartes-flash:eleves', null); majFichier(); };
+  $('oublier').onclick = function () { FICHIER = null; ecrire('fdm-cartes-flash:eleves', null); majFichier(); };
   majFichier();
+  window.addEventListener('storage', function (e) { if (e.key === 'fdm-mes-classes:v1') majFichier(); });
 
   // ---------- enseignant : série en cours ----------
   var SERIE = lire('fdm-cartes-flash:serie'), tic = null;

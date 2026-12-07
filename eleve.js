@@ -268,8 +268,8 @@ var FDM_ELEVE_CONFIG = {"api": "https://fdm-api.faire-des-maths.workers.dev", "b
     };
   }
   function bandeauInconnu() {
-    placerBandeau().textContent = 'Ce lien personnel n’est pas reconnu : vérifie ton lien ou ton QR code, ' +
-      'ou demandes-en un nouveau à ton professeur.';
+    placerBandeau().textContent = 'Ton code n’est plus reconnu (effacé ou mal recopié) : reconnecte-toi ' +
+      'sur la page Connexion, ou demande un nouveau QR code à ton professeur.';
   }
 
   function demarrer() {
