@@ -1,4 +1,4 @@
-var FDM_ELEVE_CONFIG = {"api": "https://script.google.com/macros/s/AKfycbw1z92aBm9Ru_Q-sIKm3kxSIETlIhYPdYRLTqVQKpBnKKpeSkP5qzy-l6kKetmIPLoo/exec", "bonus": 10};
+var FDM_ELEVE_CONFIG = {"api": "https://fdm-api.faire-des-maths.workers.dev", "bonus": 10};
 /* Mode élève du site « Faire des maths » (chargé par toutes les pages, sans defer,
    avant marteau.js).
    publier.py écrit avant ce fichier : var FDM_ELEVE_CONFIG = {api: <web app
