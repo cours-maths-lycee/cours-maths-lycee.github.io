@@ -29,7 +29,10 @@
   var E = lire();
   var CLASSES = [];          // réponse de mesclasses
   var BILANS = {};           // classe -> réponse de bilanclasse
-  function ecrire() { try { if (E) localStorage.setItem(CLE, JSON.stringify(E)); else localStorage.removeItem(CLE); } catch (e) {} }
+  function ecrire() {
+    try { if (E) localStorage.setItem(CLE, JSON.stringify(E)); else localStorage.removeItem(CLE); } catch (e) {}
+    if (window.FDM_COMPTE) window.FDM_COMPTE.maj();   // bouton de connexion de l'en-tête (eleve.js)
+  }
   function modifier() { E.modifie = true; ecrire(); majAlerte(); }
 
   // QR code enseignant : #ens=…&secret=… (fragment jamais envoyé au serveur du site)

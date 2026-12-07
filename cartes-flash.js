@@ -1,5 +1,6 @@
-/* Page « Cartes flash » du site (cartes-flash.html, scripts/site_cartes.py) : choix élève /
-   enseignant.
+/* Pages « Cartes flash » du site (scripts/site_cartes.py) : cartes-flash.html pour l'élève (menu
+   Cartes flash), cartes-flash-enseignants.html pour l'enseignant (menu Enseignants) ; une seule
+   des deux parties ci-dessous est dans la page (#cf-eleve ou #cf-prof).
    Élève : chapitres qui ont des cartes (liens vers leur page cartes.html) ; code d'une série
    en classe, projeté au tableau et tapé à la main (?serie=CODE au serveur : réglages, puis
    cartes.html#serie=…). Pas de QR code de série : il ouvrait un nouvel onglet où l'élève
@@ -21,7 +22,8 @@
    (« Voir la réponse ») ; « Actualiser » pour les derniers résultats. Prénoms : fichier tableau-de-bord.json (python scripts/eleves.py
    tableau), chargé depuis l'ordinateur du professeur et gardé dans ce navigateur, jamais
    envoyé ; élèves sans lien personnel : « Élève 1 », « Élève 2 »… dans l'ordre d'arrivée.
-   Lien du mode présentateur d'une partie du cours : #prof&chapitre=…&parties=… (fin du fichier). */
+   Lien du mode présentateur d'une partie du cours : cartes-flash-enseignants.html#chapitre=…&parties=…
+   (fin du fichier) ; un ancien lien cartes-flash.html#prof… y renvoie. */
 (function () {
   'use strict';
   var R = document.getElementById('cf');
@@ -40,19 +42,11 @@
   }
   function mesurer(nom, d) { if (window.umTrack) window.umTrack(nom, d || {}); }
 
-  // ---------- choix élève / enseignant ----------
-  var boutons = R.querySelectorAll('.commutateur button');
-  function volet(nom) {
-    boutons.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.volet === nom ? 'true' : 'false'); });
-    $('eleve').hidden = nom !== 'eleve';
-    $('prof').hidden = nom !== 'prof';
-    ecrire('fdm-cartes-flash:volet', nom);
+  // ancien lien du volet Enseignant (menu, mode présentateur) : page des enseignants
+  if ($('eleve') && /^#prof/.test(location.hash)) {
+    location.replace('cartes-flash-enseignants.html#' + location.hash.slice(1).replace(/^prof&?/, ''));
+    return;
   }
-  boutons.forEach(function (b) { b.onclick = function () { volet(b.dataset.volet); }; });
-  if (location.hash === '#prof') {   // menu Enseignants
-    history.replaceState(null, '', location.pathname + location.search);
-    volet('prof');
-  } else volet(lire('fdm-cartes-flash:volet') === 'prof' ? 'prof' : 'eleve');
 
 
   // ---------- choix du niveau, puis du chapitre (élève et enseignant) ----------
@@ -136,8 +130,9 @@
         (j.cartes ? '&cartes=' + j.cartes : '');
     }).catch(function () { msg.textContent = 'Pas de connexion au serveur.'; });
   }
-  $('rejoindre').onsubmit = rejoindre;
+  if ($('rejoindre')) $('rejoindre').onsubmit = rejoindre;
 
+  if ($('prof')) (function () {   // page des enseignants seulement
   // ---------- enseignant : préparation ----------
   var choixChap = $('chapitre');
   function chapitre() { return DONNEES.chapitres[+choixChap.value] || null; }
@@ -490,8 +485,7 @@
   }
 
   // ---------- lien du mode présentateur (presentateur.js) ----------
-  // cartes-flash.html#prof&chapitre=<adresse du chapitre>&parties=1,2,3 : volet Enseignant,
-  // chapitre choisi, ces parties cochées ; une série terminée laisse place à la préparation
+  // cartes-flash-enseignants.html#chapitre=<adresse du chapitre>&parties=1,2,3 : chapitre choisi, ces parties cochées ; une série terminée laisse place à la préparation
   // (une série encore ouverte reste affichée : « Nouvelle série » pour la quitter).
   (function preselection() {
     var h = location.hash.slice(1);
@@ -500,7 +494,6 @@
     history.replaceState(null, '', location.pathname + location.search);
     DONNEES.chapitres.forEach(function (c, i) { if (c.page === q.get('chapitre')) k = i; });
     if (k < 0) return;
-    volet('prof');
     var n = DONNEES.chapitres[k].niveau, r = R.querySelector('input[name="cf-p-niv"][value="' + n + '"]');
     if (r) r.checked = true;
     pNiveau(n);
@@ -514,4 +507,5 @@
     mesurer('cartes flash depuis le cours', {page: q.get('chapitre'), parties: l.join(',')});
   })();
   afficherSerie();
+  })();
 })();

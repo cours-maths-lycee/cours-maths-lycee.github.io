@@ -29,7 +29,7 @@
    Cartes flash (chapitre qui a des cartes) : en tête de partie, un lien vers une série en
    classe sur les parties précédentes (réactiver) ; en fin de partie, jusqu'à celle-ci. Liens
    discrets, en petit à droite, affichés seulement dans ce mode ; ils ouvrent le tableau de bord
-   de cartes-flash.html (volet Enseignant, chapitre et parties cochés) dans un nouvel onglet.
+   de cartes-flash-enseignants.html (chapitre et parties cochés) dans un nouvel onglet.
    Raccourcis clavier (hors champ de saisie) : P entre dans le mode ou le quitte, M affiche ou
    masque le menu, ← et → changent de partie (cours) ; la liste : bouton ⌨ du menu.
    Styles : tex2html.css (html.presentateur). Les boutons ne sont créés qu'ici :
@@ -547,7 +547,7 @@
       location.href = adresse;   // hors ligne ou page locale : changement de page ordinaire
     }).then(function () { enChargement = false; });
   }
-  /* Cartes flash en classe : liens vers le tableau de bord (cartes-flash.html, volet Enseignant),
+  /* Cartes flash en classe : liens vers le tableau de bord (cartes-flash-enseignants.html),
      chapitre et parties cochés. En tête : les parties précédentes (aucun lien à la partie I) ;
      en fin : jusqu'à celle-ci. Chapitre sans cartes (pas de bloc « Cartes flash » en bas de
      la partie, d'où l'adresse est tirée) : aucun lien. */
@@ -566,7 +566,7 @@
       var p = document.createElement('p');
       p.className = 'presentateur-cartes';
       var l = document.createElement('a');
-      l.href = racineSite + 'cartes-flash.html#prof&chapitre=' + encodeURIComponent(chapitre) + '&parties=' + parties.join(',');
+      l.href = racineSite + 'cartes-flash-enseignants.html#chapitre=' + encodeURIComponent(chapitre) + '&parties=' + parties.join(',');
       l.target = '_blank';
       l.rel = 'noopener';
       l.textContent = 'Cartes flash : ' + (jusqua === 1 ? 'partie I' : jusqua === 2 ? 'parties I et II'

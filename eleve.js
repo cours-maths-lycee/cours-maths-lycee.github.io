@@ -12,6 +12,7 @@ var FDM_ELEVE_CONFIG = {"api": "https://fdm-api.faire-des-maths.workers.dev", "b
    Le fragment (#…) n'est jamais envoyé au serveur du site ni au compteur de
    visites ; il est gardé dans le navigateur (localStorage), puis retiré de
    l'adresse. Le serveur des compteurs ne connaît que le code, jamais le prénom.
+   Bouton de connexion de l'en-tête : menu du compte (élève et enseignant), voir plus bas.
    Mode actif :
    - bandeau « Bonjour Léa », nombre d'exercices comptés, bonus obtenus et prochain
      bonus ;
@@ -50,13 +51,74 @@ var FDM_ELEVE_CONFIG = {"api": "https://fdm-api.faire-des-maths.workers.dev", "b
     }
     history.replaceState(null, '', location.pathname + location.search);
   }
+
+  // ---------- bouton de connexion de l'en-tête (toutes les pages) ----------
+  // Connecté : le lien « Connexion » devient un menu (« Léa (élève) », « Enseignant », ou
+  // « Connecté » pour les deux sur le même appareil) qui dit en tant que quoi on est connecté,
+  // mène au tableau de bord ou à Mes classes, et permet de se déconnecter. Enseignant : espace
+  // de « Mes classes » gardé dans ce navigateur (mes-classes.js, fdm-mes-classes:v1), qui
+  // appelle window.FDM_COMPTE.maj() quand il change.
+  var CLE_PROF = 'fdm-mes-classes:v1';
+  function lireProf() { try { var o = JSON.parse(localStorage.getItem(CLE_PROF)); return o && o.ens ? o : null; } catch (e) { return null; } }
+  var zones = [];
+  function majCompte() {
+    var el = lire(), prof = lireProf();
+    if (el && !el.code) el = null;
+    zones.forEach(function (z) {
+      var base = z.lien.href.replace(/connexion\.html$/, '');
+      if (!el && !prof) { z.zone.innerHTML = ''; z.zone.appendChild(z.lien); return; }
+      var titre = el && prof ? 'Connecté' : el ? (el.prenom ? el.prenom + ' (élève)' : 'Élève connecté') : 'Enseignant';
+      var d = document.createElement('details');
+      d.className = 'menu-sous menu-compte';
+      var h = '<summary class="lien-connexion"></summary><div class="menu-sous-liste">';
+      if (el) h += '<p class="menu-compte-qui">Connecté en tant qu’élève' + (el.prenom ? ' : <strong></strong>' : '') + '</p>' +
+        '<a href="' + base + 'tableau-de-bord.html">Mon tableau de bord</a>' +
+        '<button type="button" data-quitter="eleve">Se déconnecter</button>';
+      if (prof) h += '<p class="menu-compte-qui">Connecté en tant qu’enseignant (espace ' + prof.ens + ')</p>' +
+        '<a href="' + base + 'mes-classes.html">Mes classes</a>' +
+        '<button type="button" data-quitter="prof">Se déconnecter' + (el ? ' (enseignant)' : '') + '</button>';
+      if (el && prof) h = h.replace('data-quitter="eleve">Se déconnecter', 'data-quitter="eleve">Se déconnecter (élève)');
+      d.innerHTML = h + '</div>';
+      d.querySelector('summary').textContent = titre;
+      if (el && el.prenom) d.querySelector('strong').textContent = el.prenom;
+      d.querySelectorAll('[data-quitter]').forEach(function (b) {
+        b.onclick = function () {
+          if (b.dataset.quitter === 'eleve') {
+            if (!confirm('Se déconnecter sur cet appareil ?\nTes exercices restent comptés. Pour revenir : page ' +
+                         'Connexion du site, avec ton QR code ou ton code.')) return;
+            if (window.umTrack) window.umTrack('déconnexion élève', {depuis: 'menu'});
+            ecrire(null);
+          } else {
+            var p = lireProf();
+            if (!confirm((p && p.modifie ? 'Attention : vos dernières modifications (prénoms, classes) ne sont pas ' +
+              'dans votre fichier ; enregistrez-le d’abord, sur la page Mes classes.\n\n' : '') +
+              'Les prénoms et votre clé seront effacés de cet ordinateur. Vos classes restent sur le serveur : vous ' +
+              'les rouvrirez avec votre QR code, votre fichier, ou votre identifiant et votre secret.\n\nSe déconnecter ?')) return;
+            if (window.umTrack) window.umTrack('déconnexion enseignant', {depuis: 'menu'});
+            try { localStorage.removeItem(CLE_PROF); } catch (e) {}
+          }
+          location.reload();
+        };
+      });
+      z.zone.innerHTML = '';
+      z.zone.appendChild(d);
+    });
+  }
+  function installerCompte() {
+    document.querySelectorAll('a.lien-connexion').forEach(function (a) {
+      var zone = document.createElement('span');
+      zone.className = 'zone-compte';
+      a.replaceWith(zone);
+      zones.push({zone: zone, lien: a});
+    });
+    majCompte();
+  }
+  window.FDM_COMPTE = {maj: majCompte};
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', installerCompte);
+  else installerCompte();
+
   var etat = lire();
   if (!API || !etat || !etat.code) return;
-  // élève connecté : le lien « Connexion » du menu laisse la place à « Mon tableau de bord »
-  document.querySelectorAll('.lien-connexion').forEach(function (a) {
-    a.textContent = 'Mon tableau de bord';
-    a.href = a.href.replace(/connexion\.html$/, 'tableau-de-bord.html');
-  });
   etat.faits = etat.faits || [];
   etat.mots = etat.mots || {};
   delete etat.ouverts;   // anciennes versions : corrigés verrouillés 5 minutes
@@ -67,6 +129,7 @@ var FDM_ELEVE_CONFIG = {"api": "https://fdm-api.faire-des-maths.workers.dev", "b
   function fait(id) { return etat.faits.indexOf(id) >= 0; }
   function signaler() {
     ecrire(etat);
+    majCompte();
     majBandeau();
     document.dispatchEvent(new CustomEvent('fdm-eleve'));
   }
@@ -120,7 +183,7 @@ var FDM_ELEVE_CONFIG = {"api": "https://fdm-api.faire-des-maths.workers.dev", "b
       })
       .catch(function () {});
   }
-  function oublier() { ecrire(null); window.FDM_ELEVE = null; }
+  function oublier() { ecrire(null); window.FDM_ELEVE = null; majCompte(); }
 
   window.FDM_ELEVE = {
     prenom: etat.prenom,

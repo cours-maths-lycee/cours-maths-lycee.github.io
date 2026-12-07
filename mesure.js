@@ -31,7 +31,8 @@
    - index : volet (méthodes, thématique), entree
    - connexion élève : moyen (caméra, photo, code tapé, code créé), resultat (ok, code
      inconnu, code mal formé, QR code enseignant, QR code étranger…) ; caméra refusée ;
-     code élève créé : resultat ; déconnexion élève : depuis (connexion, bandeau)
+     code élève créé : resultat ; déconnexion élève : depuis (connexion, bandeau, menu) ;
+     déconnexion enseignant : depuis (menu du compte, eleve.js)
      (connexion.js, eleve.js)
    - tableau de bord : etat (non connecté, élève suivi, élève libre), chapitres,
      retravailler (nombre de méthodes), exercices (tranche : 0, 1-9, 10-29, 30-99, 100+) ;
