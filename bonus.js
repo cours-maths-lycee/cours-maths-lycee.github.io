@@ -7,7 +7,9 @@
    courbe : identifiant de FDM_BONUS.courbes (sinon au hasard, jamais deux fois la même
    de suite) ; reduit : version sans mouvement (par défaut, le réglage « réduire les
    animations » de l'appareil) ; nom : nom de la courbe sous le tracé ; mot: false : la
-   courbe seule, sans « BONUS N°k » (visiteurs sans lien personnel).
+   courbe seule, sans « BONUS N°k » ; texte : le mot en étincelles à la place de
+   « BONUS N°k » (« BRAVO ! » tous les 10 exercices, sans bonus) ; nom (chaîne) : la
+   légende sous la courbe à la place de son nom (« 10 exercices faits »).
    FDM_BONUS.dessin(id, taille) : tracés « d » de la courbe dans un carré (vignettes).
    Page d'essai : scripts/site/bonus_test.html. */
 (function () {
@@ -396,7 +398,9 @@
     var reduit = o.reduit != null ? o.reduit
       : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var avecMot = o.mot !== false;
-    var S = construire(avecMot ? 'Bonus n°' + numero + ' obtenu' : courbe.nom), vue = S.vue, px = S.px;
+    var legende = typeof o.nom === 'string' ? o.nom : courbe.nom;
+    var S = construire(o.texte ? o.texte + ' ' + legende : avecMot ? 'Bonus n°' + numero + ' obtenu' : legende),
+        vue = S.vue, px = S.px;
     document.body.appendChild(S.racine);
 
     // boucle d'animation : une liste de tâches appelées à chaque image
@@ -472,7 +476,7 @@
     }
 
     // ----- le mot BONUS N°k -----
-    var texte = 'BONUS N°' + numero, mesure = document.createElement('canvas').getContext('2d');
+    var texte = o.texte || 'BONUS N°' + numero, mesure = document.createElement('canvas').getContext('2d');
     mesure.font = '700 150px ' + POLICE;
     var taille = Math.min(150, 150 * 880 / mesure.measureText(texte).width), yTexte = 500 + taille * 0.35;
     // la lueur est une copie floutée placée derrière le mot, resté sans filtre : un élément
@@ -514,7 +518,7 @@
 
       // 2. un point scintillant apparaît lentement
       var sous = ajuster(courbe.f(), 500, 450, 760, 640), geo = mesurer(sous);
-      if (o.nom !== false) S.gNom.textContent = courbe.nom;
+      if (o.nom !== false) S.gNom.textContent = legende;
       var pos = situer(geo, 0), echelleT = 0.2;
       function placer(op) {
         S.traceur.setAttribute('transform', 'translate(' + pos[0].toFixed(1) + ' ' + pos[1].toFixed(1) +
@@ -630,7 +634,7 @@
         cible = el('g', {opacity: 0, fill: 'none', stroke: '#ffd86b', 'stroke-width': (2.4 * px).toFixed(2),
                          'stroke-linejoin': 'round'}, S.gCourbe);
         ajuster(courbe.f(), 500, 450, 760, 640).forEach(function (q) { el('path', {d: versD(q)}, cible); });
-        if (o.nom !== false) S.gNom.textContent = courbe.nom;
+        if (o.nom !== false) S.gNom.textContent = legende;
       }
       await etape(700, function (p) {
         cible.setAttribute('opacity', lisse(p).toFixed(3));

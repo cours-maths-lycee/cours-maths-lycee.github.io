@@ -10,8 +10,10 @@
    s'ouvre par la droite et le mot-code sort de la boîte (à recopier sur le cahier) ;
    l'exercice qui donne un bonus lance ensuite l'animation du bonus (bonus.js, chargé
    à ce moment-là, à côté de marteau.js).
-   Visiteur sans lien personnel : la même animation tous les MARTEAU_CONFIG.palier (10)
-   exercices différents faits sur l'appareil : la courbe seule, sans « BONUS N°k ». */
+   Sans bonus (visiteur sans compte, élève venu seul, classe réglée sans bonus) : la même
+   animation tous les MARTEAU_CONFIG.palier (10) exercices différents (comptés sur
+   l'appareil pour un visiteur, par le serveur pour un élève), avec « BRAVO ! » à la place
+   de « BONUS N°k » et « 10 exercices faits » sous la courbe. */
 (function () {
   'use strict';
   var CFG = window.MARTEAU_CONFIG || {};
@@ -28,8 +30,15 @@
   var ICI = document.currentScript ? document.currentScript.src : '';
 
   // animation du bonus (bonus.js) : script chargé au premier bonus seulement
-  function jouerBonus(numero, sobre, mot) {
-    var lancer = function () { window.FDM_BONUS.jouer({numero: numero, reduit: sobre, mot: mot !== false}); };
+  function jouerBonus(numero, sobre) {
+    lancerAnimation({numero: numero, reduit: sobre});
+  }
+  // sans bonus : « BRAVO ! » tous les PALIER exercices
+  function jouerBravo(n, sobre) {
+    lancerAnimation({texte: 'BRAVO !', nom: n + ' exercices faits', reduit: sobre});
+  }
+  function lancerAnimation(o) {
+    var lancer = function () { window.FDM_BONUS.jouer(o); };
     if (window.FDM_BONUS) return lancer();
     if (!ICI) return;
     var s = document.createElement('script');
@@ -351,12 +360,14 @@
       }
       afficher(id);
       var bonus = E.bonus && j.nombre % E.bonus === 0 ? j.nombre / E.bonus : 0;
+      var bravo = !E.bonus && j.nombre % PALIER === 0;
       message(btn, 'Exercice compté : vous en êtes à ' + j.nombre + '.' +
         (j.mot ? ' Recopiez le code « ' + j.mot + ' » sur votre cahier, à côté du numéro de l’exercice.'
           : '') +
-        (bonus ? ' Bonus n°' + bonus + ' obtenu !' : ''));
+        (bonus ? ' Bonus n°' + bonus + ' obtenu !' : bravo ? ' Bravo !' : ''));
       // le temps de voir le code, puis la nuit tombe
       if (bonus) setTimeout(function () { jouerBonus(bonus, sobre); }, 1500);
+      else if (bravo) setTimeout(function () { jouerBravo(j.nombre, sobre); }, 1500);
     } else {
       afficher(id);
       if (j.deja) message(btn, deja(j.mot));
@@ -386,7 +397,7 @@
     // un exercice de plus (pas le même refait) : animation tous les PALIER exercices
     var total = nouveau ? nombreFaits() : 0;
     if (total && total % PALIER === 0)
-      setTimeout(function () { jouerBonus(total / PALIER, sobre, false); }, 900);
+      setTimeout(function () { jouerBravo(total, sobre); }, 900);
   }
 
   var tous = [];
