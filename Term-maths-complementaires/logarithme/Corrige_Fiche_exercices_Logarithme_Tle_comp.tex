@@ -1,0 +1,937 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\iflycee@unecolonne
+\lycee@unecolonnetrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.8pt,arc=2pt,
+  left=6pt,right=6pt,top=8pt,bottom=5pt,
+  before skip=9pt,after skip=4pt,
+  coltitle=white,fonttitle=\bfseries\small,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+\newcounter{exo}
+\newtcolorbox{exercice}[1][]{exercice corrige,
+  phantom={\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+\geometry{top=1.8cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+\renewcommand{\lycee@pied}{\thepage}
+
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  before skip=8pt,after skip=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+
+\newcommand{\entetefiche}[2]{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.92\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.4pt,arc=3pt,halign=center,top=6pt,bottom=6pt]
+      {\large\bfseries\color{coulPart} CORRIGÉ --- FICHE D'EXERCICES}\\[3pt]
+      {\normalsize\bfseries #1}\\[2pt]
+      {\normalsize #2}
+    \end{tcolorbox}
+  \end{center}}
+
+\newcounter{partie}
+\newcommand{\partie}[1]{%
+  \stepcounter{partie}%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}\Roman{partie} --- #1\signet{1}{\Roman{partie} --- #1}
+  \end{tcolorbox}}
+\newcommand{\partiesansnum}[1]{%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}#1\signet{1}{#1}
+  \end{tcolorbox}}
+
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=3pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\newlist{expr}{enumerate}{1}
+\setlist[expr]{label={\Alph*\ $=$},leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\res}[1]{{\color{coulRep}#1}}
+\newcommand{\rem}[1]{\par\smallskip{\small\itshape\color{black!60}$\rightarrow$ #1}}
+\newenvironment{calculs}{\par\smallskip\noindent$\displaystyle\begin{aligned}[t]}%
+  {\end{aligned}$\par\smallskip}
+\newcommand{\justif}[1]{\quad\text{\small\itshape\color{black!60}#1}}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.6\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.37\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+
+\setlength{\parskip}{2pt}
+
+\makeatother
+\usepackage{tkz-tab}
+\geometry{top=1.8cm,bottom=1.6cm,left=1.8cm,right=1.8cm,headheight=14pt,footskip=30pt}
+\entete{Chapitre 6 --- Logarithme népérien --- corrigé}{Terminale maths complémentaires}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{4pt}
+
+\let\casligne\cas
+\renewcommand{\cas}[1]{\casligne{#1}\par\nopagebreak}
+
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\limx}[1]{\lim\limits_{x\to #1}}
+
+\begin{document}
+
+\entetefiche{Chapitre 6 --- Logarithme népérien}{Terminale maths complémentaires}
+
+\partie{La fonction logarithme népérien}
+
+\begin{exo}[Valeurs exactes]
+\begin{calculs}
+A &= \ln\left(\e^{5}\right) = \res{5} &&\justif{$\ln\left(\e^{y}\right)=y$}\\
+B &= \e^{\ln(3)} = \res{3} &&\justif{$\e^{\ln(x)}=x$, avec $3>0$}\\
+C &= \ln\left(\e^{-4}\right) = \res{-4} &&\justif{$\frac{1}{\e^{a}}=\e^{-a}$}\\
+D &= \ln\left(\e^{\frac{1}{2}}\right) = \res{\frac{1}{2}} &&\justif{$\sqrt{\e}=\e^{\frac{1}{2}}$}\\
+E &= \frac{1}{\e^{\ln(2)}} = \res{\frac{1}{2}} &&\justif{$\e^{-a}=\frac{1}{\e^{a}}$}\\
+F &= \left(\e^{\ln(3)}\right)^{2} = \res{9} &&\justif{$\e^{na}=\left(\e^{a}\right)^{n}$}
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Équations avec l'exponentielle]
+\cas{a)}
+\begin{calculs}
+\e^{x} &= 6 &&\justif{$6>0$ : l'équation a une solution}\\
+\iff x &= \ln(6) &&\justif{$\e^{y}=a\iff y=\ln(a)$}
+\end{calculs}
+\explique{\res{$S=\ens{\ln(6)}$}, avec $\ln(6)\approx 1{,}79$.}{valeur exacte, puis valeur approchée}
+\cas{b)}
+\explique{Pour tout nombre réel $x$, $\e^{x}>0$, donc $\e^{x}\neq -2$ :
+\res{$S=\varnothing$}.}{une exponentielle n'est jamais négative}
+\cas{c)}
+\begin{calculs}
+\e^{3x-1} &= 2 &&\\
+\iff 3x-1 &= \ln(2) &&\justif{$\e^{y}=a\iff y=\ln(a)$}\\
+\iff x &= \frac{\ln(2)+1}{3} &&\justif{on ajoute $1$, puis on divise par $3>0$}
+\end{calculs}
+\explique{\res{$S=\ens{\dfrac{\ln(2)+1}{3}}$}, avec $\dfrac{\ln(2)+1}{3}\approx 0{,}56$.}{}
+\cas{d)}
+\begin{calculs}
+\e^{4-x} &= 1 &&\\
+\iff 4-x &= 0 &&\justif{$\ln(1)=0$}\\
+\iff x &= 4 &&
+\end{calculs}
+\explique{\res{$S=\ens{4}$}.}{}
+\cas{e)}
+\begin{calculs}
+3\e^{x}-1 &= 8 &&\\
+\iff \e^{x} &= 3 &&\justif{on ajoute $1$, puis on divise par $3$}\\
+\iff x &= \ln(3) &&
+\end{calculs}
+\explique{\res{$S=\ens{\ln(3)}$}, avec $\ln(3)\approx 1{,}10$.}{}
+\end{exo}
+
+\begin{exo}[Équations de la forme $\ln(u(x))=m$]
+\cas{a)}
+\explique{L'équation a un sens pour $x>0$.}{}
+\begin{calculs}
+\ln(x) &= 2 &&\\
+\iff x &= \e^{2} &&\justif{$y=\ln(x)\iff x=\e^{y}$}
+\end{calculs}
+\explique{$\e^{2}>0$, donc \res{$S=\ens{\e^{2}}$} ($\e^{2}\approx 7{,}39$).}{}
+\cas{b)}
+\explique{Pour $x>0$ : $\ln(x)=-1\iff x=\e^{-1}$, donc \res{$S=\ens{\e^{-1}}$}
+($\e^{-1}\approx 0{,}37$).}{}
+\cas{c)}
+\explique{$2x>0\iff x>0$ : on résout sur $\intoo{0}{+\infty}$.}{le logarithme doit exister}
+\begin{calculs}
+\ln(2x) &= 3 &&\\
+\iff 2x &= \e^{3} &&\\
+\iff x &= \frac{\e^{3}}{2} &&
+\end{calculs}
+\explique{$\frac{\e^{3}}{2}>0$, donc \res{$S=\ens{\dfrac{\e^{3}}{2}}$} (environ $10{,}04$).}{}
+\cas{d)}
+\explique{$x+3>0\iff x>-3$ : on résout sur $\intoo{-3}{+\infty}$.}{}
+\begin{calculs}
+\ln(x+3) &= 1 &&\\
+\iff x+3 &= \e &&\justif{$\e^{1}=\e$}\\
+\iff x &= \e-3 &&
+\end{calculs}
+\explique{$\e-3\approx -0{,}28>-3$, donc \res{$S=\ens{\e-3}$}.}{on vérifie que la solution est dans l'intervalle}
+\cas{e)}
+\explique{$1-x>0\iff x<1$ : on résout sur $\intoo{-\infty}{1}$.}{}
+\begin{calculs}
+\ln(1-x) &= 0 &&\\
+\iff 1-x &= 1 &&\justif{$\e^{0}=1$}\\
+\iff x &= 0 &&
+\end{calculs}
+\explique{$0<1$, donc \res{$S=\ens{0}$}.}{}
+\end{exo}
+
+\partie{Relation fonctionnelle}
+
+\begin{exo}[En fonction de $\ln(2)$ et $\ln(3)$]
+\explique{Méthode : on écrit chaque nombre comme un produit, un quotient ou une puissance
+de $2$ et de $3$, puis on applique les règles du cours une à une.}{décomposer d'abord, transformer ensuite}
+\cas{A}
+\begin{calculs}
+A &= \ln(12) &&\\
+A &= \ln(4\times 3) &&\justif{$12=4\times 3$}\\
+A &= \ln(4)+\ln(3) &&\justif{$\ln(ab)=\ln(a)+\ln(b)$}\\
+A &= \ln\left(2^{2}\right)+\ln(3) &&\justif{$4=2^{2}$}\\
+A &= \res{2\ln(2)+\ln(3)} &&\justif{$\ln\left(a^{n}\right)=n\ln(a)$}
+\end{calculs}
+\cas{B}
+\begin{calculs}
+B &= \ln(18) &&\\
+B &= \ln(2\times 9) &&\justif{$18=2\times 9$}\\
+B &= \ln(2)+\ln\left(3^{2}\right) &&\justif{$\ln(ab)=\ln(a)+\ln(b)$ et $9=3^{2}$}\\
+B &= \res{\ln(2)+2\ln(3)} &&\justif{$\ln\left(a^{n}\right)=n\ln(a)$}
+\end{calculs}
+\cas{C}
+\begin{calculs}
+C &= \ln\left(\frac{1}{6}\right) &&\\
+C &= -\ln(6) &&\justif{$\ln\left(\frac{1}{a}\right)=-\ln(a)$}\\
+C &= -\ln(2\times 3) &&\\
+C &= -\bigl(\ln(2)+\ln(3)\bigr) &&\justif{$\ln(ab)=\ln(a)+\ln(b)$}\\
+C &= \res{-\ln(2)-\ln(3)} &&\justif{on développe : attention au signe}
+\end{calculs}
+\cas{D}
+\begin{calculs}
+D &= \ln\left(\frac{4}{9}\right) &&\\
+D &= \ln(4)-\ln(9) &&\justif{$\ln\left(\frac{a}{b}\right)=\ln(a)-\ln(b)$}\\
+D &= \ln\left(2^{2}\right)-\ln\left(3^{2}\right) &&\\
+D &= \res{2\ln(2)-2\ln(3)} &&\justif{$\ln\left(a^{n}\right)=n\ln(a)$}
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Simplifier]
+\begin{calculs}
+A &= \ln\left(\frac{50\times\frac{3}{2}}{5^{2}}\right) &&\justif{on regroupe en un seul logarithme}\\
+A &= \ln\left(\frac{75}{25}\right) = \res{\ln(3)} &&\\
+B &= 3-2\times\frac{1}{2}+(-1) &&\justif{$\ln\left(\e^{y}\right)=y$ ; $\sqrt{\e}=\e^{\frac{1}{2}}$ et $\frac{1}{\e}=\e^{-1}$}\\
+B &= \res{1} &&\\
+C &= \ln\left(\frac{48}{2^{3}\times 3}\right) &&\\
+C &= \ln\left(\frac{48}{24}\right) = \res{\ln(2)} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Des erreurs fréquentes]
+\cas{a)}
+\explique{$\ln(10)-\ln(8)-\ln(2)=\ln\left(\frac{10}{8\times 2}\right)$, soit
+$\ln\left(\frac{10}{16}\right)$. Or $\frac{10}{16}\neq 1$, donc ce nombre n'est pas nul
+(il vaut environ $-0{,}47$) : \res{faux}.}{$\ln(a)-\ln(b)=\ln\left(\frac{a}{b}\right)$ ; $\ln(a)=0\iff a=1$}
+\cas{b)}
+\explique{Contre-exemple : avec $a=b=1$, $\ln(a+b)=\ln(2)$ et $\ln(a)+\ln(b)=0$, or
+$\ln(2)\neq 0$ : \res{faux}.}{la relation fonctionnelle porte sur un produit, pas sur une somme}
+\cas{c)}
+\explique{Pour $x>0$, $\ln\left(x^{2}\right)=2\ln(x)$ d'après $\ln\left(a^{n}\right)=n\ln(a)$ :
+\res{vrai}.}{}
+\cas{d)}
+\explique{Pour $x>1$, $x-1>0$ et $x+1>0$, donc
+$\ln(x-1)+\ln(x+1)=\ln\bigl((x-1)(x+1)\bigr)$, soit $\ln\left(x^{2}-1\right)$ :
+\res{vrai}.}{$\ln(ab)=\ln(a)+\ln(b)$ demande $a>0$ et $b>0$}
+\end{exo}
+
+\partie{Équations et inéquations}
+
+\begin{exo}[Équations]
+\cas{a)}
+\explique{$3x-1>0\iff x>\frac{1}{3}$ et $x+5>0\iff x>-5$ : on résout sur
+$I=\intoo{\frac{1}{3}}{+\infty}$.}{les deux logarithmes doivent exister}
+\begin{calculs}
+\ln(3x-1) &= \ln(x+5) &&\justif{$x\in I$}\\
+\iff 3x-1 &= x+5 &&\justif{$\ln(a)=\ln(b)\iff a=b$}\\
+\iff 2x &= 6 &&\\
+\iff x &= 3 &&
+\end{calculs}
+\explique{$3\in I$, donc \res{$S=\ens{3}$}.}{}
+\cas{b)}
+\explique{$x>0$ et $x+3>0$ : on résout sur $I=\intoo{0}{+\infty}$.}{}
+\begin{calculs}
+\ln(x)+\ln(x+3) &= \ln(10) &&\\
+\iff \ln\bigl(x(x+3)\bigr) &= \ln(10) &&\justif{$\ln(a)+\ln(b)=\ln(ab)$}\\
+\iff x^{2}+3x-10 &= 0 &&\justif{$\ln(a)=\ln(b)\iff a=b$}
+\end{calculs}
+\begin{calculs}
+\Delta &= 3^{2}-4\times 1\times(-10) = 49 &&\\
+x_{1} &= \frac{-3-7}{2} = -5 &&\\
+x_{2} &= \frac{-3+7}{2} = 2 &&
+\end{calculs}
+\explique{$-5\notin I$ et $2\in I$ : \res{$S=\ens{2}$}.}{on ne garde que les solutions de $I$}
+\cas{c)}
+\explique{$2x+4>0\iff x>-2$ et $x-1>0\iff x>1$ : on résout sur $I=\intoo{1}{+\infty}$.}{}
+\begin{calculs}
+\ln(2x+4) &= \ln(x-1) &&\\
+\iff 2x+4 &= x-1 &&\\
+\iff x &= -5 &&
+\end{calculs}
+\explique{$-5\notin I$ : \res{$S=\varnothing$}.}{oublier l'intervalle donne une
+fausse solution : $\ln(-6)$ n'existe pas}
+\end{exo}
+
+\begin{exo}[Changement de variable]
+\cas{a)}
+\explique{On résout sur $\intoo{0}{+\infty}$ ; avec $X=\ln(x)$, l'équation devient
+$X^{2}-3X+2=0$.}{}
+\begin{calculs}
+\Delta &= (-3)^{2}-4\times 1\times 2 = 1 &&\\
+X_{1} &= \frac{3-1}{2} = 1 &&\\
+X_{2} &= \frac{3+1}{2} = 2 &&
+\end{calculs}
+\explique{$\ln(x)=1\iff x=\e$ et $\ln(x)=2\iff x=\e^{2}$ : \res{$S=\ens{\e\,;\e^{2}}$}.}{on
+revient à $x$}
+\cas{b)}
+\explique{On résout sur $\R$ ; avec $X=\e^{x}$, $\e^{2x}=X^{2}$ et l'équation devient
+$X^{2}-4X+3=0$.}{$\e^{2x}=\left(\e^{x}\right)^{2}$}
+\begin{calculs}
+\Delta &= (-4)^{2}-4\times 1\times 3 = 4 &&\\
+X_{1} &= \frac{4-2}{2} = 1 &&\\
+X_{2} &= \frac{4+2}{2} = 3 &&
+\end{calculs}
+\explique{$\e^{x}=1\iff x=0$ et $\e^{x}=3\iff x=\ln(3)$ : \res{$S=\ens{0\,;\ln(3)}$}.}{}
+\end{exo}
+
+\begin{exo}[Inéquations]
+\cas{a)}
+\explique{On résout sur $\intoo{0}{+\infty}$.}{}
+\begin{calculs}
+\ln(x) &< 2 &&\\
+\iff x &< \e^{2} &&\justif{la fonction $\exp$ est strictement croissante sur $\R$}
+\end{calculs}
+\explique{Avec $x>0$ : \res{$S=\intoo{0}{\e^{2}}$}.}{}
+\cas{b)}
+\explique{$2x+1>0\iff x>-\frac{1}{2}$ : on résout sur $I=\intoo{-\frac{1}{2}}{+\infty}$.}{}
+\begin{calculs}
+\ln(2x+1) &\geq 0 &&\\
+\iff 2x+1 &\geq 1 &&\justif{$\exp$ strictement croissante, $\e^{0}=1$}\\
+\iff x &\geq 0 &&
+\end{calculs}
+\explique{$0\in I$ : \res{$S=\intfo{0}{+\infty}$}.}{}
+\cas{c)}
+\begin{calculs}
+\e^{3x-2} &> 1 &&\\
+\iff 3x-2 &> 0 &&\justif{$\ln$ strictement croissante sur $\intoo{0}{+\infty}$, $\ln(1)=0$}\\
+\iff x &> \frac{2}{3} &&
+\end{calculs}
+\explique{\res{$S=\intoo{\dfrac{2}{3}}{+\infty}$}.}{}
+\cas{d)}
+\begin{calculs}
+\e^{-x} &\leq 5 &&\\
+\iff -x &\leq \ln(5) &&\justif{$\ln$ strictement croissante}\\
+\iff x &\geq -\ln(5) &&\justif{on multiplie par $-1<0$ : le sens change}
+\end{calculs}
+\explique{\res{$S=\intfo{-\ln(5)}{+\infty}$}.}{}
+\cas{e)}
+\explique{$x+2>0\iff x>-2$ et $2x-1>0\iff x>\frac{1}{2}$ : on résout sur
+$I=\intoo{\frac{1}{2}}{+\infty}$.}{}
+\begin{calculs}
+\ln(x+2) &\leq \ln(2x-1) &&\\
+\iff x+2 &\leq 2x-1 &&\justif{$\ln$ strictement croissante}\\
+\iff -x &\leq -3 &&\\
+\iff x &\geq 3 &&\justif{on multiplie par $-1<0$}
+\end{calculs}
+\explique{$3>\frac{1}{2}$ : \res{$S=\intfo{3}{+\infty}$}.}{}
+\cas{f)}
+\explique{$4-x>0\iff x<4$ : on résout sur $I=\intoo{-\infty}{4}$.}{}
+\begin{calculs}
+\ln(4-x) &> 1 &&\\
+\iff 4-x &> \e &&\justif{$\exp$ strictement croissante}\\
+\iff x &< 4-\e &&
+\end{calculs}
+\explique{$4-\e\approx 1{,}28<4$ : \res{$S=\intoo{-\infty}{4-\e}$}.}{les nombres de $I$ inférieurs à $4-\e$}
+\end{exo}
+
+\partie{Seuils : inéquations d'inconnue entière}
+
+\begin{exo}[Résoudre dans $\N$]
+\explique{Soit $n\in\N$.}{}
+\cas{a)}
+\begin{calculs}
+2^{n} &\geq 5\,000 &&\\
+\iff n\ln(2) &\geq \ln(5\,000) &&\justif{$\ln$ strictement croissante ; $\ln\left(q^{n}\right)=n\ln(q)$}\\
+\iff n &\geq \frac{\ln(5\,000)}{\ln(2)} &&\justif{$\ln(2)>0$, car $2>1$}
+\end{calculs}
+\explique{$\dfrac{\ln(5\,000)}{\ln(2)}\approx 12{,}29$ : \res{$n=13$}.}{le premier entier après $12{,}29$}
+\cas{b)}
+\begin{calculs}
+0{,}8^{n} &\leq 0{,}001 &&\\
+\iff n\ln(0{,}8) &\leq \ln(0{,}001) &&\\
+\iff n &\geq \frac{\ln(0{,}001)}{\ln(0{,}8)} &&\justif{$\ln(0{,}8)<0$, car $0<0{,}8<1$ : le sens change}
+\end{calculs}
+\explique{$\dfrac{\ln(0{,}001)}{\ln(0{,}8)}\approx 30{,}96$ : \res{$n=31$}.}{}
+\cas{c)}
+\begin{calculs}
+3\times 1{,}02^{n} &> 4{,}5 &&\\
+\iff 1{,}02^{n} &> 1{,}5 &&\justif{on divise par $3>0$}\\
+\iff n\ln(1{,}02) &> \ln(1{,}5) &&\\
+\iff n &> \frac{\ln(1{,}5)}{\ln(1{,}02)} &&\justif{$\ln(1{,}02)>0$}
+\end{calculs}
+\explique{$\dfrac{\ln(1{,}5)}{\ln(1{,}02)}\approx 20{,}48$ : \res{$n=21$}.}{}
+\cas{d)}
+\begin{calculs}
+5\times 0{,}9^{n}+2 &\leq 2{,}5 &&\\
+\iff 0{,}9^{n} &\leq 0{,}1 &&\justif{on retranche $2$, puis on divise par $5$}\\
+\iff n\ln(0{,}9) &\leq \ln(0{,}1) &&\\
+\iff n &\geq \frac{\ln(0{,}1)}{\ln(0{,}9)} &&\justif{$\ln(0{,}9)<0$ : le sens change}
+\end{calculs}
+\explique{$\dfrac{\ln(0{,}1)}{\ln(0{,}9)}\approx 21{,}85$ : \res{$n=22$}.}{}
+\end{exo}
+
+\begin{exo}[Une association de covoiturage]
+\cas{1.}
+\explique{Augmenter de $15\,\%$, c'est multiplier par $1{,}15$ : pour tout $n\in\N$,
+$u_{n+1}=1{,}15\,u_{n}$. La suite $(u_{n})$ est géométrique de raison $1{,}15$ et de
+premier terme $u_{0}=800$, donc \res{$u_{n}=800\times 1{,}15^{n}$}.}{coefficient multiplicateur}
+\cas{2.}
+\explique{On répète tant que le seuil n'est pas atteint : ligne 4,
+\res{\texttt{while u < k:}} ; ligne 6, \res{\texttt{u = 1.15 * u}}.}{la boucle s'arrête
+dès que $u\geq k$}
+\cas{3.}
+\explique{Soit $n\in\N$.}{}
+\begin{calculs}
+800\times 1{,}15^{n} &\geq 5\,000 &&\\
+\iff 1{,}15^{n} &\geq 6{,}25 &&\justif{on divise par $800>0$}\\
+\iff n\ln(1{,}15) &\geq \ln(6{,}25) &&\justif{$\ln$ strictement croissante}\\
+\iff n &\geq \frac{\ln(6{,}25)}{\ln(1{,}15)} &&\justif{$\ln(1{,}15)>0$}
+\end{calculs}
+\explique{$\dfrac{\ln(6{,}25)}{\ln(1{,}15)}\approx 13{,}11$ : \res{$n=14$}. L'association
+dépassera $5\,000$ membres au bout de $14$ mois.}{on conclut par une phrase}
+\end{exo}
+
+\begin{exo}[Un médicament éliminé]
+\cas{1.}
+\explique{Diminuer de $20\,\%$, c'est multiplier par $0{,}8$ : \res{$q_{n}=50\times
+0{,}8^{n}$}.}{suite géométrique de raison $0{,}8$}
+\cas{2.}
+\begin{calculs}
+50\times 0{,}8^{n} &< 1 &&\\
+\iff 0{,}8^{n} &< 0{,}02 &&\\
+\iff n &> \frac{\ln(0{,}02)}{\ln(0{,}8)} &&\justif{$\ln$ croissante, puis division par $\ln(0{,}8)<0$}
+\end{calculs}
+\explique{$\dfrac{\ln(0{,}02)}{\ln(0{,}8)}\approx 17{,}53$ : la quantité devient inférieure
+à $1$~mg au bout de \res{$18$ heures}.}{}
+\end{exo}
+
+\partie{Étude de la fonction logarithme népérien}
+
+\begin{exo}[Dériver]
+\explique{Pour tout $x>0$ :}{$\ln'(x)=\frac{1}{x}$}
+\begin{calculs}
+f'(x) &= \frac{5}{x}-2 = \res{\frac{5-2x}{x}} &&\justif{somme}\\
+g'(x) &= 2x\ln(x)+x^{2}\times\frac{1}{x} &&\justif{produit : $(uv)'=u'v+uv'$}\\
+g'(x) &= \res{x\bigl(2\ln(x)+1\bigr)} &&\\
+h'(x) &= \frac{\frac{1}{x}\times x-\bigl(1+\ln(x)\bigr)\times 1}{x^{2}} &&\justif{quotient : $\left(\frac{u}{v}\right)'=\frac{u'v-uv'}{v^{2}}$}\\
+h'(x) &= \res{\frac{-\ln(x)}{x^{2}}} &&\\
+k'(x) &= \ln(x)+x\times\frac{1}{x}-1 &&\justif{produit, puis $-1$}\\
+k'(x) &= \res{\ln(x)} &&\\
+m'(x) &= 2\times\frac{1}{x}\times\ln(x) = \res{\frac{2\ln(x)}{x}} &&\justif{$\left(u^{2}\right)'=2u'u$}
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Tangentes à la courbe de $\ln$]
+\cas{1.}
+\begin{calculs}
+(T_{\e})\colon y &= \ln'(\e)(x-\e)+\ln(\e) &&\justif{$y=f'(a)(x-a)+f(a)$}\\
+(T_{\e})\colon y &= \frac{1}{\e}(x-\e)+1 &&\\
+(T_{\e})\colon y &= \res{\frac{x}{\e}} &&
+\end{calculs}
+\explique{Pour $x=0$, $y=0$ : \res{$(T_{\e})$ passe par l'origine}.}{}
+\cas{2.}
+\explique{Les tangentes parallèles à $y=2x$ ont pour coefficient directeur $2$, d'où
+$\frac{1}{x}=2\iff x=\frac{1}{2}$. Le point est \res{$\left(\frac{1}{2}\,;-\ln(2)\right)$}.}{$\ln\left(\frac{1}{2}\right)=-\ln(2)$}
+\end{exo}
+
+\begin{exo}[Vrai ou faux : concavité]
+\cas{1.}
+\explique{Soit $f$ la fonction définie sur $\intoo{0}{+\infty}$ par $f(x)=\ln(x)-x+1$.
+Elle est dérivable et $f'(x)=\frac{1}{x}-1$, soit $\frac{1-x}{x}$.}{somme de fonctions
+dérivables}
+\explique{Pour $x>0$, $f'(x)$ est du signe de $1-x$ : $f$ est croissante sur
+$\intof{0}{1}$, décroissante sur $\intfo{1}{+\infty}$ ; son maximum est
+$f(1)=\ln(1)-1+1=0$. Donc $f(x)\leq 0$ pour tout $x>0$ : l'affirmation est
+\res{vraie}.}{c'est aussi la propriété 6 du cours : $\ln(x)\leq x-1$}
+\cas{2.}
+\explique{Pour tout $x>0$, $\ln''(x)=-\frac{1}{x^{2}}<0$ : la fonction $\ln$ est concave,
+pas convexe. L'affirmation est \res{fausse}.}{}
+\cas{3.}
+\explique{La droite $y=\frac{x}{\e}$ est la tangente $(T_{\e})$ :
+$y=\frac{1}{\e}(x-\e)+1$, soit $y=\frac{x}{\e}$. La fonction $\ln$ est concave, donc sa
+courbe est au-dessous de ses tangentes (et touche $(T_{\e})$ au point $(\e\,;1)$) :
+l'affirmation est \res{vraie}.}{concavité : chapitre~4}
+\end{exo}
+
+\partie{Étude d'une fonction contenant $\ln(x)$}
+
+\begin{exo}[La fonction $x\ln(x)$]
+\cas{1.}
+\explique{En $+\infty$, $x$ et $\ln(x)$ tendent vers $+\infty$ : par produit,
+\res{$\limx{+\infty}f(x)=+\infty$}.}{la limite en $0$ est donnée par l'énoncé}
+\cas{2.}
+\begin{calculs}
+f'(x) &= 1\times\ln(x)+x\times\frac{1}{x} &&\justif{produit}\\
+f'(x) &= \res{\ln(x)+1} &&
+\end{calculs}
+\explique{$\ln(x)+1>0\iff\ln(x)>-1\iff x>\e^{-1}$, et
+$f\left(\e^{-1}\right)=\e^{-1}\times(-1)=-\e^{-1}$.}{$\exp$ strictement croissante}
+\begin{center}
+\begin{tikzpicture}
+  \tkzTabInit[lgt=2,espcl=2.8]{$x$/0.8,$f'(x)$/0.8,$f(x)$/1.6}{$0$,$\e^{-1}$,$+\infty$}
+  \tkzTabLine{d,-,z,+,}
+  \tkzTabVar{D+/$0$,-/$-\e^{-1}$,+/$+\infty$}
+\end{tikzpicture}
+\end{center}
+\explique{\res{$f$ est strictement décroissante sur $\intof{0}{\e^{-1}}$, strictement
+croissante sur $\intfo{\e^{-1}}{+\infty}$}, de minimum $-\e^{-1}\approx -0{,}37$.}{}
+\cas{3.}
+\eqproduit{x &= 0}{\ln(x) &= 0\\ x &= 1}
+\explique{$0\notin\intoo{0}{+\infty}$ : \res{$S=\ens{1}$}.}{$f$ n'est définie que pour $x>0$}
+\cas{4.}
+\explique{Sur $\intof{0}{\e^{-1}}$, $f$ est continue et strictement décroissante, de $0$
+(limite) à $-\e^{-1}$ ; or $-\e^{-1}<-0{,}2<0$ : d'après le corollaire du théorème des
+valeurs intermédiaires, l'équation a une unique solution dans cet intervalle.}{$-0{,}2$
+est entre les valeurs extrêmes}
+\explique{Sur $\intfo{\e^{-1}}{+\infty}$, $f$ est continue et strictement croissante de
+$-\e^{-1}$ à $+\infty$ : une unique solution aussi. L'équation a \res{deux
+solutions}.}{}
+\end{exo}
+
+\begin{exo}[Une équation qu'on ne sait pas résoudre]
+\cas{1.}
+\explique{Quand $x$ tend vers $0$, $x^{2}-3$ tend vers $-3$ et $\ln(x)$ vers $-\infty$ ; par somme,
+\res{$\limx{0}f(x)=-\infty$}. En $+\infty$ : par somme,
+\res{$\limx{+\infty}f(x)=+\infty$}.}{}
+\cas{2.}
+\explique{$f'(x)=2x+\frac{1}{x}>0$ pour $x>0$ : \res{$f$ est strictement croissante sur
+$\intoo{0}{+\infty}$}.}{somme de deux nombres positifs}
+\cas{3.}
+\explique{$f$ est continue (dérivable) et strictement croissante sur $\intoo{0}{+\infty}$,
+de $-\infty$ à $+\infty$, et $0$ est compris entre ces limites : d'après le corollaire
+du théorème des valeurs intermédiaires, l'équation $f(x)=0$ admet une unique solution
+$\alpha$.}{hypothèses vérifiées une à une}
+\explique{À la calculatrice, $f(1{,}59)\approx -0{,}008<0$ et $f(1{,}60)\approx 0{,}030>0$,
+donc \res{$1{,}59<\alpha<1{,}60$}.}{table de valeurs avec un pas de $0{,}01$}
+\cas{4.}
+\explique{$f$ est strictement croissante et $f(\alpha)=0$ : \res{$f(x)<0$ sur
+$\intoo{0}{\alpha}$ et $f(x)>0$ sur $\intoo{\alpha}{+\infty}$}.}{}
+\end{exo}
+
+\begin{exo}[Une coopérative de panneaux solaires]
+\cas{1.}
+\explique{$B'(x)=\frac{12}{x}-1$, soit \res{$B'(x)=\frac{12-x}{x}$}, du signe de $12-x$
+pour $x>0$.}{}
+\begin{calculs}
+B(1) &= 12\ln(1)-1-4 = -5 &&\\
+B(12) &= 12\ln(12)-16 \approx 13{,}82 &&\\
+B(20) &= 12\ln(20)-24 \approx 11{,}95 &&
+\end{calculs}
+\begin{center}
+\begin{tikzpicture}
+  \tkzTabInit[lgt=2,espcl=3.2]{$x$/0.8,$B'(x)$/0.8,$B(x)$/1.8}{$1$,$12$,$20$}
+  \tkzTabLine{,+,z,-,}
+  \tkzTabVar{-/$-5$,+/$B(12)$,-/$B(20)$}
+\end{tikzpicture}
+\end{center}
+\explique{\res{$B$ est croissante sur $\intff{1}{12}$, décroissante sur $\intff{12}{20}$}.}{}
+\cas{2.}
+\explique{Le bénéfice est maximal pour $x=12$, soit \res{$1\,200$ panneaux}, et vaut
+$12\ln(12)-16\approx 13{,}819$ milliers d'euros, soit \res{environ $13\,820$~€}.}{}
+\cas{3.}
+\explique{Sur $\intff{1}{12}$, $B$ est continue et strictement croissante, $B(1)=-5<0$ et
+$B(12)>0$ : d'après le corollaire du théorème des valeurs intermédiaires, $B(x)=0$
+admet une unique solution $\alpha$.}{}
+\explique{$B(1{,}59)\approx -0{,}03<0$ et $B(1{,}60)\approx 0{,}04>0$ :
+\res{$\alpha\approx 1{,}59$}.}{à la calculatrice}
+\cas{4.}
+\explique{$B(x)\geq 0$ sur $\intff{\alpha}{12}$, et sur $\intff{12}{20}$, $B(x)\geq B(20)>0$.
+Comme $1{,}59<\alpha<1{,}60$, la coopérative est bénéficiaire à partir de
+\res{$160$ panneaux}.}{$x$ est en centaines : $100\alpha\approx 159{,}4$}
+\end{exo}
+
+\partie{Fonctions de la forme $\ln(u)$}
+
+\begin{exo}[Dériver $\ln(u)$]
+\explique{On utilise $\left(\ln(u)\right)'=\frac{u'}{u}$, avec $u>0$ sur l'intervalle.}{propriété 7}
+\begin{calculs}
+f'(x) &= \res{\frac{2}{2x+1}} &&\justif{$u(x)=2x+1$, $u'(x)=2$}\\
+g'(x) &= \res{\frac{2x}{x^{2}+5}} &&\justif{$u(x)=x^{2}+5>0$}\\
+h'(x) &= \res{\frac{2\e^{2x}}{1+\e^{2x}}} &&\justif{$\left(\e^{2x}\right)'=2\e^{2x}$}
+\end{calculs}
+\begin{calculs}
+p'(x) &= 1\times\ln\left(x^{2}+1\right)+x\times\frac{2x}{x^{2}+1} &&\justif{produit}\\
+p'(x) &= \res{\ln\left(x^{2}+1\right)+\frac{2x^{2}}{x^{2}+1}} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Limites par composition]
+\cas{1.}
+\explique{$\lim\limits_{x\to-\infty}(1-3x)=+\infty$ et $\lim\limits_{X\to+\infty}\ln(X)=+\infty$ ;
+par composition, \res{$\lim\limits_{x\to-\infty}f(x)=+\infty$}.}{}
+\explique{Quand $x$ tend vers $\frac{1}{3}$ (avec $x<\frac{1}{3}$), $1-3x$ tend vers $0$ en
+restant positif, et $\limx{0}\ln(X)=-\infty$ : \res{$\lim\limits_{x\to\frac{1}{3}}f(x)=-\infty$}.}{}
+\cas{2.}
+\explique{$\frac{x+1}{x}=1+\frac{1}{x}$. Quand $x$ tend vers $0$, $\frac{1}{x}$ tend vers $+\infty$, donc
+par composition \res{$\limx{0}g(x)=+\infty$}. En $+\infty$ : $1+\frac{1}{x}$ tend vers
+$1$ et $\ln(1)=0$, donc \res{$\limx{+\infty}g(x)=0$}.}{}
+\end{exo}
+
+\begin{exo}[Étude d'une fonction $\ln(u)$]
+\cas{1.}
+\explique{$x^{2}+6x+8=(x+2)(x+4)$. Pour $x>-2$, $x+2>0$ et $x+4>2>0$ : \res{le produit
+est strictement positif}.}{racines $-2$ et $-4$}
+\cas{2.}
+\explique{\res{$f'(x)=\dfrac{2x+6}{x^{2}+6x+8}$}. Pour $x>-2$, on a $2x+6>2>0$ et le
+dénominateur est positif : \res{$f$ est strictement croissante sur $I$}.}{$\ln(u)$ a les
+variations de $u$}
+\cas{3.}
+\explique{Quand $x$ tend vers $-2$, $x^{2}+6x+8$ tend vers $0$ en restant positif ; par composition,
+\res{$\lim\limits_{x\to-2}f(x)=-\infty$}. En $+\infty$ : $x^{2}+6x+8$ tend vers
+$+\infty$, donc \res{$\limx{+\infty}f(x)=+\infty$}.}{}
+\begin{center}
+\begin{tikzpicture}
+  \tkzTabInit[lgt=2,espcl=3]{$x$/0.8,$f'(x)$/0.8,$f(x)$/1.6}{$-2$,$+\infty$}
+  \tkzTabLine{d,+,}
+  \tkzTabVar{D-/$-\infty$,+/$+\infty$}
+\end{tikzpicture}
+\end{center}
+\cas{4.}
+\begin{calculs}
+\ln\left(x^{2}+6x+8\right) &= \ln(15) &&\justif{$x\in I$}\\
+\iff x^{2}+6x+8 &= 15 &&\justif{$\ln(a)=\ln(b)\iff a=b$}\\
+\iff x^{2}+6x-7 &= 0 &&
+\end{calculs}
+\explique{$\Delta=64$, racines $\frac{-6-8}{2}=-7$ et $\frac{-6+8}{2}=1$ ; $-7\notin I$ :
+\res{$S=\ens{1}$}.}{}
+\end{exo}
+
+\partie{Fonctions réciproques}
+
+\begin{exo}[Déterminer une réciproque]
+\explique{Méthode : on part de l'égalité « image $=y$ » et on exprime $x$ en fonction de
+$y$ ; puis on vérifie que la réciproque ramène l'image de $1$ sur $1$.}{méthode 9}
+\cas{a)}
+\begin{calculs}
+f(x) &= y &&\\
+\iff 2x-5 &= y &&\justif{on remplace $f(x)$ par son expression}\\
+\iff 2x &= y+5 &&\\
+\iff x &= \frac{y+5}{2} &&\justif{on divise par $2$}
+\end{calculs}
+\explique{La réciproque de $f$ est la fonction définie sur $\R$ par
+\res{$x\longmapsto\dfrac{x+5}{2}$}. Vérification : $f(1)=-3$ et
+$\dfrac{-3+5}{2}=1$.}{on retrouve $1$}
+\cas{b)}
+\begin{calculs}
+g(x) &= y &&\\
+\iff 4x+1 &= y &&\\
+\iff 4x &= y-1 &&\\
+\iff x &= \frac{y-1}{4} &&\justif{on divise par $4$}
+\end{calculs}
+\explique{La réciproque de $g$ est la fonction définie sur $\R$ par
+\res{$x\longmapsto\dfrac{x-1}{4}$}. Vérification : $g(1)=5$ et
+$\dfrac{5-1}{4}=1$.}{}
+\cas{c)}
+\begin{calculs}
+h(x) &= y &&\\
+\iff -x+3 &= y &&\\
+\iff -x &= y-3 &&\\
+\iff x &= -y+3 &&\justif{on multiplie par $-1$}
+\end{calculs}
+\explique{La réciproque de $h$ est la fonction définie sur $\R$ par
+\res{$x\longmapsto -x+3$} : c'est $h$ elle-même. Vérification : $h(1)=2$ et
+$h(2)=1$.}{sa courbe est symétrique d'elle-même par rapport à la droite $y=x$}
+\cas{d)}
+\begin{calculs}
+k(x) &= y &&\justif{avec $y>3$}\\
+\iff \e^{x}+3 &= y &&\\
+\iff \e^{x} &= y-3 &&\\
+\iff x &= \ln(y-3) &&\justif{$y-3>0$ ; $\e^{x}=a\iff x=\ln(a)$}
+\end{calculs}
+\explique{La réciproque de $k$ est la fonction définie sur $\intoo{3}{+\infty}$ par
+\res{$x\longmapsto\ln(x-3)$}. Vérification : $k(1)=\e+3$ et
+$\ln(\e+3-3)=\ln(\e)=1$.}{}
+\end{exo}
+
+\begin{exo}[Carré et racine carrée]
+\cas{1.}
+\explique{« $25$ est l'image de $5$ par la fonction carré, donc \res{$5$ est l'image de
+$25$ par la fonction racine carrée} » : $5^{2}=25\iff\sqrt{25}=5$.}{les deux fonctions
+sont réciproques sur $\intfo{0}{+\infty}$}
+\cas{2.}
+\explique{Les courbes sont symétriques par rapport à la droite d'équation $y=x$ : on
+échange les coordonnées. Le point \res{$(9\,;3)$} est sur la courbe de la fonction
+racine carrée, car $\sqrt{9}=3$.}{propriété 8}
+\cas{3.}
+\explique{Pour $x\geq 0$ : $x^{2}=7\iff x=\sqrt{7}$, donc \res{$S=\ens{\sqrt{7}}$} ;
+$\sqrt{x}=5\iff x=5^{2}$, donc \res{$S=\ens{25}$}.}{$a^{2}=b\iff\sqrt{b}=a$, pour
+$a\geq 0$ et $b\geq 0$}
+\cas{4.}
+\explique{$\exp$ et $\ln$ sont réciproques : on échange les coordonnées. Le point
+\res{$(\e^{2}\,;2)$} est sur la courbe de $\ln$, car $\ln\left(\e^{2}\right)=2$.}{}
+\end{exo}
+
+\begin{exo}[Degrés Celsius et degrés Fahrenheit]
+\cas{1.}
+\begin{calculs}
+f(20) &= 1{,}8\times 20+32 &&\\
+f(20) &= 68 &&
+\end{calculs}
+\explique{$20$~°C correspondent à \res{$68$~°F}.}{}
+\cas{2.}
+\begin{calculs}
+f(x) &= y &&\\
+\iff 1{,}8x+32 &= y &&\\
+\iff 1{,}8x &= y-32 &&\\
+\iff x &= \frac{y-32}{1{,}8} &&\justif{on divise par $1{,}8$}
+\end{calculs}
+\explique{\res{$g(x)=\dfrac{x-32}{1{,}8}$}, pour tout nombre réel $x$. La fonction $g$
+donne en °C une température de $x$~°F.}{$g$ défait ce que fait $f$}
+\cas{3.}
+\begin{calculs}
+g(356) &= \frac{356-32}{1{,}8} &&\\
+g(356) &= \frac{324}{1{,}8} = 180 &&
+\end{calculs}
+\explique{Le four doit être à \res{$180$~°C}.}{}
+\cas{4.}
+\explique{On cherche $x$ tel que $f(x)=x$ : le point de la courbe de $f$ situé sur la
+droite d'équation $y=x$.}{}
+\begin{calculs}
+1{,}8x+32 &= x &&\\
+\iff 0{,}8x &= -32 &&\\
+\iff x &= -40 &&\justif{on divise par $0{,}8$}
+\end{calculs}
+\explique{\res{$-40$~°C et $-40$~°F} désignent la même température.}{}
+\end{exo}
+
+\partie{Problèmes}
+
+\begin{exo}[La fonction $x\mapsto\ln\left(1+\e^{x}\right)$]
+\cas{1. a)}
+\explique{$\limx{+\infty}\left(1+\e^{x}\right)=+\infty$ et
+$\lim\limits_{X\to+\infty}\ln(X)=+\infty$ ; par composition,
+\res{$\limx{+\infty}f(x)=+\infty$}.}{}
+\cas{b)}
+\explique{$\limx{-\infty}\e^{x}=0$, donc $1+\e^{x}$ tend vers $1$ ; or $\ln(1)=0$ : par
+composition, \res{$\limx{-\infty}f(x)=0$}. La droite d'équation $y=0$ (l'axe des
+abscisses) est asymptote à $\mathcal{C}$ en $-\infty$.}{}
+\cas{2. a)}
+\explique{$f=\ln(u)$ avec $u(x)=1+\e^{x}>0$ et $u'(x)=\e^{x}$, donc
+\res{$f'(x)=\dfrac{\e^{x}}{\e^{x}+1}$}.}{$\left(\ln(u)\right)'=\frac{u'}{u}$}
+\cas{b)}
+\explique{$\e^{x}>0$ et $\e^{x}+1>0$, donc $f'(x)>0$ : \res{$f$ est strictement croissante
+sur $\R$}.}{}
+\cas{3.}
+\explique{Axe des ordonnées : $f(0)=\ln(2)$, d'où le point \res{$\bigl(0\,;\ln(2)\bigr)$}.}{}
+\explique{Axe des abscisses : $1+\e^{x}>1$, donc $f(x)>\ln(1)=0$ : \res{$\mathcal{C}$ ne coupe
+pas l'axe des abscisses}.}{$\ln$ strictement croissante}
+\cas{4.}
+\explique{$f''(x)>0$ pour tout nombre réel $x$ : \res{$f$ est convexe sur $\R$}.}{numérateur
+et dénominateur strictement positifs}
+\cas{5.}
+\explique{La boucle s'arrête dès que $f(x)<0{,}01$. Or
+$\ln\left(1+\e^{x}\right)<0{,}01\iff\e^{x}<\e^{0{,}01}-1\iff x<\ln\left(\e^{0{,}01}-1\right)$,
+avec $\ln\left(\e^{0{,}01}-1\right)\approx -4{,}6002$.}{}
+\explique{En partant de $0$ avec un pas de $-0{,}1$, la première valeur qui convient est
+$-4{,}7$ : \texttt{seuil()} renvoie \res{$-4{,}7$}. C'est la première de ces valeurs à
+partir de laquelle la courbe est à moins de $0{,}01$ de son asymptote $y=0$.}{$-4{,}6>-4{,}6002$ ne convient pas}
+\end{exo}
+
+\end{document}

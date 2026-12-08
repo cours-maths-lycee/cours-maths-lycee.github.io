@@ -14,9 +14,11 @@
    - pdf, tex : fichier (lien ouvert depuis le site) ; anki : fichier (paquet de cartes
      flash téléchargé, .apkg ou .txt : page du chapitre, du niveau, des cartes)
    - ouverture AVJ, ouverture corrigé, ouverture fiche, ouverture réponses,
-     ouverture IA : page, ancre (methode-N, exercice-N), exo (identifiant)
+     ouverture IA : page, ancre (methode-N, exercice-N), exo (identifiant), methode
+     (identifiant stable « % methode: », dans une méthode du cours : classement des
+     méthodes tous chapitres confondus)
    - exercice fait : page, ancre, exo (bouton marteau)
-   - question IA : ia, page, ancre, exo ; sur « Se tester » : exercice (n° du DS blanc)
+   - question IA : ia, page, ancre, exo, methode ; sur « Se tester » : exercice (n° du DS blanc)
    - DS blanc commencé : page ; bilan Se tester : page, questions (réussies/total),
      acquises, travail (méthodes à retravailler) ; retravailler : page, methode, lien
      (envoyés par se-tester.js)
@@ -85,6 +87,8 @@
           (el.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_PRECEDING)) ancre = e.id;
     });
     if (ancre) d.ancre = ancre;
+    var meth = el.closest('[data-methode]');
+    if (meth) d.methode = meth.getAttribute('data-methode');
     return d;
   }
 
