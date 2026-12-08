@@ -30,8 +30,16 @@
    classe sur les parties précédentes (réactiver) ; en fin de partie, jusqu'à celle-ci. Liens
    discrets, en petit à droite, affichés seulement dans ce mode ; ils ouvrent le tableau de bord
    de cartes-flash-enseignants.html (chapitre et parties cochés) dans un nouvel onglet.
+   Titre vidéo (capsules des méthodes, filmées au téléphone devant le tableau, sans montage) :
+   seulement pour l'auteur du site, reconnu à son espace « Mes classes » (fonction auteur). Le bouton
+   du menu (ou T) met la méthode lue en haut de l'écran (la première dont le titre est visible,
+   sinon celle qui occupe le haut), puis la couvre d'un carton plein écran, noir sur blanc :
+   niveau, chapitre, partie, titre de la méthode, adresse du site. Il reste la durée réglée
+   (15 s par défaut, retenue), le temps de lancer l'enregistrement et de se placer, puis
+   s'efface en fondu ; un clic sur le carton l'efface tout de suite. Pendant et après, le menu
+   et le pointeur sont invisibles, jusqu'au premier mouvement de la souris.
    Raccourcis clavier (hors champ de saisie) : P entre dans le mode ou le quitte, M affiche ou
-   masque le menu, ← et → changent de partie (cours) ; la liste : bouton ⌨ du menu.
+   masque le menu, ← et → changent de partie (cours), T lance le titre vidéo ; la liste : bouton ⌨.
    Styles : tex2html.css (html.presentateur). Les boutons ne sont créés qu'ici :
    sans script, rien ne change. */
 (function () {
@@ -48,7 +56,9 @@
   var CLE = 'presentateur';
   // bornes du repère : par défaut, et extrêmes permis (au-delà, les nombres ne se lisent plus)
   var REPERE = {xmin: -5, xmax: 5, ymin: -5, ymax: 5}, REPERE_MAX = 20;
-  var ROMAINS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
+  // titre vidéo : durée à l'écran (secondes), puis fondu (millisecondes, comme dans tex2html.css)
+  var TITRE = 15, TITRE_MIN = 3, TITRE_MAX = 60, FONDU = 1500;
+  var ROMAINS =['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
   // racine du site, lue dans l'adresse de ce script (cartes-flash.html y est)
   var racineSite = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
   var racine = document.documentElement;
@@ -117,8 +127,13 @@
   }
 
   // réglages retenus par le navigateur (facultatifs : stockage parfois bloqué)
+  function borneTitre(t) {
+    t = Math.round(+t);
+    return isFinite(t) ? Math.min(TITRE_MAX, Math.max(TITRE_MIN, t)) : TITRE;
+  }
+
   var reglage = {demi: false, succinct: false, zoom: {plein: 1, demi: 1}, partage: 0.5, carreau: CARREAU,
-                 repere: borneRepere(REPERE)};
+                 repere: borneRepere(REPERE), titre: TITRE};
   try {
     var lu = JSON.parse(window.localStorage.getItem(CLE));
     if (lu) {
@@ -128,6 +143,7 @@
       reglage.partage = bornePartage(lu.partage);
       reglage.carreau = borneCarreau(lu.carreau);
       reglage.repere = borneRepere(lu.repere);
+      if (lu.titre !== undefined) reglage.titre = borneTitre(lu.titre);
     }
   } catch (e) {}
 
@@ -403,6 +419,186 @@
     retenir();
   }
 
+  /* Titre vidéo : réservé à l'auteur du site, reconnu à l'espace « Mes classes » ouvert dans ce
+     navigateur. Seule l'empreinte SHA-256 de son identifiant est ici (pas l'identifiant) ; le
+     calcul (crypto.subtle) demande https ou localhost. Rappel : contrôle d'affichage, pas une
+     protection (le carton ne montre que ce que la page montre déjà). */
+  var AUTEUR = '1604c014257466381b5608528b83ce4b86c5c32d7178f7d91423248b9066b7fe';
+  function auteur(rappel) {
+    var ens = null;
+    try { ens = (JSON.parse(window.localStorage.getItem('fdm-mes-classes:v1')) || {}).ens; } catch (x) {}
+    if (!ens || !window.crypto || !crypto.subtle || !window.TextEncoder) return;
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(ens)).then(function (h) {
+      var hex = [].map.call(new Uint8Array(h), function (o) { return ('0' + o.toString(16)).slice(-2); }).join('');
+      if (hex === AUTEUR) rappel();
+    }).catch(function () {});
+  }
+
+  // méthode (ou exercice) lue : la première dont le titre est visible, sinon celle qui occupe le haut
+  function blocLu() {
+    var blocs = page.querySelectorAll('section.boite.meth, section.exo'), haut = null;
+    for (var i = 0; i < blocs.length; i++) {
+      var h = blocs[i].querySelector('h3');
+      var r = (h || blocs[i]).getBoundingClientRect(), b = blocs[i].getBoundingClientRect();
+      if (r.top >= 0 && r.top < window.innerHeight) return blocs[i];
+      if (!haut && b.top < 0 && b.bottom > 0) haut = blocs[i];
+    }
+    return haut;
+  }
+
+  // contenu d'un titre de la page, sans ses boutons ni ses marques (le rendu des formules est gardé)
+  function copieTitre(el, enlever) {
+    var c = el.cloneNode(true);
+    c.querySelectorAll('button, .marteau-etat, ' + (enlever || 'x-rien')).forEach(function (x) { x.remove(); });
+    var s = document.createElement('span');
+    while (c.firstChild) s.appendChild(c.firstChild);
+    return s;
+  }
+
+  /* Logo du site (logo.svg, recopié ici pour l'animer) : cycle de 6,8 s, comme les étincelles, la
+     lueur et le reflet du titre (tex2html.css) : pause, le marteau se lève (0,4 à 1,4 s), attend,
+     frappe l'enclume (1,95 s), puis reste au repos pendant l'aller-retour du reflet. Couleurs claires
+     seulement : le carton est sur fond blanc. */
+  var LOGO_ANIME = '<svg class="carton-logo" viewBox="4 2 104 102" aria-hidden="true">'
+    + '<defs><linearGradient id="carton-chaud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/>'
+    + '<stop offset=".55" stop-color="#f28c28"/><stop offset="1" stop-color="#c8401e"/></linearGradient>'
+    + '<radialGradient id="carton-lueur"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/>'
+    + '<stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>'
+    + '<ellipse class="lueur" cx="54" cy="52" rx="32" ry="17" fill="url(#carton-lueur)"/>'
+    + '<path fill="#1f4e79" d="M8 62 H102 V72 H30 Q16 70 8 62 Z"/>'
+    + '<path d="M38 79 Q46 75 52 82 L64 94 Q70 101 78 97 M78 79 Q70 75 64 82 L52 94 Q46 101 38 97" fill="none" '
+    + 'stroke="#1f4e79" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<path d="M24 50 L31 46 L39 59 L50 36 H72" fill="none" stroke="url(#carton-chaud)" stroke-width="6.5" '
+    + 'stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<g transform="translate(66 20) rotate(-19)"><g>'
+    + '<animateTransform attributeName="transform" type="rotate" dur="6.8s" repeatCount="indefinite" '
+    + 'values="0 43 0;0 43 0;24 43 0;24 43 0;-2 43 0;0 43 0;0 43 0" keyTimes="0;.0588;.2059;.25;.2868;.3162;1" '
+    + 'calcMode="spline" keySplines=".4 0 .6 1;.3 0 .4 1;0 0 1 1;.7 0 1 1;.2 0 .4 1;0 0 1 1"/>'
+    + '<rect fill="#8a5a2b" x="5" y="-3" width="38" height="6" rx="2"/>'
+    + '<rect fill="#1f4e79" x="-7.5" y="-14" width="15" height="28" rx="2.5"/></g></g>'
+    + '<g class="etincelles" fill="none" stroke="#f28c28" stroke-width="3.2" stroke-linecap="round">'
+    + '<path d="M50 15 V25 M45 20 H55"/><path d="M30 14 H39"/><path d="M83 24 l7 7 M90 24 l-7 7"/>'
+    + '<g><path d="M84 45 H94"/><circle fill="#f28c28" stroke="none" cx="89" cy="40.5" r="1.9"/>'
+    + '<circle fill="#f28c28" stroke="none" cx="89" cy="49.5" r="1.9"/></g></g></svg>';
+
+  // « Méthode 3 — Développer et réduire » : numéro (« Méthode 3 ») et titre (formules gardées) ;
+  // sans tiret dans le texte qui précède la première formule, le titre entier
+  function scinder(span) {
+    var copie = span.cloneNode(true), numero = '';
+    while (copie.firstChild) {
+      var n = copie.firstChild;
+      if (n.nodeType === 1 && n.querySelector('.katex')) break;
+      var t = n.textContent, i = t.indexOf('—');
+      if (i >= 0) {
+        var reste = document.createTextNode(t.slice(i + 1).replace(/^\s+/, ''));
+        copie.replaceChild(reste, n);
+        return {numero: (numero + t.slice(0, i)).trim(), titre: copie};
+      }
+      numero += t;
+      copie.removeChild(n);
+    }
+    return {numero: '', titre: span};
+  }
+
+  var carton = null, minuterie = null;
+
+  function effacerTitre(vite) {
+    if (!carton) return;
+    clearTimeout(minuterie);
+    var c = carton;
+    carton = null;
+    if (vite) { c.remove(); return; }
+    c.classList.add('fondu');
+    setTimeout(function () { c.remove(); }, FONDU);
+  }
+
+  // menu et pointeur invisibles pendant l'enregistrement ; le premier mouvement de souris les rend
+  function discret(oui) {
+    racine.classList.toggle('presentateur-video', oui);
+    if (oui) boutons.classList.remove('ouvert');
+  }
+  var xSouris = null, ySouris = null;
+  document.addEventListener('mousemove', function (e) {
+    if (!racine.classList.contains('presentateur-video')) return;
+    // un bouton qui disparaît sous le pointeur produit un mousemove sans déplacement : ignoré
+    if (xSouris !== null && Math.abs(e.clientX - xSouris) + Math.abs(e.clientY - ySouris) > 3) discret(false);
+    xSouris = e.clientX;
+    ySouris = e.clientY;
+  });
+
+  function lancerTitre() {
+    if (!avant || !boutonTitre) return;
+    noter('titre vidéo');
+    effacerTitre(true);
+    var bloc = blocLu();
+    if (bloc) {
+      bloc.scrollIntoView({block: 'start', behavior: 'instant'});
+      window.scrollBy({top: -30, behavior: 'instant'});
+    }
+    carton = document.createElement('div');
+    carton.className = 'presentateur-carton';
+    var cadre = document.createElement('div');
+    cadre.className = 'carton-cadre';
+    function el(balise, classe, contenu) {
+      var e = document.createElement(balise);
+      e.className = classe;
+      if (typeof contenu === 'string') e.textContent = contenu;
+      else if (contenu) e.appendChild(contenu);
+      cadre.appendChild(e);
+      return e;
+    }
+    var fil = page.querySelectorAll('p.fil a');
+    var h1 = page.querySelector('h1.titre-partie');
+    var chapitre = h1 && h1.querySelector('.sur-titre a');
+    var niveau = fil.length > 2 ? fil[2].textContent.trim() : '';
+    // marque : logo et nom du site
+    var marque = el('div', 'carton-marque');
+    marque.innerHTML = LOGO_ANIME;
+    marque.appendChild(document.createTextNode('Faire des maths'));
+    // repères : niveau et chapitre, en pastilles ; partie en dessous
+    var reperes = el('p', 'carton-reperes');
+    function pastille(t, classe) {
+      if (!t) return;
+      var s = document.createElement('span');
+      s.className = 'pastille' + (classe ? ' ' + classe : '');
+      s.textContent = t;
+      reperes.appendChild(s);
+    }
+    pastille(niveau, 'niveau');
+    if (chapitre) pastille(chapitre.textContent.trim());
+    else if (h1) pastille(copieTitre(h1, '.sur-titre').textContent.trim());   // page d'exercices
+    if (h1 && chapitre) {
+      var num = h1.querySelector('.num');
+      var partie = copieTitre(h1, '.sur-titre, .num');
+      if (num) partie.insertBefore(document.createTextNode('Partie ' + num.textContent.trim() + ' · '), partie.firstChild);
+      el('p', 'carton-partie', partie);
+    }
+    // méthode : numéro en petit (« Méthode 3 »), titre en grand, filet aux couleurs du logo
+    var h3 = bloc && bloc.querySelector('h3');
+    if (h3) {
+      var parts = scinder(copieTitre(h3));
+      if (parts.numero) el('p', 'carton-numero', parts.numero);
+      el('p', 'carton-titre', parts.titre);
+      el('div', 'carton-filet');
+    }
+    el('p', 'carton-adresse', 'faire-des-maths.fr');
+    carton.appendChild(cadre);
+    carton.onclick = function () { effacerTitre(false); };
+    document.body.appendChild(carton);
+    // titre long (jusqu'à 85 signes en terminale) : réduit jusqu'à ce que tout le carton tienne à l'écran
+    var titre = cadre.querySelector('.carton-titre');
+    if (titre) {
+      var taille = parseFloat(getComputedStyle(titre).fontSize), place = window.innerHeight * 0.94;
+      while (cadre.offsetHeight > place && taille > 20) {
+        taille *= 0.92;
+        titre.style.fontSize = taille + 'px';
+      }
+    }
+    xSouris = ySouris = null;
+    discret(true);
+    minuterie = setTimeout(function () { effacerTitre(false); }, reglage.titre * 1000);
+  }
+
   function placerTrait() {
     racine.style.setProperty('--partage', reglage.partage);
   }
@@ -433,6 +629,8 @@
   function quitter() {
     if (!avant) return;
     finSeance();
+    effacerTitre(true);
+    discret(false);
     if (change) { location.reload(); return; }   // partie changée sur place : la page entière, avec ses scripts
     racine.classList.remove('presentateur', 'presentateur-demi', 'presentateur-succinct');
     if (avant.theme === null) racine.removeAttribute('data-theme');
@@ -644,12 +842,39 @@
   });
   bouton(ligneRepere, '↺', 'Revenir au repère de −5 à 5 sur chaque axe', function () { changerRepere(REPERE); });
 
+  // titre vidéo (auteur du site) : bouton et durée, en secondes ; ligne cachée tant que l'empreinte
+  // n'est pas vérifiée (boutonTitre reste null pour tout autre navigateur : ni bouton ni touche T)
+  var boutonTitre = null, boutonTitreCree, toucheTitre;
+  var ligneTitre = ligne();
+  ligneTitre.hidden = true;
+  (function () {
+    boutonTitreCree = bouton(ligneTitre, 'Titre vidéo', 'Afficher le titre de la méthode en plein écran, '
+      + 'le temps de lancer l’enregistrement, puis l’effacer en fondu (T)', lancerTitre);
+    var etiquetteTitre = document.createElement('label');
+    var champTitre = document.createElement('input');
+    champTitre.type = 'number';
+    champTitre.className = 'borne';
+    champTitre.min = TITRE_MIN;
+    champTitre.max = TITRE_MAX;
+    champTitre.value = reglage.titre;
+    champTitre.title = 'Durée du titre à l’écran, en secondes';
+    champTitre.onchange = function () {
+      reglage.titre = borneTitre(champTitre.value);
+      champTitre.value = reglage.titre;
+      retenir();
+    };
+    etiquetteTitre.appendChild(champTitre);
+    etiquetteTitre.appendChild(document.createTextNode('s'));
+    ligneTitre.appendChild(etiquetteTitre);
+  })();
+
   // raccourcis clavier : liste repliée, ouverte par ⌨
   var aide = document.createElement('ul');
   aide.className = 'presentateur-aide';
   aide.hidden = true;
   [['P', 'entrer dans le mode présentateur ou le quitter'], ['M', 'afficher ou masquer ce menu']]
     .concat(pageExercices ? [] : [['← →', 'partie précédente, partie suivante']])
+    .concat([['T', 'titre vidéo, puis fondu']])
     .concat([['Échap', 'sortir du plein écran, puis du mode']])
     .forEach(function (r) {
       var li = document.createElement('li'), k = document.createElement('kbd');
@@ -657,8 +882,14 @@
       li.appendChild(k);
       li.appendChild(document.createTextNode(' ' + r[1]));
       aide.appendChild(li);
+      if (r[0] === 'T') { toucheTitre = li; li.hidden = true; }
     });
   menu.appendChild(aide);
+  auteur(function () {
+    ligneTitre.hidden = false;
+    toucheTitre.hidden = false;
+    boutonTitre = boutonTitreCree;
+  });
   var ligneFin = ligne();
   var clavier = bouton(ligneFin, '⌨', 'Raccourcis clavier', function () {
     aide.hidden = !aide.hidden;
@@ -713,7 +944,11 @@
       else { entrer(); noter('clavier'); }
     } else if (!avant) {
       return;
+    } else if (touche === 't' && boutonTitre) {
+      lancerTitre();
+      noter('clavier');
     } else if (touche === 'm') {
+      discret(false);
       boutons.classList.toggle('ouvert');
       noter('clavier');
     } else if ((touche === 'ArrowLeft' || touche === 'ArrowRight') && ligneParties) {
