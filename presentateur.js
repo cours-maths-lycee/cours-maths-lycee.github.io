@@ -324,7 +324,7 @@
   function dessinRepere(l, h) {
     var r = reglage.repere;
     var MARGE = 14, MARGE_HAUT = 48;
-    var gauche = r.xmin === 0 ? 46 : MARGE, bas = r.ymin === 0 ? 36 : MARGE;
+    var gauche = r.xmin === 0 ? 60 : MARGE, bas = r.ymin === 0 ? 46 : MARGE;
     // étendue en unités : la grille, la flèche (une demi-unité au-delà du maximum), l'axe
     // prolongé d'une demi-unité côté négatif, un peu d'air
     var ex = r.xmax - r.xmin + 0.5 + (r.xmin < 0 ? 0.5 : 0) + 0.2;
@@ -333,7 +333,10 @@
     var ox = cale(gauche + (l - gauche - MARGE - ex * u) / 2 + (0.1 + (r.xmin < 0 ? 0.5 : 0) - r.xmin) * u);
     var oy = cale(MARGE_HAUT + (h - MARGE_HAUT - bas - ey * u) / 2 + (0.1 + 0.5 + r.ymax) * u);
     var e = epaisseur(1), axe = epaisseur(2);
-    var f = Math.max(12, Math.min(24, Math.round(u * 0.3)));   // taille des nombres
+    // taille des nombres, lisibles du fond de la classe au vidéoprojecteur ; plafond : le plus
+    // long des nombres de l'axe des abscisses (« −15 » : 3 signes) tient dans un carreau
+    var signes = Math.max(String(r.xmin).length, String(r.xmax).length);
+    var f = Math.round(Math.min(30, Math.max(14, u * 0.36), u / (0.6 * signes)));
     var fleche = Math.max(6, Math.round(u * 0.14));
     var droite = (r.xmax + 0.5) * u, haut = (r.ymax + 0.5) * u;   // bouts des axes, depuis l'origine
     var gaucheAxe = (r.xmin < 0 ? r.xmin - 0.5 : 0) * u, basAxe = (r.ymin < 0 ? r.ymin - 0.5 : 0) * u;
@@ -341,7 +344,7 @@
 
     function texte(x, y, ancre, contenu, classe) {
       // fond blanc : un trait qui toucherait le nombre se lirait comme un signe moins
-      var large = contenu.length * f * 0.55, marge = f * 0.3;
+      var large = contenu.length * f * 0.6, marge = f * 0.25;
       var gauche = ancre === 'middle' ? x - large / 2 : ancre === 'end' ? x - large : x;
       textes += '<rect x="' + (gauche - marge) + '" y="' + (y - f * 0.85) + '" width="' + (large + 2 * marge)
         + '" height="' + f + '" fill="#fff"/>';
