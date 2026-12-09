@@ -38,6 +38,8 @@
    (15 s par défaut, retenue), le temps de lancer l'enregistrement et de se placer, puis
    s'efface en fondu ; un clic sur le carton l'efface tout de suite. Pendant et après, le menu
    et le pointeur sont invisibles, jusqu'au premier mouvement de la souris.
+   Carton de fin (barre d'espace ou bouton « Fin ») : « À toi de jouer ! », la correction sur le site,
+   la devise ; apparaît en fondu et reste jusqu'à un clic ou un nouvel appui sur Espace.
    Raccourcis clavier (hors champ de saisie) : P entre dans le mode ou le quitte, M affiche ou
    masque le menu, ← et → changent de partie (cours), T lance le titre vidéo ; la liste : bouton ⌨.
    Styles : tex2html.css (html.presentateur). Les boutons ne sont créés qu'ici :
@@ -596,7 +598,63 @@
     }
     xSouris = ySouris = null;
     discret(true);
+    dernierBloc = bloc;
     minuterie = setTimeout(function () { effacerTitre(false); }, reglage.titre * 1000);
+  }
+
+  /* Carton de fin (barre d'espace ou bouton « Fin ») : apparaît en fondu et reste jusqu'à un clic,
+     ou un nouvel appui sur Espace. Reprend la méthode du titre vidéo (sinon celle lue à l'écran),
+     et le texte que dit l'auteur en fin de capsule. Même animation que le titre. */
+  var dernierBloc = null;
+  function lancerFin() {
+    if (!avant || !boutonTitre) return;
+    if (carton && carton.classList.contains('fin')) { effacerTitre(false); return; }
+    noter('carton de fin');
+    effacerTitre(true);
+    carton = document.createElement('div');
+    carton.className = 'presentateur-carton fin';
+    var cadre = document.createElement('div');
+    cadre.className = 'carton-cadre';
+    function el(balise, classe, contenu) {
+      var e = document.createElement(balise);
+      e.className = classe;
+      if (typeof contenu === 'string') e.textContent = contenu;
+      else if (contenu) e.appendChild(contenu);
+      cadre.appendChild(e);
+      return e;
+    }
+    var marque = el('div', 'carton-marque');
+    marque.innerHTML = LOGO_ANIME;
+    marque.appendChild(document.createTextNode('Faire des maths'));
+    var bloc = dernierBloc && page.contains(dernierBloc) ? dernierBloc : blocLu();
+    var h3 = bloc && bloc.querySelector('h3');
+    if (h3) {
+      var reperes = el('p', 'carton-reperes');
+      var s = document.createElement('span');
+      s.className = 'pastille';
+      var parts = scinder(copieTitre(h3));
+      if (parts.numero) s.appendChild(document.createTextNode(parts.numero + ' · '));
+      s.appendChild(parts.titre);
+      reperes.appendChild(s);
+    }
+    el('p', 'carton-titre', 'À toi de jouer !');
+    el('p', 'carton-consigne', 'Fais ces exemples, puis vérifie la correction sur');
+    el('p', 'carton-site', 'faire-des-maths.fr');
+    el('div', 'carton-filet');
+    el('p', 'carton-devise', 'Bonne journée, le travail paie toujours !');
+    carton.appendChild(cadre);
+    carton.onclick = function () { effacerTitre(false); };
+    document.body.appendChild(carton);
+    var pastilleMethode = cadre.querySelector('.carton-reperes');
+    if (pastilleMethode) {   // titre de méthode long : réduit pour que le carton tienne
+      var taille = parseFloat(getComputedStyle(pastilleMethode.firstChild).fontSize);
+      while (cadre.offsetHeight > window.innerHeight * 0.94 && taille > 14) {
+        taille *= 0.92;
+        pastilleMethode.firstChild.style.fontSize = taille + 'px';
+      }
+    }
+    xSouris = ySouris = null;
+    discret(true);
   }
 
   function placerTrait() {
@@ -844,7 +902,7 @@
 
   // titre vidéo (auteur du site) : bouton et durée, en secondes ; ligne cachée tant que l'empreinte
   // n'est pas vérifiée (boutonTitre reste null pour tout autre navigateur : ni bouton ni touche T)
-  var boutonTitre = null, boutonTitreCree, toucheTitre;
+  var boutonTitre = null, boutonTitreCree, touchesTitre = [];
   var ligneTitre = ligne();
   ligneTitre.hidden = true;
   (function () {
@@ -866,6 +924,7 @@
     etiquetteTitre.appendChild(champTitre);
     etiquetteTitre.appendChild(document.createTextNode('s'));
     ligneTitre.appendChild(etiquetteTitre);
+    bouton(ligneTitre, 'Fin', 'Carton de fin : à toi de jouer, la correction sur le site (Espace)', lancerFin);
   })();
 
   // raccourcis clavier : liste repliée, ouverte par ⌨
@@ -874,7 +933,7 @@
   aide.hidden = true;
   [['P', 'entrer dans le mode présentateur ou le quitter'], ['M', 'afficher ou masquer ce menu']]
     .concat(pageExercices ? [] : [['← →', 'partie précédente, partie suivante']])
-    .concat([['T', 'titre vidéo, puis fondu']])
+    .concat([['T', 'titre vidéo, puis fondu'], ['Espace', 'carton de fin (encore : l’effacer)']])
     .concat([['Échap', 'sortir du plein écran, puis du mode']])
     .forEach(function (r) {
       var li = document.createElement('li'), k = document.createElement('kbd');
@@ -882,12 +941,12 @@
       li.appendChild(k);
       li.appendChild(document.createTextNode(' ' + r[1]));
       aide.appendChild(li);
-      if (r[0] === 'T') { toucheTitre = li; li.hidden = true; }
+      if (r[0] === 'T' || r[0] === 'Espace') { touchesTitre.push(li); li.hidden = true; }
     });
   menu.appendChild(aide);
   auteur(function () {
     ligneTitre.hidden = false;
-    toucheTitre.hidden = false;
+    touchesTitre.forEach(function (li) { li.hidden = false; });
     boutonTitre = boutonTitreCree;
   });
   var ligneFin = ligne();
@@ -944,6 +1003,9 @@
       else { entrer(); noter('clavier'); }
     } else if (!avant) {
       return;
+    } else if (touche === ' ' && boutonTitre) {
+      lancerFin();
+      noter('clavier');
     } else if (touche === 't' && boutonTitre) {
       lancerTitre();
       noter('clavier');
