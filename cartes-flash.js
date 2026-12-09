@@ -99,7 +99,12 @@
     ecrire('fdm-cartes-flash:niveau', n);
     var l = indices(n), garde = lire('fdm-cartes-flash:chapitre'), k = l[l.length - 1];
     l.forEach(function (i) { if (DONNEES.chapitres[i].page === garde) k = i; });
-    radios($('e-chapitres'), 'cf-e-chap', l.map(function (i) { return [i, DONNEES.chapitres[i].titre]; }), k, eChapitre);
+    var s = $('e-chapitres');   // menu déroulant des chapitres du niveau
+    s.innerHTML = l.map(function (i) {
+      return '<option value="' + i + '">' + esc(DONNEES.chapitres[i].titre) + '</option>';
+    }).join('');
+    if (k !== undefined) s.value = String(k);
+    s.onchange = function () { eChapitre(s.value); };
     if (k !== undefined) eChapitre(k);
   }
   if ($('e-niveaux')) {
