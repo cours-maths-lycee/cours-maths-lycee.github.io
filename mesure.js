@@ -17,6 +17,8 @@
      ouverture IA : page, ancre (methode-N, exercice-N), exo (identifiant), methode
      (identifiant stable « % methode: », dans une méthode du cours : classement des
      méthodes tous chapitres confondus)
+   - ouverture vidéo : page, ancre (methode-N), methode (capsule dépliée par le bouton
+     « Vidéo » du bandeau, envoyé par video.js)
    - exercice fait : page, ancre, exo (bouton marteau)
    - question IA : ia, page, ancre, exo, methode ; sur « Se tester » : exercice (n° du DS blanc)
    - DS blanc commencé : page ; bilan Se tester : page, questions (réussies/total),
