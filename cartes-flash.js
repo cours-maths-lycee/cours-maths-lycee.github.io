@@ -8,8 +8,11 @@
    Enseignant (tableau de bord à projeter) : le professeur choisit chapitre, parties, nombre
    de questions et temps ; le tableau de bord tire la série (cartes lues dans la page
    cartes.html du chapitre), la même pour toute la classe : genres par tiers, niveaux
-   progressifs (profil de cartes.js), parties mélangées, une part de hasard ; aperçu des
-   questions replié, « Autre tirage ». Le serveur (scripts/api/src/index.js, action=ouvrir) rend
+   progressifs selon la difficulté choisie (niveau visé par cinquième de la série : classique
+   1 1 2 3 4, plus facile 1 1 2 2 3, plus difficile 1 2 3 3 4, ou personnalisée ; choix gardé
+   dans ce navigateur), parties mélangées, une part de hasard ; aperçu des questions replié,
+   « Remplacer » sur chaque question (une autre carte, de préférence même genre et niveau visé ;
+   l'écartée ne revient pas avant un nouveau tirage), « Autre tirage ». Le serveur (scripts/api/src/index.js, action=ouvrir) rend
    un code public et un secret, gardé dans ce navigateur, qui seul permet de lire les
    résultats (?serie=CODE&secret=…, toutes les 4 secondes). Affichage, pensé pour
    tenir sur l'écran projeté : à gauche le code, élèves qui ont commencé, qui ont terminé
@@ -192,8 +195,39 @@
     return CARTES_PAGE[page];
   }
 
+  // ---------- difficulté : niveau visé (1 à 4) pour chaque cinquième de la série ----------
+  // (5 questions : un niveau par question ; 10 : chaque niveau deux fois) ; choix gardé dans ce navigateur
+  var PROFILS = {classique: [1, 1, 2, 3, 4], facile: [1, 1, 2, 2, 3], difficile: [1, 2, 3, 3, 4]};
+  var DIFF = lire('fdm-cartes-flash:difficulte') || {};
+  if (!PROFILS[DIFF.mode] && DIFF.mode !== 'perso') DIFF.mode = 'classique';
+  function persoValide(l) {
+    return Array.isArray(l) && l.length === 5 && l.every(function (x) { return x >= 1 && x <= 4 && x === Math.round(x); });
+  }
+  if (!persoValide(DIFF.perso)) DIFF.perso = [1, 1, 2, 3, 4];
+  function profilChoisi() { return DIFF.mode === 'perso' ? DIFF.perso : PROFILS[DIFF.mode]; }
+  function vise(i, n) { return profilChoisi()[Math.min(4, Math.floor(i * 5 / n))]; }
+  function majDifficulte() {
+    R.querySelectorAll('input[name="cf-d"]').forEach(function (x) { x.checked = x.value === DIFF.mode; });
+    $('perso').hidden = DIFF.mode !== 'perso';
+    $('perso').querySelectorAll('input').forEach(function (x, k) { x.value = DIFF.perso[k]; });
+    $('profil').textContent = 'Niveaux visés, de la première à la dernière question : ' + profilChoisi().join(' ') +
+      ' (1 : le plus simple, 4 : le plus difficile ; pour 10 questions, chaque niveau compte deux fois).';
+  }
+  R.querySelectorAll('input[name="cf-d"]').forEach(function (x) {
+    x.onchange = function () {
+      DIFF.mode = x.value; ecrire('fdm-cartes-flash:difficulte', DIFF); majDifficulte(); majApercu();
+    };
+  });
+  $('perso').oninput = function () {
+    var l = Array.prototype.map.call($('perso').querySelectorAll('input'), function (x) { return +x.value; });
+    if (!persoValide(l)) { $('profil').textContent = 'Chaque niveau est un nombre entier de 1 à 4.'; return; }
+    DIFF.perso = l; ecrire('fdm-cartes-flash:difficulte', DIFF);
+    $('profil').textContent = 'Niveaux visés, de la première à la dernière question : ' + l.join(' ') + '.';
+    majApercu();
+  };
+  majDifficulte();
+
   // ---------- tirage de la série commune (même esprit que cartes.js, sans historique) ----------
-  var PROFIL10 = [1, 1, 1, 2, 2, 2, 3, 3, 4, 4];
   function tirage(cartes, parties, n) {
     var pool = cartes.filter(function (c) { return parties.indexOf(c.p) >= 0; });
     n = Math.min(n, pool.length);
@@ -202,18 +236,49 @@
     for (var k = 0; k < n - 3 * Math.floor(n / 3); k++) q[o[(rang + k) % 3]]++;
     var prises = {}, parPartie = {}, serie = [];
     for (var i = 0; i < n; i++) {
-      var vise = PROFIL10[Math.min(9, Math.floor(i * 10 / n))], meilleure = null, mn = -1e9;
+      var v = vise(i, n), meilleure = null, mn = -1e9;
       pool.forEach(function (c) {
         if (prises[c.id]) return;
-        var x = -1.5 * Math.abs(c.n - vise) + (q[c.g] > 0 ? 3 : -3) - 1.2 * (parPartie[c.p] || 0) + Math.random() * 1.2;
+        var x = -1.5 * Math.abs(c.n - v) + (q[c.g] > 0 ? 3 : -3) - 1.2 * (parPartie[c.p] || 0) + Math.random() * 1.2;
         if (x > mn) { mn = x; meilleure = c; }
       });
       prises[meilleure.id] = 1; q[meilleure.g]--; parPartie[meilleure.p] = (parPartie[meilleure.p] || 0) + 1;
       serie.push(meilleure);
     }
-    return serie;
+    return {serie: serie, pool: pool};
   }
-  var TIRAGE = null;   // {page, parties, n, cartes: [...]}
+  var TIRAGE = null;   // {cle, cartes: [...], pool, ecartees: {id: 1}}
+  function ligneApercu(x, k) {
+    return '<li><span class="cf-etiquette">' + (GENRES[x.g] || '') + ' · partie ' + ROMAINS[x.p] + ' · niveau ' + x.n +
+      '</span> <button type="button" class="cf-mini" data-k="' + k + '">Remplacer</button>' +
+      '<div class="cf-q-texte">' + x.q + '</div></li>';
+  }
+  function afficherApercu() {
+    $('apercu').innerHTML = TIRAGE.cartes.map(ligneApercu).join('');
+  }
+  // « Remplacer » : une autre carte des mêmes parties, de préférence du même genre et du niveau visé à
+  // cette place ; la carte écartée ne revient pas avant un nouveau tirage
+  function remplacer(k) {
+    var T = TIRAGE, ancienne = T.cartes[k], v = vise(k, T.cartes.length), dans = {}, parPartie = {};
+    T.ecartees[ancienne.id] = 1;
+    T.cartes.forEach(function (c) { dans[c.id] = 1; parPartie[c.p] = (parPartie[c.p] || 0) + 1; });
+    var meilleure = null, mn = -1e9;
+    T.pool.forEach(function (c) {
+      if (dans[c.id] || T.ecartees[c.id]) return;
+      var x = -1.5 * Math.abs(c.n - v) + (c.g === ancienne.g ? 3 : 0) - 1.2 * (parPartie[c.p] || 0) + Math.random() * 1.2;
+      if (x > mn) { mn = x; meilleure = c; }
+    });
+    if (!meilleure) { $('apercu-msg').textContent = 'Plus d’autre carte dans ces parties : faire un autre tirage.'; return; }
+    T.cartes[k] = meilleure;
+    $('apercu-msg').textContent = '';
+    afficherApercu();
+    var b = $('apercu').querySelector('button[data-k="' + k + '"]');
+    if (b) b.focus();
+  }
+  $('apercu').onclick = function (e) {
+    var b = e.target.closest('button[data-k]');
+    if (b && TIRAGE) remplacer(+b.dataset.k);
+  };
   function majApercu() {
     var c = chapitre(), parties = partiesCochees(), n = +(choix('n') || 5), z = $('apercu');
     TIRAGE = null;
@@ -222,13 +287,10 @@
     $('apercu-msg').textContent = 'Tirage de la série…';
     chargerCartes(c.page).then(function (cartes) {
       if (cle !== chapitre().page + '|' + partiesCochees().join(',') + '|' + (+(choix('n') || 5))) return;   // réglages changés entre-temps
-      var serie = tirage(cartes, parties, n);
-      TIRAGE = {cle: cle, cartes: serie};
-      z.innerHTML = serie.map(function (x) {
-        return '<li><span class="cf-etiquette">' + (GENRES[x.g] || '') + ' · partie ' + ROMAINS[x.p] + ' · niveau ' + x.n +
-          '</span><div class="cf-q-texte">' + x.q + '</div></li>';
-      }).join('');
-      $('apercu-msg').textContent = serie.length < n ? 'Seulement ' + serie.length + ' cartes dans ces parties.' : '';
+      var t = tirage(cartes, parties, n);
+      TIRAGE = {cle: cle, cartes: t.serie, pool: t.pool, ecartees: {}};
+      afficherApercu();
+      $('apercu-msg').textContent = t.serie.length < n ? 'Seulement ' + t.serie.length + ' cartes dans ces parties.' : '';
     }).catch(function () { $('apercu-msg').textContent = 'Impossible de lire les cartes du chapitre.'; });
   }
   $('retirer').onclick = majApercu;
