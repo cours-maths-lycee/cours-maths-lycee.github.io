@@ -8,8 +8,9 @@
    Enseignant (tableau de bord à projeter) : le professeur choisit chapitre, parties, nombre
    de questions et temps ; le tableau de bord tire la série (cartes lues dans la page
    cartes.html du chapitre), la même pour toute la classe : genres par tiers, niveaux
-   progressifs selon la difficulté choisie (niveau visé par cinquième de la série : classique
-   1 1 2 3 4, plus facile 1 1 2 2 3, plus difficile 1 2 3 3 4, ou personnalisée ; choix gardé
+   progressifs selon la difficulté choisie, relative aux parties cochées (niveau visé par cinquième
+   de la série, plafonné au plus haut niveau de ces parties, places difficiles tirées d'abord ;
+   série rangée par niveau croissant : classique 1 1 2 3 4, plus facile 1 1 2 2 3, plus difficile 1 2 3 3 4, ou personnalisée ; choix gardé
    dans ce navigateur), parties mélangées, une part de hasard ; aperçu des questions replié,
    « Remplacer » sur chaque question (une autre carte, de préférence même genre et niveau visé ;
    l'écartée ne revient pas avant un nouveau tirage), « Autre tirage ». Le serveur (scripts/api/src/index.js, action=ouvrir) rend
@@ -228,23 +229,34 @@
   majDifficulte();
 
   // ---------- tirage de la série commune (même esprit que cartes.js, sans historique) ----------
+  // Niveau relatif aux parties cochées : le niveau visé est plafonné au plus haut niveau de ces
+  // parties (premières parties d'un chapitre : peu ou pas de niveau 4). Les places les plus
+  // difficiles sont tirées d'abord, quand tous les genres sont encore libres : elles prennent les
+  // cartes les plus difficiles, quel que soit leur genre. Série rangée ensuite par niveau croissant.
+  function plafond(pool) {
+    return pool.reduce(function (m, c) { return Math.max(m, c.n); }, 1);
+  }
+  function ecart(c, v, max) { return Math.abs(c.n - Math.min(v, max)); }
   function tirage(cartes, parties, n) {
-    var pool = cartes.filter(function (c) { return parties.indexOf(c.p) >= 0; });
+    var pool = cartes.filter(function (c) { return parties.indexOf(c.p) >= 0; }), max = plafond(pool);
     n = Math.min(n, pool.length);
     var o = ['cours', 'methode', 'exo'], q = {}, rang = Math.floor(Math.random() * 3);
     o.forEach(function (g) { q[g] = Math.floor(n / 3); });
     for (var k = 0; k < n - 3 * Math.floor(n / 3); k++) q[o[(rang + k) % 3]]++;
-    var prises = {}, parPartie = {}, serie = [];
-    for (var i = 0; i < n; i++) {
-      var v = vise(i, n), meilleure = null, mn = -1e9;
+    var prises = {}, parPartie = {}, serie = [], places = [];
+    for (var j = 0; j < n; j++) places.push(j);
+    places.sort(function (a, b) { return vise(b, n) - vise(a, n) || b - a; });   // la plus difficile d'abord
+    for (var t = 0; t < n; t++) {
+      var v = vise(places[t], n), meilleure = null, mn = -1e9;
       pool.forEach(function (c) {
         if (prises[c.id]) return;
-        var x = -1.5 * Math.abs(c.n - v) + (q[c.g] > 0 ? 3 : -3) - 1.2 * (parPartie[c.p] || 0) + Math.random() * 1.2;
+        var x = -3 * ecart(c, v, max) + (q[c.g] > 0 ? 3 : -3) - 1.2 * (parPartie[c.p] || 0) + Math.random() * 1.2;
         if (x > mn) { mn = x; meilleure = c; }
       });
       prises[meilleure.id] = 1; q[meilleure.g]--; parPartie[meilleure.p] = (parPartie[meilleure.p] || 0) + 1;
       serie.push(meilleure);
     }
+    serie.sort(function (a, b) { return a.n - b.n; });   // tri stable : ordre du tirage à niveau égal
     return {serie: serie, pool: pool};
   }
   var TIRAGE = null;   // {cle, cartes: [...], pool, ecartees: {id: 1}}
@@ -259,13 +271,13 @@
   // « Remplacer » : une autre carte des mêmes parties, de préférence du même genre et du niveau visé à
   // cette place ; la carte écartée ne revient pas avant un nouveau tirage
   function remplacer(k) {
-    var T = TIRAGE, ancienne = T.cartes[k], v = vise(k, T.cartes.length), dans = {}, parPartie = {};
+    var T = TIRAGE, ancienne = T.cartes[k], v = vise(k, T.cartes.length), max = plafond(T.pool), dans = {}, parPartie = {};
     T.ecartees[ancienne.id] = 1;
     T.cartes.forEach(function (c) { dans[c.id] = 1; parPartie[c.p] = (parPartie[c.p] || 0) + 1; });
     var meilleure = null, mn = -1e9;
     T.pool.forEach(function (c) {
       if (dans[c.id] || T.ecartees[c.id]) return;
-      var x = -1.5 * Math.abs(c.n - v) + (c.g === ancienne.g ? 3 : 0) - 1.2 * (parPartie[c.p] || 0) + Math.random() * 1.2;
+      var x = -3 * ecart(c, v, max) + (c.g === ancienne.g ? 3 : 0) - 1.2 * (parPartie[c.p] || 0) + Math.random() * 1.2;
       if (x > mn) { mn = x; meilleure = c; }
     });
     if (!meilleure) { $('apercu-msg').textContent = 'Plus d’autre carte dans ces parties : faire un autre tirage.'; return; }
