@@ -1,0 +1,724 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.0}
+\documentclass[a4paper,10pt]{article}
+\makeatletter
+\newif\iflycee@niveaux
+\lycee@niveauxtrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.6cm}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\footnotesize Page \thepage{} / \pageref{LastPage}}
+
+\newcommand{\titrefiche}[2]{%
+  \begin{center}
+    \Large\textbf{#1}\\[2pt]
+    \large\textbf{#2}\\[2pt]
+  \end{center}
+  \vspace{0.10cm}}
+
+\setlength{\columnseprule}{0.4pt}
+\setlength{\columnsep}{15pt}
+\renewcommand{\columnseprulecolor}{\color{black!45}}
+\setlength{\multicolsep}{2pt}
+
+\newcounter{partiefiche}
+\renewcommand{\thepartiefiche}{\Roman{partiefiche}}
+\newif\ifapresbandeau
+\newcommand{\lycee@bandeau}[1]{%
+  \par\penalty-600
+  \vspace{0.08cm}%
+  \noindent\colorbox{coulPart}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \color{white}\bfseries\raggedright\strut#1\strut}}%
+  \nopagebreak\par\nopagebreak
+  \vspace{0.06cm}\nopagebreak
+  \apresbandeautrue}
+\newcommand{\partiefiche}[1]{%
+  \refstepcounter{partiefiche}%
+  \lycee@bandeau{\signet{1}{\thepartiefiche{} --- #1}\thepartiefiche{} --- #1}}
+\newcommand{\partiefichesansnum}[1]{\lycee@bandeau{\signet{1}{#1}#1}}
+
+\newcounter{exo}
+\newlength{\espaceexo}\setlength{\espaceexo}{7pt}
+\newlength{\espacetitre}\setlength{\espacetitre}{2pt}
+\newcommand{\exo}[1][\relax]{%
+  \par
+  \ifapresbandeau\apresbandeaufalse\else\penalty-150\addvspace{\espaceexo}\fi
+  \refstepcounter{exo}%
+  \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+  \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+  \ifx\relax#1\relax\else\textbf{ : #1}\fi
+  \par\nopagebreak\vspace{\espacetitre}\nopagebreak
+  \ignorespaces}
+
+\setlist[enumerate]{nosep,leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[itemize]{nosep,leftmargin=*,topsep=2pt}
+\newcommand{\choix}[3]{\par\hspace*{1em}%
+  \makebox[0.3\linewidth][l]{a) #1}\makebox[0.3\linewidth][l]{b) #2}c) #3}
+\newcommand{\deux}[2]{\par\hspace*{0.6em}%
+  \makebox[0.48\linewidth][l]{#1}#2}
+\newcommand{\trois}[3]{\par\hspace*{0.6em}%
+  \makebox[0.32\linewidth][l]{#1}\makebox[0.32\linewidth][l]{#2}#3}
+
+  \renewcommand{\exo}[1][\relax]{%
+    \ifapresbandeau\apresbandeaufalse\else\par\penalty-150\fi
+    \refstepcounter{exo}%
+    \vspace{0.05cm}%
+    \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+    \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+    \ifx\relax#1\relax\else\textbf{ : #1}\fi%
+    \par\nopagebreak
+    \ignorespaces}
+  \newcommand{\rappel}[1]{%
+    \par\vspace{0.06cm}\nopagebreak
+    \noindent\fcolorbox{black!35}{black!5}{%
+      \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+        \small\textbf{Rappel.} #1}}%
+    \par\vspace{0.06cm}\nopagebreak}
+  \setlist[enumerate]{nosep,leftmargin=*}
+  \setlist[itemize]{nosep,leftmargin=*}
+  \setlength{\multicolsep}{3pt plus 1pt minus 1pt}
+  \setlength{\premulticols}{10pt}
+  \setlength{\postmulticols}{10pt}
+  \newlist{expr}{enumerate}{1}
+  \setlist[expr]{label={\Alph*\ $=$},nosep,leftmargin=*,itemsep=0pt}
+
+\renewenvironment{center}{\par\addvspace{3pt}\centering}{\par\addvspace{3pt}}
+\formulesserrees
+\AtBeginDocument{\formulesserrees}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\setlength{\parskip}{0pt}
+
+\RequirePackage{ragged2e}
+\setlength{\RaggedRightRightskip}{0pt plus 1fil}
+\AtBeginDocument{\RaggedRight\binoppenalty=10000 \relpenalty=10000 }
+\g@addto@macro\@parboxrestore{\RaggedRight}
+\makeatother
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.7cm,headheight=12pt}
+
+\newtcblisting{python}{%
+  listing only,enhanced,breakable,
+  colback=black!3,colframe=black!35,boxrule=0.5pt,arc=1pt,
+  left=6pt,right=6pt,top=2pt,bottom=2pt,
+  listing options={language=Python,basicstyle=\ttfamily\small,
+    keywordstyle=\color{coulMeth}\bfseries,columns=fullflexible,
+    keepspaces=true,showstringspaces=false,aboveskip=0pt,belowskip=0pt}}
+
+\begin{document}
+\titrefiche{Terminale maths complémentaires --- Suites}{Fiche d'exercices du chapitre}
+
+\begin{multicols}{2}
+
+\partiefiche{Suites arithmétiques et géométriques (rappels de 1\textsuperscript{re})}
+
+\exo[Reconnaître une suite arithmétique]
+Pour chacune des suites $(a_{n})$ à $(d_{n})$ ci-dessous, dire si elle est arithmétique ;
+si oui, donner son premier terme et sa raison.
+\begin{enumerate}[label=\alph*)]
+  \item $(a_{n})$ définie pour tout $n\in\N$ par $a_{n}=5n-4$.
+  \item $(b_{n})$ définie pour tout $n\in\N$ par $b_{n}=n^{2}+2$.
+  \item $(c_{n})$ définie par $c_{0}=3$ et, pour tout $n\in\N$, $c_{n+1}=2c_{n}-1$.
+  \item $(d_{n})$ définie pour tout $n\in\N$ par $d_{n}=(n+3)^{2}-n^{2}$.
+\end{enumerate}
+
+\exo[Reconnaître une suite géométrique]
+Pour chacune des suites $(a_{n})$ à $(d_{n})$ ci-dessous, dire si elle est géométrique ;
+si oui, donner son premier terme et sa raison.
+\begin{enumerate}[label=\alph*)]
+  \item $(a_{n})$ définie pour tout $n\in\N$ par $a_{n}=6^{n}$.
+  \item $(b_{n})$ définie pour tout $n\in\N$ par $b_{n}=n^{3}$.
+  \item $(c_{n})$ définie pour tout $n\in\N$ par $c_{n}=-3\times 2^{n+2}$.
+  \item $(d_{n})$ définie par $d_{0}=2$ et, pour tout $n\in\N$, $d_{n+1}=2d_{n}+4n$.
+\end{enumerate}
+
+\exo[Des chaudières au fioul remplacées]
+Une région compte $2{,}4$ millions de chaudières au fioul en janvier 2026. Chaque
+année, $6\,\%$ d'entre elles sont remplacées par des pompes à chaleur. Pour tout
+$n\in\N$, on note $u_{n}$ le nombre de chaudières au fioul, en million, en janvier
+$2026+n$ ; ainsi $u_{0}=2{,}4$.
+\begin{enumerate}
+  \item Calculer $u_{1}$.
+  \item Exprimer $u_{n+1}$ en fonction de $u_{n}$ ; en déduire la nature de la suite
+        $(u_{n})$, puis $u_{n}$ en fonction de $n$.
+  \item Combien la région comptera-t-elle de chaudières au fioul en janvier 2030 ?
+  \item On considère la fonction Python ci-dessous. Que représente la valeur qu'elle
+        renvoie ?
+\begin{python}
+def seuil():
+    n = 0
+    u = 2.4
+    while u >= 1.2:
+        n = n + 1
+        u = 0.94 * u
+    return n
+\end{python}
+  \item À l'aide de la calculatrice, déterminer cette valeur, puis l'année
+        correspondante.
+\end{enumerate}
+
+\partiefiche{Limite finie, suite convergente}
+
+\exo[Conjecturer une limite]
+Pour chacune des suites $(a_{n})$ à $(d_{n})$ définies pour tout $n\in\Ns$ ci-dessous,
+calculer les termes de rang $10$, $100$ et $1\,000$, puis conjecturer la limite.
+\begin{enumerate}[label=\alph*)]
+  \item $a_{n}=3-\dfrac{2}{n}$
+  \item $b_{n}=\dfrac{n+1}{n}$
+  \item $c_{n}=5+\dfrac{1}{n^{2}}$
+  \item $d_{n}=\dfrac{(-1)^{n}}{n}$
+\end{enumerate}
+
+\exo[Trouver un rang]
+\begin{enumerate}
+  \item Soit la suite $(u_{n})$ définie pour tout $n\in\Ns$ par $u_{n}=-\dfrac{4}{n}$.
+  \begin{enumerate}[label=\alph*)]
+    \item Conjecturer la limite de $(u_{n})$.
+    \item Déterminer à partir de quel rang tous les termes $u_{n}$ appartiennent à
+          l'intervalle $\intoo{-0{,}01}{0{,}01}$.
+  \end{enumerate}
+  \item Mêmes questions pour la suite $(v_{n})$ définie pour tout $n\in\Ns$ par
+        $v_{n}=5+\dfrac{2}{n}$, avec l'intervalle $\intoo{4{,}999}{5{,}001}$.
+\end{enumerate}
+
+\exo[Une écriture décimale]
+Soit la suite $(u_{n})$ définie pour tout $n\in\Ns$ par $u_{n}=2-\dfrac{1}{10^{n}}$.
+\begin{enumerate}
+  \item Écrire $u_{1}$, $u_{2}$ et $u_{3}$ sous forme décimale. Que remarque-t-on ?
+  \item Conjecturer la limite de $(u_{n})$.
+  \item Déterminer à partir de quel rang tous les termes $u_{n}$ appartiennent à
+        l'intervalle $\intoo{1{,}99999}{2{,}00001}$.
+\end{enumerate}
+
+\partiefiche{Limite infinie, suite divergente}
+
+\exo[Seuils par le calcul]
+Pour chacune des suites $(u_{n})$, $(v_{n})$, $(w_{n})$ définies pour tout $n\in\N$
+ci-dessous, déterminer le plus petit entier $n$ qui vérifie la condition indiquée.
+\begin{enumerate}[label=\alph*)]
+  \item $u_{n}=5n-12$ et $u_{n}\geq 1\,000$.
+  \item $v_{n}=n^{2}$ et $v_{n}\geq 10^{6}$.
+  \item $w_{n}=-3n+4$ et $w_{n}\leq -500$.
+\end{enumerate}
+
+\exo[Un seuil avec Python]
+Soit la suite $(u_{n})$ définie par $u_{0}=3$ et, pour tout $n\in\N$,
+$u_{n+1}=2u_{n}-1$. On admet qu'elle est croissante et tend vers $+\infty$.
+\begin{enumerate}
+  \item Calculer $u_{1}$, $u_{2}$ et $u_{3}$.
+  \item Recopier et compléter la fonction \texttt{seuil} pour qu'elle renvoie le plus
+        petit entier $n$ tel que $u_{n}\geq A$.
+\begin{python}
+def seuil(A):
+    n = 0
+    u = 3
+    while .......... :
+        n = n + 1
+        u = ..........
+    return n
+\end{python}
+  \item Quelle valeur renvoie \texttt{seuil(1000)} ?
+  \item On admet que, pour tout $n\in\N$, $u_{n}=2^{n+1}+1$. À l'aide de la
+        calculatrice, déterminer la valeur renvoyée par \texttt{seuil(10**6)}.
+\end{enumerate}
+
+\exo[Convergente, divergente, sans limite]
+Pour chacune des suites $(a_{n})$, $(b_{n})$, $(c_{n})$ définies pour tout $n\in\Ns$
+ci-dessous, calculer les cinq premiers termes, puis conjecturer si elle converge, si
+elle tend vers $+\infty$ ou $-\infty$, ou si elle n'a pas de limite.
+\begin{enumerate}[label=\alph*)]
+  \item $a_{n}=3\times(-1)^{n}+1$
+  \item $b_{n}=\dfrac{(-1)^{n}}{n^{2}}$
+  \item $c_{n}=n\times(-1)^{n}$
+\end{enumerate}
+
+\partiefiche{Limites usuelles et opérations sur les limites}
+
+\exo[Avec des sommes]
+Déterminer la limite de chacune des suites $(a_{n})$ à $(d_{n})$ définies pour tout
+$n\in\Ns$ par :
+\begin{enumerate}[label=\alph*)]
+  \item $a_{n}=n^{3}+\sqrt{n}$
+  \item $b_{n}=\dfrac{2}{n}-n^{2}$
+  \item $c_{n}=4+\dfrac{1}{n}+\dfrac{3}{n^{2}}$
+  \item $d_{n}=-5n^{2}+2-\dfrac{1}{n}$
+\end{enumerate}
+
+\exo[Avec des quotients]
+Déterminer la limite de chacune des suites $(a_{n})$ à $(e_{n})$ définies pour tout
+$n\in\Ns$ par :
+\begin{enumerate}[label=\alph*)]
+  \item $a_{n}=\dfrac{7}{n^{2}+3}$
+  \item $b_{n}=\dfrac{4+\frac{2}{n^{2}}}{\frac{3}{n}-2}$
+  \item $c_{n}=\dfrac{-2+\frac{5}{n}}{\frac{1}{n^{2}}}$
+  \item $d_{n}=\dfrac{5+\sqrt{n}}{1+\frac{3}{n}}$
+  \item $e_{n}=\dfrac{6}{-2-n}$
+\end{enumerate}
+
+\exo[Recycler des panneaux solaires]
+Un centre de recyclage de panneaux solaires a traité $500$~tonnes en 2026. Selon un
+modèle, il traitera $r_{n}=1\,000-\dfrac{500}{n+1}$ tonnes l'année $2026+n$, pour tout
+$n\in\N$.
+\begin{enumerate}
+  \item Calculer $r_{1}$ et $r_{4}$.
+  \item Déterminer la limite de la suite $(r_{n})$, puis l'interpréter.
+  \item Déterminer, par le calcul, à partir de quelle année le centre traitera plus de
+        $980$~tonnes.
+\end{enumerate}
+
+\partiefiche{Limites et comparaison}
+
+\exo[Par comparaison]
+Déterminer la limite de chacune des suites $(a_{n})$ à $(d_{n})$ définies pour tout
+$n\in\Ns$ par :
+\begin{enumerate}[label=\alph*)]
+  \item $a_{n}=n^{2}+3\times(-1)^{n}$
+  \item $b_{n}=-2n+(-1)^{n}$
+  \item $c_{n}=n+5\times(-1)^{n}$
+  \item $d_{n}=4\times(-1)^{n}-n^{2}$
+\end{enumerate}
+
+\exo[Par encadrement]
+Déterminer la limite de chacune des suites $(a_{n})$, $(b_{n})$, $(c_{n})$ définies pour
+tout $n\in\Ns$ par :
+\begin{enumerate}[label=\alph*)]
+  \item $a_{n}=\dfrac{3+2\times(-1)^{n}}{n}$
+  \item $b_{n}=4-\dfrac{(-1)^{n}}{\sqrt{n}}$
+  \item $c_{n}=5+\dfrac{4\times(-1)^{n}}{n+1}$
+\end{enumerate}
+
+\exo[Un compte d'épargne]
+Léa ouvre un compte d'épargne avec $2\,000$~€. Le compte rapporte $2\,\%$ par an et,
+à la fin de chaque année, Léa y ajoute $150$~€. On note $L_{n}$ la somme, en euro,
+sur le compte après $n$ années : $L_{0}=2\,000$ et, pour tout $n\in\N$,
+$L_{n+1}=1{,}02\,L_{n}+150$.
+\begin{enumerate}
+  \item Calculer $L_{1}$ et $L_{2}$.
+  \item On admet que, pour tout $n\in\N$, $L_{n}\geq 2\,000+150n$. Vérifier cette
+        inégalité pour $n=1$ et $n=2$.
+  \item En déduire la limite de la suite $(L_{n})$.
+  \item À l'aide de la calculatrice, déterminer après combien d'années la somme
+        dépassera $4\,000$~€.
+\end{enumerate}
+
+\partiefiche{Limite d'une suite géométrique}
+
+\exo[Limites de suites géométriques]
+Déterminer la limite de chacune des suites $(a_{n})$ à $(e_{n})$ définies pour tout
+$n\in\N$ par :
+\begin{enumerate}[label=\alph*)]
+  \item $a_{n}=4^{n}$
+  \item $b_{n}=(-0{,}3)^{n}$
+  \item $c_{n}=2\times 0{,}7^{n}+5$
+  \item $d_{n}=-3\times 1{,}1^{n}$
+  \item $e_{n}=\dfrac{4}{2^{n}}$
+\end{enumerate}
+
+\exo[Un traceur médical]
+En médecine nucléaire, on injecte à un patient $20$~mg d'un traceur radioactif qui
+permet de réaliser une image d'un organe. Chaque heure, la masse de traceur diminue de
+$11\,\%$. On note $m_{n}$ la masse, en mg, de traceur après $n$ heures : $m_{0}=20$.
+\begin{enumerate}
+  \item Exprimer $m_{n+1}$ en fonction de $m_{n}$, puis $m_{n}$ en fonction de $n$.
+  \item Déterminer la limite de la suite $(m_{n})$ et l'interpréter.
+  \item Recopier et compléter la fonction Python ci-dessous pour qu'elle renvoie le
+        nombre d'heures au bout duquel il reste moins de $1$~mg de traceur.
+\begin{python}
+def heures():
+    n = 0
+    m = 20
+    while .......... :
+        n = n + 1
+        m = ..........
+    return n
+\end{python}
+  \item À l'aide de la calculatrice, donner la valeur renvoyée.
+\end{enumerate}
+
+\exo[Deux évolutions en pourcentage]
+En 2026, une batterie de vélo électrique coûte $300$~€, et les vélos en libre-service
+d'une ville sont empruntés $40$~milliers de fois par mois. Chaque année, le prix de la
+batterie baisse de $8\,\%$, et le nombre d'emprunts augmente de $15\,\%$. Pour tout
+$n\in\N$, on note $p_{n}$ le prix, en euro, de la batterie et $E_{n}$ le nombre
+d'emprunts, en millier, l'année $2026+n$.
+\begin{enumerate}
+  \item Exprimer $p_{n}$ et $E_{n}$ en fonction de $n$.
+  \item Déterminer la limite de chacune des suites $(p_{n})$ et $(E_{n})$.
+  \item Le modèle de la suite $(E_{n})$ peut-il rester valable longtemps ?
+  \item À l'aide de la calculatrice, déterminer l'année à partir de laquelle la batterie
+        coûtera moins de $150$~€.
+\end{enumerate}
+
+\partiefiche{Sommes de termes (rappels de 1\textsuperscript{re}) et limite}
+
+\exo[Calculer des sommes]
+Calculer les sommes suivantes.
+\begin{enumerate}[label=\alph*)]
+  \item $S_{1}=1+2+3+\dots+50$
+  \item $S_{2}=3+5+7+\dots+101$
+  \item $S_{3}=1+2+2^{2}+\dots+2^{10}$
+  \item $S_{4}=1+\dfrac{1}{3}+\left(\dfrac{1}{3}\right)^{2}+\dots+\left(\dfrac{1}{3}\right)^{5}$
+\end{enumerate}
+
+\exo[Limites de sommes]
+Déterminer la limite de chacune des suites $(a_{n})$ à $(d_{n})$ définies pour tout
+$n\in\N$ par :
+\begin{enumerate}[label=\alph*)]
+  \item $a_{n}=1+\dfrac{1}{2}+\left(\dfrac{1}{2}\right)^{2}+\dots+\left(\dfrac{1}{2}\right)^{n}$
+  \item $b_{n}=1-\dfrac{1}{3}+\left(-\dfrac{1}{3}\right)^{2}+\dots+\left(-\dfrac{1}{3}\right)^{n}$
+  \item $c_{n}=5+5\times 0{,}2+5\times 0{,}2^{2}+\dots+5\times 0{,}2^{n}$
+  \item $d_{n}=1+2+2^{2}+\dots+2^{n}$
+\end{enumerate}
+
+\exo[Une montgolfière qui monte]
+Une montgolfière monte de $30$~m, puis, à chaque étape, elle monte de
+$80\,\%$ de la hauteur gagnée à l'étape précédente. On note $H_{n}$ son altitude, en
+mètre, après $n$ étapes : $H_{1}=30$ ; $H_{2}=30+24$…
+\begin{enumerate}
+  \item Calculer $H_{3}$.
+  \item Justifier que, pour tout $n\in\Ns$,
+        $H_{n}=30+30\times 0{,}8+\dots+30\times 0{,}8^{n-1}$, puis que
+        $H_{n}=150\left(1-0{,}8^{n}\right)$.
+  \item Déterminer la limite de la suite $(H_{n})$.
+  \item La montgolfière peut-elle dépasser $160$~m ? À l'aide de la calculatrice, déterminer à
+        partir de quelle étape elle dépasse $140$~m.
+\end{enumerate}
+
+\partiefiche{Suites arithmético-géométriques}
+
+\exo[Une suite arithmético-géométrique]
+Soit la suite $(u_{n})$ définie par $u_{0}=2$ et, pour tout $n\in\N$,
+$u_{n+1}=0{,}5\,u_{n}+4$.
+\begin{enumerate}
+  \item Déterminer le nombre réel $c$ tel que $c=0{,}5\,c+4$.
+  \item Soit la suite $(v_{n})$ définie pour tout $n\in\N$ par $v_{n}=u_{n}-c$.
+        Démontrer que $(v_{n})$ est géométrique ; préciser sa raison et son premier
+        terme.
+  \item Exprimer $u_{n}$ en fonction de $n$.
+  \item Déterminer la limite de la suite $(u_{n})$.
+\end{enumerate}
+
+\exo[Les adhérents d'une ressourcerie]
+Une ressourcerie, qui répare et revend des objets, compte $1\,500$ adhérents en 2026.
+Chaque année, $75\,\%$ des adhérents renouvellent leur adhésion et $500$ nouveaux
+adhérents s'inscrivent. On note $a_{n}$ le nombre d'adhérents l'année $2026+n$ :
+$a_{0}=1\,500$.
+\begin{enumerate}
+  \item Justifier que, pour tout $n\in\N$, $a_{n+1}=0{,}75\,a_{n}+500$.
+  \item Soit la suite $(b_{n})$ définie pour tout $n\in\N$ par $b_{n}=a_{n}-2\,000$.
+        Démontrer que $(b_{n})$ est géométrique.
+  \item Exprimer $a_{n}$ en fonction de $n$, puis déterminer la limite de $(a_{n})$ et
+        l'interpréter.
+  \item Recopier et compléter la fonction Python ci-dessous pour qu'elle renvoie la
+        première année où la ressourcerie compte plus de $1\,950$ adhérents, puis
+        donner la valeur renvoyée.
+\begin{python}
+def annee():
+    n = 0
+    a = 1500
+    while .......... :
+        n = n + 1
+        a = ..........
+    return 2026 + n
+\end{python}
+\end{enumerate}
+
+\exo[Une perfusion]
+À l'instant $t=0$, on injecte à un patient $12$~mL d'un médicament. Chaque heure,
+$25\,\%$ du médicament présent dans le sang est éliminé, et une machine injecte
+$1{,}5$~mL. On note $q_{n}$ la quantité, en mL, de médicament dans le sang après $n$
+heures : $q_{0}=12$.
+\begin{enumerate}
+  \item Justifier que, pour tout $n\in\N$, $q_{n+1}=0{,}75\,q_{n}+1{,}5$.
+  \item Soit la suite $(r_{n})$ définie pour tout $n\in\N$ par $r_{n}=q_{n}-6$.
+        Démontrer que $(r_{n})$ est géométrique, puis exprimer $q_{n}$ en fonction
+        de $n$.
+  \item Étudier le sens de variation de la suite $(q_{n})$.
+  \item Quelle quantité de médicament le sang contiendra-t-il quand elle sera
+        stabilisée ?
+\end{enumerate}
+
+\partiefiche{Suites définies par une fonction}
+
+\exo[Représenter une suite et conjecturer]
+Soit $f$ la fonction définie sur $\R$ par $f(x)=0{,}5x+3$ et la suite $(u_{n})$ définie
+par $u_{0}=0$ et, pour tout $n\in\N$, $u_{n+1}=f(u_{n})$.
+\begin{enumerate}
+  \item Calculer $u_{1}$, $u_{2}$ et $u_{3}$.
+  \item Donner la relation de récurrence de $(u_{n})$.
+  \item Dans un repère orthonormé, tracer la droite d'équation $y=x$ et la courbe de $f$,
+        puis placer $u_{0}$, $u_{1}$, $u_{2}$ et $u_{3}$ sur l'axe des abscisses.
+  \item Conjecturer le sens de variation de $(u_{n})$ et le nombre dont $u_{n}$ se
+        rapproche quand $n$ devient grand.
+  \item Reprendre les questions 3 et 4 avec la suite $(v_{n})$ définie par $v_{0}=10$
+        et, pour tout $n\in\N$, $v_{n+1}=f(v_{n})$.
+\end{enumerate}
+
+\exo[Explicite ou par récurrence]
+Soit $f$ la fonction définie sur $\R$ par $f(x)=x^{2}-4x+5$. Soit la suite $(u_{n})$
+définie pour tout $n\in\N$ par $u_{n}=f(n)$, et la suite $(v_{n})$ définie par
+$v_{0}=1$ et, pour tout $n\in\N$, $v_{n+1}=f(v_{n})$.
+\begin{enumerate}
+  \item Calculer $u_{0}$, $u_{1}$, $u_{2}$, $u_{3}$, puis $u_{10}$.
+  \item Calculer $v_{1}$, $v_{2}$, $v_{3}$ et $v_{4}$.
+  \item Peut-on calculer $v_{10}$ en remplaçant $n$ par $10$ dans une formule ?
+        Déterminer $v_{10}$.
+  \item Soit la suite $(w_{n})$ définie par $w_{0}=3$ et, pour tout $n\in\N$,
+        $w_{n+1}=f(w_{n})$. Calculer $w_{1}$, $w_{2}$ et $w_{3}$ : que remarque-t-on ?
+\end{enumerate}
+
+\exo[Lire une suite sur un graphique]
+Soit $f$ la fonction définie sur $\intfo{0}{+\infty}$ par $f(x)=\sqrt{2x+3}$. Sa courbe
+$\Cf$ et la droite d'équation $y=x$ sont tracées ci-dessous.
+\begin{center}
+\begin{tikzpicture}[x=0.75cm,y=0.75cm]
+  \repere{0}{0}{8}{5}
+  \gradx{1,2,3,4,5,6,7,8} \grady{1,2,3,4,5}
+  \draw[coulCourbeB,line width=0.8pt] (0,0)--(5,5) node[right,font=\footnotesize]{$y=x$};
+  \draw[coulCourbe,line width=1.1pt] plot[domain=0:8,samples=80] (\x,{sqrt(2*\x+3)});
+  \node[coulCourbe,font=\footnotesize] at (7.4,4.75) {$\Cf$};
+\end{tikzpicture}
+\end{center}
+Soit les suites $(u_{n})$ et $(v_{n})$ définies par $u_{0}=0$, $v_{0}=6$ et, pour tout
+$n\in\N$, $u_{n+1}=f(u_{n})$ et $v_{n+1}=f(v_{n})$.
+\begin{enumerate}
+  \item Calculer $u_{1}$ et $v_{1}$ (valeurs exactes, puis arrondies au centième).
+  \item Sur le graphique, placer $u_{0}$, $u_{1}$, $u_{2}$, $u_{3}$, puis $v_{0}$,
+        $v_{1}$, $v_{2}$, $v_{3}$ sur l'axe des abscisses.
+  \item Conjecturer le sens de variation de chaque suite et le nombre dont ses termes se
+        rapprochent.
+  \item Résoudre dans $\intfo{0}{+\infty}$ l'équation $f(x)=x$. Ce résultat
+        est-il cohérent avec la conjecture ?
+\end{enumerate}
+
+\partiefichesansnum{Problème}
+
+\exo[Des cigognes dans une réserve]
+En 2026, une réserve naturelle accueille $400$ cigognes. Pour prévoir leur nombre
+l'année $2026+n$, on compare deux modèles.
+\begin{enumerate}
+  \item \textbf{Modèle A :} le nombre de cigognes augmente de $5\,\%$ par an. On note
+        $a_{n}$ ce nombre ; ainsi $a_{0}=400$. Exprimer $a_{n}$ en fonction de $n$,
+        puis déterminer la limite de la suite $(a_{n})$. Pourquoi ce modèle ne peut-il
+        pas convenir à long terme ?
+  \item \textbf{Modèle B :} chaque année, $10\,\%$ des cigognes quittent la réserve et
+        $60$ jeunes cigognes y naissent. On note $b_{n}$ le nombre de cigognes ; ainsi
+        $b_{0}=400$ et, pour tout $n\in\N$, $b_{n+1}=0{,}9\,b_{n}+60$.
+  \begin{enumerate}[label=\alph*)]
+    \item Calculer $b_{1}$ et $b_{2}$.
+    \item Soit la suite $(v_{n})$ définie pour tout $n\in\N$ par $v_{n}=b_{n}-600$.
+          Démontrer que $(v_{n})$ est géométrique ; préciser sa raison et son premier
+          terme.
+    \item En déduire que, pour tout $n\in\N$, $b_{n}=600-200\times 0{,}9^{n}$.
+    \item Déterminer la limite de la suite $(b_{n})$ et l'interpréter.
+    \item Recopier et compléter la fonction Python ci-dessous pour qu'elle renvoie la
+          première année où la réserve compte plus de $580$ cigognes, puis donner la
+          valeur renvoyée à l'aide de la calculatrice.
+  \end{enumerate}
+\end{enumerate}
+\begin{python}
+def annee():
+    n = 0
+    b = 400
+    while .......... :
+        n = n + 1
+        b = ..........
+    return 2026 + n
+\end{python}
+
+\end{multicols}
+
+\end{document}

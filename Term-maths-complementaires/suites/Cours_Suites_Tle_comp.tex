@@ -1,0 +1,1354 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.0}
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\ifeleve
+\elevefalse
+
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\newcommand{\res}[1]{#1}
+\geometry{top=2cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage{tkz-tab}
+
+\newcounter{partiecours}
+\renewcommand{\thepartiecours}{\Roman{partiecours}}
+\newcommand{\partiecours}[1]{%
+  \refstepcounter{partiecours}%
+  \Needspace*{8\baselineskip}%
+  \bigskip
+  \noindent\begin{tcolorbox}[enhanced,colback=coulPart,colframe=coulPart,
+      boxrule=0pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+      before skip=6pt,after skip=10pt]
+    \color{white}\bfseries\large \thepartiecours{} --- #1%
+    \signet[partie-\arabic{partiecours}]{1}{\thepartiecours{} --- #1}
+  \end{tcolorbox}%
+  \addcontentsline{toc}{section}{\thepartiecours{} --- #1}%
+}
+
+\newtcolorbox{boitecours}[3][]{%
+  enhanced,breakable,
+  colback=white,colframe=#2,coltitle=white,
+  fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=#2,arc=2pt,boxrule=0pt},
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  title={#3},#1}
+
+\newcounter{methode}
+\newenvironment{definitionbox}[1][Définition]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulDef}{#1}}{\end{boitecours}}
+\newenvironment{proprietebox}[1][Propriété]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulProp}{#1}}{\end{boitecours}}
+\newenvironment{methodebox}[1][Méthode]{\stepcounter{methode}%
+  \begin{boitecours}[phantom={\signet[methode-\arabic{methode}]{2}{#1}}]{coulMeth}{#1}}%
+  {\end{boitecours}}
+
+\newcommand{\etape}[1]{\par\smallskip\textbf{\color{coulMeth}#1}\par\nobreak\smallskip}
+\newcommand{\enonce}[1]{\emph{#1}\par\smallskip}
+\newcommand{\reponse}[1]{\par\smallskip
+  {\footnotesize\itshape\color{black!55}Réponses : #1}}
+\newcommand{\demo}[1]{\textbf{\color{coulMeth}Démonstration.} #1}
+\newcommand{\afaire}[1]{%
+  \par\smallskip
+  \noindent{\small\color{coulExo}$\blacktriangleright$\ \textbf{À faire :}
+    fiche d'exercices du chapitre, #1.}\par\smallskip}
+
+\newenvironment{calculs}{\setlength{\jot}{5pt}\@fleqntrue\@mathmargin\retraitcalculs
+  \setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}%
+  \setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}%
+  \csname alignat*\endcsname{2}}%
+  {\csname endalignat*\endcsname}
+\newcommand{\rem}[1]{\text{\small\itshape\color{black!60}#1}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.57\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.40\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\calc}[1]{\par\smallskip\textbf{\color{coulExo}#1}\par\nobreak}
+
+\newtcolorbox{remarquebox}[1][Remarque]{%
+  enhanced,breakable,colback=white,colframe=coulRem,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulRem}#1}\par\smallskip}}
+
+\newtcolorbox{demobox}[1][Démonstration]{%
+  enhanced,breakable,colback=white,colframe=coulProp,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulProp}#1}\par\smallskip}}
+
+\newtcolorbox{exemplebox}[1][Exemple]{%
+  enhanced,breakable,colback=white,colframe=coulEx,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulEx}#1}\par\smallskip}}
+
+\pgfplotsset{
+  repere/.style={
+    axis lines=middle,
+    axis line style={-{Stealth[length=2.4mm]},thick},
+    every axis x label/.style={at={(ticklabel* cs:1.0)},anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1.0)},anchor=south},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    major grid style={grille},
+    minor tick num=0,
+    tick align=inside,
+    clip mode=individual,
+  },
+}
+\tikzset{
+  courbe/.style={coulCourbe,line width=1.1pt,smooth},
+  courbeB/.style={coulCourbeB,line width=1.1pt,smooth},
+  courbeC/.style={coulCourbeC,line width=1.1pt,smooth},
+}
+
+\newlist{etapes}{enumerate}{1}
+\setlist[etapes]{label=\textbf{\arabic*.},leftmargin=*,itemsep=1pt,topsep=2pt}
+
+\newlist{expressions}{enumerate}{1}
+\setlist[expressions]{label={\Alph*\ $=$},leftmargin=*,itemsep=3pt,topsep=3pt}
+
+\newcounter{exo}
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\newtcolorbox{exercice}[1][]{%
+  enhanced,breakable,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt},
+  phantom={\signet{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+  \newenvironment{correction}{\par}{\par}
+  \newcommand{\autableau}{}
+  \newcommand{\etapeexemples}{\etape{Exemples corrigés}}
+  \newcommand{\etapetableau}[1]{\etape{#1}}
+  \newenvironment{exempletableau}[1][Exemple]%
+    {\begin{exemplebox}[#1]}{\end{exemplebox}}
+
+\RequirePackage{comment}
+\excludecomment{correctionavj}
+
+\newcommand{\coursEntete}{}
+\newcommand{\coursNiveau}{}
+\newcommand{\coursTitre}{}
+\newcommand{\coursSurTitre}{}
+\newcommand{\coursSousTitre}{}
+
+\newcommand{\enteteCours}[1]{\renewcommand{\coursEntete}{#1}}
+\newcommand{\chapitrecours}[2]{\enteteCours{Chapitre #1 --- #2}}
+\newcommand{\niveaucours}[1]{\renewcommand{\coursNiveau}{#1}}
+\newcommand{\titrecours}[3][]{%
+  \renewcommand{\coursTitre}{#2}%
+  \renewcommand{\coursSurTitre}{#1}%
+  \renewcommand{\coursSousTitre}{#3}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{coulPart}\textbf{\coursEntete}}
+\fancyhead[R]{\footnotesize\color{coulPart}\textbf{\coursNiveau}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}
+
+\setlength{\parskip}{2pt}
+
+\newcommand{\lycee@mentioneleve}{\\[2pt]{\small\itshape Version élève}}
+\AtBeginDocument{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.72\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.6pt,arc=3pt,halign=center,top=10pt,bottom=10pt]
+      \hyphenpenalty=10000\exhyphenpenalty=10000
+      \ifx\coursSurTitre\empty
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[4pt]
+      \else
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[3pt]
+        {\Large\bfseries\color{coulPart} \coursSurTitre}\\[5pt]
+      \fi
+      {\normalsize \coursSousTitre}%
+      
+    \end{tcolorbox}
+  \end{center}%
+}
+
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+
+\usetikzlibrary{decorations.text}
+\definecolor{lycee@metal}{HTML}{1F4E79}
+\definecolor{lycee@manche}{HTML}{8A5A2B}
+\definecolor{lycee@etincelle}{HTML}{F28C28}
+\newcommand{\lycee@pluriel}[2]{#1 #2\ifnum#1>1 s\fi}
+\newcommand{\lycee@sceau}{%
+  \edef\lycee@bas{\lycee@pluriel{\lyceerelectures}{relecture} et
+    \lycee@pluriel{\lyceerodages}{rodage}}%
+  \begin{tikzpicture}[line join=round]
+    \fill[coulPart!10,draw=coulPart,line width=.8pt] (0:2.2)
+      \foreach \i in {1,...,71}{ -- (\i*5:{isodd(\i)?2.1:2.2}) } -- cycle;
+    \draw[coulPart,line width=1.2pt] (0,0) circle (1.93);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.85);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.2);
+    \path[decorate,decoration={text along path,text align=center,
+        text={|\fontsize{9.5}{11}\selectfont\bfseries\color{coulPart}|TEST{\'E} AVEC MES {\'E}L{\`E}VES}}]
+      (180:1.45) arc (180:0:1.45);
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8.5}{10}\noexpand\selectfont\noexpand\color{coulPart}|\lycee@bas}}]
+      (195:1.68) arc (195:345:1.68);
+    \begin{scope}[x=.25mm,y=-.25mm]
+      \begin{scope}[shift={(-32,-40)}]%
+        \fill[lycee@metal] (23,31) rectangle (41,49);
+        \draw[lycee@etincelle,line width=.5pt,line cap=round]
+          (20,30)--(15,27) (19,34)--(14,35) (44,30)--(49,27) (45,34)--(50,35);
+        \fill[lycee@manche,rounded corners=.3mm] (38,24.6) rectangle (60,27.6);
+        \fill[lycee@metal,rounded corners=.4mm] (25,20) rectangle (39,31);
+        \fill[lycee@etincelle,rounded corners=.2mm] (25,20) rectangle (28,31);
+      \end{scope}
+    \end{scope}
+    \ifdefined\lyceesceauplusieurs\def\lycee@annee{Ann{\'e}es~:}\else
+      \def\lycee@annee{Ann{\'e}e}\fi
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8}{10}\noexpand\selectfont\noexpand\color{coulPart}|%
+          \unexpanded\expandafter{\lycee@annee} \unexpanded\expandafter{\lyceesceauannees}}}]
+      (95:1.08) arc (95:445:1.08);
+  \end{tikzpicture}}
+\AtEndDocument{\ifdefined\lyceesceauannees
+  \par\besoinplace{5cm}\vspace{1.5em}%
+  \begin{center}\lycee@sceau\end{center}\fi}
+\makeatother
+
+\chapitrecours{1}{Suites}
+\niveaucours{T\textsuperscript{le} maths complémentaires}
+\titrecours{SUITES}{Cours --- Terminale maths complémentaires}
+
+\begin{document}
+
+\newtcblisting{python}{%
+  listing only,enhanced,breakable,
+  colback=black!3,colframe=black!35,boxrule=0.5pt,arc=1pt,
+  left=6pt,right=6pt,top=2pt,bottom=2pt,
+  listing options={language=Python,basicstyle=\ttfamily\small,
+    keywordstyle=\color{coulMeth}\bfseries,columns=fullflexible,
+    keepspaces=true,showstringspaces=false,aboveskip=0pt,belowskip=0pt}}
+
+\begin{remarquebox}[Durée du chapitre]
+À titre indicatif, ce chapitre est prévu pour un volume de $9$~h d'enseignement, une
+heure par partie. Une partie importante des exercices est à faire en autonomie.
+\end{remarquebox}
+
+\partiecours{Suites arithmétiques et géométriques (rappels de 1\textsuperscript{re})}
+
+\begin{definitionbox}[Rappel 1 --- Suite arithmétique, suite géométrique]
+Revenons sur les suites arithmétiques et géométriques étudiées en 1\textsuperscript{re}.
+
+\smallskip
+\textbf{Les suites arithmétiques :}\\
+Exemple de suite arithmétique : $u_{0}=3$ et, pour tout $n\in\N$, $u_{n+1}=u_{n}+5$.\\
+Alors $u_{1}=3+5=8$, puis $u_{2}=8+5=13$…\\
+La suite \og avance de $5$ en $5$\fg{}, et on a $u_{n}=3+5n$.
+\begin{itemize}
+  \item $(u_{n})$ est \textbf{arithmétique} s'il existe un nombre réel $r$ (la
+        \textbf{raison}) tel que, pour tout $n\in\N$, $u_{n+1}=u_{n}+r$. Cette relation
+        est la \textbf{relation de récurrence} : elle fait passer d'un terme au suivant,
+        de $u_{n}$ à $u_{n+1}$.
+  \item Pour tout $n\in\N$, on a $u_{n}=u_{0}+n\,r$, et plus généralement
+        $u_{n}=u_{p}+(n-p)\,r$. C'est le \textbf{terme général} : il donne $u_{n}$
+        directement, en remplaçant $n$ par sa valeur.
+  \item Pour montrer que $(u_{n})$ est arithmétique, on calcule $u_{n+1}-u_{n}$ : si on
+        trouve un nombre constant (qui ne dépend pas de $n$), elle est arithmétique.
+\end{itemize}
+
+\medskip
+\textbf{Les suites géométriques :}\\
+Exemple de suite géométrique : $v_{0}=2$ et, pour tout $n\in\N$, $v_{n+1}=3\,v_{n}$.\\
+Alors $v_{1}=3\times 2=6$, puis $v_{2}=3\times 6=18$…\\
+Chaque terme est \og multiplié par $3$\fg{}, et on a $v_{n}=2\times 3^{n}$.
+\begin{itemize}
+  \item $(v_{n})$ est \textbf{géométrique} s'il existe un nombre réel $q$ (la
+        \textbf{raison}) tel que, pour tout $n\in\N$, $v_{n+1}=q\times v_{n}$ : c'est sa
+        \textbf{relation de récurrence}.
+  \item Pour tout $n\in\N$, on a $v_{n}=v_{0}\times q^{n}$, et plus généralement
+        $v_{n}=v_{p}\times q^{\,n-p}$ : c'est le \textbf{terme général}.
+  \item Pour montrer que $(v_{n})$ est géométrique, on écrit $v_{n+1}$ sous la forme
+        $q\times v_{n}$, avec $q$ constant (ou, si les termes ne sont pas nuls, on calcule
+        $\frac{v_{n+1}}{v_{n}}$ et on trouve un nombre constant).
+\end{itemize}
+
+\medskip
+Pour montrer qu'une suite \textbf{n'est pas} arithmétique (ou géométrique), un
+\textbf{contre-exemple} suffit : deux écarts (ou deux quotients) différents entre des
+termes qui se suivent.
+\end{definitionbox}
+
+\begin{methodebox}[Méthode 1 --- Montrer qu'une suite est (ou n'est pas) arithmétique ou géométrique]
+\etapeexemples
+Pour chacune des suites $(u_{n})$, $(v_{n})$, $(w_{n})$ ci-dessous, dire si elle est
+arithmétique, géométrique, ou ni l'une ni l'autre.
+\begin{questions}[label=\alph*)]
+  \item $(u_{n})$ définie pour tout $n\in\N$ par $u_{n}=4n-7$.
+  \item $(v_{n})$ définie pour tout $n\in\N$ par $v_{n}=5\times 3^{n+1}$.
+  \item $(w_{n})$ définie par $w_{0}=1$ et, pour tout $n\in\N$,
+        $w_{n+1}=2w_{n}+3$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+u_{0} &= 4\times 0-7 = -7 &\qquad& \rem{les premiers termes, pour se faire une idée}\\
+u_{1} &= 4\times 1-7 = -3 &&\\
+u_{2} &= 4\times 2-7 = 1 &&
+\end{calculs}
+\explique{$u_{1}-u_{0}=4$ et $u_{2}-u_{1}=4$ : la suite semble arithmétique de raison
+$4$.}{une conjecture}
+\explique{On le démontre pour tout $n\in\N$ :}{}
+\begin{calculs}
+u_{n+1}-u_{n} &= 4(n+1)-7-(4n-7) &\qquad& \rem{on calcule l'écart entre deux termes}\\
+u_{n+1}-u_{n} &= 4n+4-7-4n+7 &&\\
+u_{n+1}-u_{n} &= 4 &&
+\end{calculs}
+\explique{Pour tout $n\in\N$, on a $u_{n+1}=u_{n}+4$ : \res{$(u_{n})$ est
+arithmétique de raison $4$}, de premier terme $u_{0}=-7$.}{l'écart ne dépend pas de $n$}
+\cas{b)}
+\begin{calculs}
+v_{0} &= 5\times 3^{1} = 15 &\qquad& \rem{les premiers termes}\\
+v_{1} &= 5\times 3^{2} = 45 &&\\
+v_{2} &= 5\times 3^{3} = 135 &&
+\end{calculs}
+\explique{$\frac{v_{1}}{v_{0}}=3$ et $\frac{v_{2}}{v_{1}}=3$ : la suite semble géométrique
+de raison $3$.}{une conjecture}
+\explique{On le démontre pour tout $n\in\N$ :}{}
+\begin{calculs}
+v_{n+1} &= 5\times 3^{n+2} &\qquad& \rem{on remplace $n$ par $n+1$}\\
+v_{n+1} &= 3\times 5\times 3^{n+1} &\qquad& \rem{$3^{n+2}=3\times 3^{n+1}$}\\
+v_{n+1} &= 3\,v_{n} &&
+\end{calculs}
+\explique{\res{$(v_{n})$ est géométrique de raison $3$}, de premier terme
+$v_{0}=15$.}{forme $v_{n+1}=q\times v_{n}$}
+\cas{c)}
+\begin{calculs}
+w_{0} &= 1 &&\\
+w_{1} &= 2\times 1+3 = 5 &\qquad& \rem{la relation avec $n=0$}\\
+w_{2} &= 2\times 5+3 = 13 &\qquad& \rem{puis avec $n=1$}
+\end{calculs}
+\explique{$w_{1}-w_{0}=4$ et $w_{2}-w_{1}=8$ : les écarts diffèrent.}{contre-exemple}
+\explique{$\frac{w_{1}}{w_{0}}=5$ et $\frac{w_{2}}{w_{1}}=\frac{13}{5}$ : les quotients
+diffèrent.}{contre-exemple}
+\explique{\res{$(w_{n})$ n'est ni arithmétique ni géométrique.}}{}
+\end{correction}
+
+\etape{À vous de jouer}
+Pour chacune des suites $(a_{n})$, $(b_{n})$, $(c_{n})$ ci-dessous, dire si elle est
+arithmétique, géométrique, ou ni l'une ni l'autre.
+\begin{questions}[label=\alph*)]
+  \item $(a_{n})$ définie pour tout $n\in\N$ par $a_{n}=-3n+8$.
+  \item $(b_{n})$ définie pour tout $n\in\N$ par $b_{n}=2\times 5^{n+1}$.
+  \item $(c_{n})$ définie par $c_{0}=2$ et, pour tout $n\in\N$,
+        $c_{n+1}=3c_{n}-1$.
+\end{questions}
+\reponse{a) Arithmétique de raison $-3$.\; b) Géométrique de raison $5$.\; c) Ni l'une
+ni l'autre ($c_{1}=5$ et $c_{2}=14$).}
+\end{methodebox}
+
+\begin{methodebox}[Méthode 2 --- Modéliser une situation par une suite arithmétique ou géométrique]
+\etapeexemples
+Une association de covoiturage compte $400$ membres en 2026. On compare deux modèles
+pour l'année $2026+n$ : selon le modèle A, elle gagne $30$ membres par an ($a_{n}$
+membres) ; selon le modèle B, le nombre de membres augmente de $6\,\%$ par an ($b_{n}$
+membres). Ainsi $a_{0}=b_{0}=400$.
+\begin{questions}[label=\alph*)]
+  \item Exprimer $a_{n+1}$ en fonction de $a_{n}$, et $b_{n+1}$ en fonction de $b_{n}$ ;
+        en déduire la nature de chaque suite.
+  \item Exprimer $a_{n}$ et $b_{n}$ en fonction de $n$.
+  \item Selon chaque modèle, combien l'association aura-t-elle de membres en 2036 ?
+\end{questions}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+a_{n+1} &= a_{n}+30 &\qquad& \rem{on ajoute $30$ chaque année}\\
+b_{n+1} &= 1{,}06\,b_{n} &\qquad& \rem{augmenter de $6\,\%$, c'est multiplier par $1{,}06$}
+\end{calculs}
+\explique{\res{$(a_{n})$ est arithmétique de raison $30$} et \res{$(b_{n})$ est géométrique
+de raison $1{,}06$}, de premier terme $400$.}{}
+\cas{b)}
+\begin{calculs}
+a_{n} &= a_{0}+n\,r = \res{400+30n} &\qquad& \rem{rappel 1}\\
+b_{n} &= b_{0}\times q^{n} = \res{400\times 1{,}06^{n}} &\qquad& \rem{rappel 1}
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+a_{10} &= 400+30\times 10 = 700 &\qquad& \rem{2036, c'est $n=10$}\\
+b_{10} &= 400\times 1{,}06^{10} &&\\
+b_{10} &\approx 716{,}3 &\qquad& \rem{à la calculatrice}
+\end{calculs}
+\explique{En 2036 : \res{$700$ membres} selon le modèle A, environ \res{$716$ membres} selon
+le modèle B.}{on arrondit à l'unité}
+\end{correction}
+
+\etape{À vous de jouer}
+Une médiathèque a prêté $2\,000$ livres numériques en 2026. On compare deux modèles pour
+l'année $2026+n$ : selon le modèle A, les prêts augmentent de $150$ par an ($a_{n}$
+prêts) ; selon le modèle B, ils augmentent de $5\,\%$ par an ($b_{n}$ prêts). Ainsi
+$a_{0}=b_{0}=2\,000$.
+\begin{questions}[label=\alph*)]
+  \item Exprimer $a_{n+1}$ en fonction de $a_{n}$, et $b_{n+1}$ en fonction de $b_{n}$ ;
+        en déduire la nature de chaque suite.
+  \item Exprimer $a_{n}$ et $b_{n}$ en fonction de $n$.
+  \item Selon chaque modèle, combien de livres numériques seront prêtés en 2036 ?
+\end{questions}
+\reponse{a) Arithmétique de raison $150$ ; géométrique de raison $1{,}05$.\;
+b)~$a_{n}=2\,000+150n$ et $b_{n}=2\,000\times 1{,}05^{n}$.\; c)~$3\,500$ et environ
+$3\,258$.}
+\end{methodebox}
+
+\afaire{exercices 1 à 3}
+
+\partiecours{Limite finie, suite convergente}
+
+En 1\textsuperscript{re}, on a observé, sur des tableaux de valeurs et des graphiques,
+qu'une suite peut « se rapprocher » d'un nombre. On donne ici un nom à cette idée : la \textbf{limite} d'une suite décrit
+ce que deviennent ses termes $u_{n}$ quand $n$ devient de plus en plus grand.
+
+\smallskip
+Exemple : soit la suite $(u_{n})$ définie pour tout $n\in\Ns$ par $u_{n}=2+\frac{1}{n}$.
+On a $u_{1}=3$ ; $u_{10}=2{,}1$ ; $u_{100}=2{,}01$ et $u_{1\,000}=2{,}001$. L'écriture
+décimale de $u_{n}$ commence par $2{,}00\ldots0$ avec de plus en plus de zéros : les termes
+finissent par être aussi proches de $2$ qu'on le veut. On dit que $(u_{n})$
+\textbf{converge vers $2$}.
+
+\begin{definitionbox}[Définition 1 --- Suite convergente]
+\begin{minipage}[c]{0.55\linewidth}\raggedright
+\textbf{Intuitivement :} la suite $(u_{n})$ converge vers le nombre réel $\ell$ si ses termes
+finissent par rester aussi près de $\ell$ qu'on le veut.
+
+\smallskip
+Autrement dit, tout intervalle ouvert contenant $\ell$, aussi petit soit-il, contient
+tous les termes $u_{n}$ à partir d'un certain rang. On dit que $(u_{n})$
+\textbf{converge} vers $\ell$, qu'elle est \textbf{convergente}, et on note
+$\lim\limits_{n\to+\infty}u_{n}=\ell$.
+
+\smallskip
+Si elle existe, la limite est unique.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.42\linewidth}\centering
+\begin{tikzpicture}[x=0.4cm,y=0.75cm]
+  \fill[red!12] (0,1.65) rectangle (12.5,2.35);
+  \draw[-{Stealth[length=2mm]},thick] (0,0)--(13,0) node[below left]{$n$};
+  \draw[-{Stealth[length=2mm]},thick] (0,0)--(0,3.6) node[below left]{$u_{n}$};
+  \draw[dashed,black!60] (0,2)--(12.5,2) node[right,font=\footnotesize]{$\ell$};
+  \draw[dotted,black!60] (4,0)--(4,3.4);
+  \draw (4,0.07)--(4,-0.07) node[below,font=\footnotesize]{$N$};
+  \foreach \n in {1,...,12} {%
+    \pgfmathsetmacro\yy{2+2*cos(180*\n)*0.6^\n}
+    \path[coulCourbe] (\n,\yy) node[croix]{};}
+\end{tikzpicture}
+
+{\footnotesize À partir du rang $N$, tous les termes sont dans la bande rouge, aussi
+étroite soit-elle.}
+\end{minipage}
+\end{definitionbox}
+
+\begin{methodebox}[Méthode 3 --- Conjecturer une limite et trouver un rang]
+\etapeexemples
+Soit la suite $(u_{n})$ définie pour tout $n\in\Ns$ par $u_{n}=2+\frac{5}{n}$.
+\begin{questions}[label=\alph*)]
+  \item Calculer $u_{1}$ ; $u_{10}$ ; $u_{100}$ et $u_{1\,000}$, puis conjecturer la limite
+        de $(u_{n})$.
+  \item Déterminer à partir de quel rang tous les termes $u_{n}$ appartiennent à
+        l'intervalle $\intoo{1{,}99}{2{,}01}$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+u_{1} &= 2+5 = 7 &\qquad& \rem{on remplace $n$ par $1$}\\
+u_{10} &= 2+0{,}5 = 2{,}5 &&\\
+u_{100} &= 2+0{,}05 = 2{,}05 &&\\
+u_{1\,000} &= 2+0{,}005 = 2{,}005 &&
+\end{calculs}
+\explique{Les termes se rapprochent de $2$ : on conjecture que
+\res{$\lim\limits_{n\to+\infty}u_{n}=2$}.}{une conjecture, pas une preuve}
+\cas{b)}
+\explique{Soit $n\in\Ns$. On a $\frac{5}{n}>0$, donc $u_{n}>2$ : tous les termes sont
+au-dessus de $1{,}99$.}{il reste à rester sous $2{,}01$}
+\begin{calculs}
+u_{n} &< 2{,}01 &\qquad& \rem{la condition cherchée}\\
+2+\frac{5}{n} &< 2{,}01 &\qquad& \rem{on remplace $u_{n}$}\\
+\iff \frac{5}{n} &< 0{,}01 &\qquad& \rem{on retire $2$}\\
+\iff 5 &< 0{,}01\,n &\qquad& \rem{on multiplie par $n>0$}\\
+\iff n &> 500 &\qquad& \rem{on divise par $0{,}01$}
+\end{calculs}
+\explique{\res{À partir du rang $501$}, tous les termes $u_{n}$ appartiennent à
+l'intervalle $\intoo{1{,}99}{2{,}01}$.}{avec un intervalle plus étroit, on trouverait un
+rang plus grand}
+\end{correction}
+
+\etape{À vous de jouer}
+Soit la suite $(v_{n})$ définie pour tout $n\in\Ns$ par $v_{n}=4-\frac{3}{n}$.
+\begin{questions}[label=\alph*)]
+  \item Calculer $v_{1}$ ; $v_{10}$ ; $v_{100}$ et $v_{1\,000}$, puis conjecturer la limite
+        de $(v_{n})$.
+  \item Déterminer à partir de quel rang tous les termes $v_{n}$ appartiennent à
+        l'intervalle $\intoo{3{,}99}{4{,}01}$.
+\end{questions}
+\reponse{a) $1$ ; $3{,}7$ ; $3{,}97$ et $3{,}997$ ; limite $4$.\; b)~À partir du rang $301$.}
+\end{methodebox}
+
+\afaire{exercices 4 à 6}
+
+\partiecours{Limite infinie, suite divergente}
+
+\begin{definitionbox}[Définition 2 --- Limite infinie]
+\begin{minipage}[c]{0.55\linewidth}\raggedright
+\textbf{Intuitivement :} la suite $(u_{n})$ tend vers $+\infty$ si ses termes finissent par
+dépasser n'importe quel seuil, aussi grand soit-il, et ne plus redescendre en dessous.
+
+\smallskip
+On dit que $(u_{n})$ \textbf{tend vers $+\infty$} et on note
+$\lim\limits_{n\to+\infty}u_{n}=+\infty$.
+
+\smallskip
+De même, $(u_{n})$ tend vers $-\infty$ si ses termes finissent par passer sous
+n'importe quel seuil, aussi bas soit-il, et ne plus remonter au-dessus.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.42\linewidth}\centering
+\begin{tikzpicture}[x=0.42cm,y=0.17cm]
+  \fill[red!12] (0,10) rectangle (10.5,22);
+  \draw[-{Stealth[length=2mm]},thick] (0,0)--(11,0) node[below left]{$n$};
+  \draw[-{Stealth[length=2mm]},thick] (0,0)--(0,23) node[below left]{$u_{n}$};
+  \draw[dashed,black!60] (0,10)--(10.5,10);
+  \node[left,font=\footnotesize] at (0,10) {$A$};
+  \draw[dotted,black!60] (7,0)--(7,22);
+  \draw (7,0.4)--(7,-0.4) node[below,font=\footnotesize]{$N$};
+  \foreach \n in {0,...,9} {%
+    \pgfmathsetmacro\yy{\n*\n/4}
+    \path[coulCourbe] (\n,\yy) node[croix]{};}
+\end{tikzpicture}
+
+{\footnotesize À partir du rang $N$, tous les termes dépassent $A$, aussi grand
+soit-il.}
+\end{minipage}
+\end{definitionbox}
+
+\begin{definitionbox}[Définition 3 --- Suite divergente]
+Une suite qui n'est pas convergente est dite \textbf{divergente}. Elle peut tendre vers
+$+\infty$ ou vers $-\infty$, ou n'avoir aucune limite : la suite $(w_{n})$ définie pour
+tout $n\in\N$ par $w_{n}=(-1)^{n}$ vaut alternativement $1$ et $-1$ ; elle ne se
+rapproche d'aucun nombre et ne dépasse aucun seuil : elle diverge sans limite.
+\end{definitionbox}
+
+Une suite qui tend vers $+\infty$ dépasse donc tout seuil $A$ : chercher le premier rang
+où cela arrive est un \textbf{problème de seuil}. On le résout par le calcul quand
+l'inéquation est simple, sinon avec une boucle « tant que » (vue en 1\textsuperscript{re}).
+
+\begin{methodebox}[Méthode 4 --- Résoudre un problème de seuil]
+\etapeexemples
+\begin{questions}[label=\alph*)]
+  \item Soit la suite $(u_{n})$ définie pour tout $n\in\N$ par $u_{n}=4n-3$. Déterminer le
+        plus petit entier $n$ tel que $u_{n}\geq 10\,000$.
+  \item Soit la suite $(v_{n})$ définie par $v_{0}=1$ et, pour tout $n\in\N$,
+        $v_{n+1}=2v_{n}+1$ ; on admet qu'elle est croissante et tend vers $+\infty$.
+        Compléter la fonction \texttt{seuil} pour qu'elle renvoie le plus petit entier $n$
+        tel que $v_{n}\geq A$, puis donner la valeur renvoyée par \texttt{seuil(1000)}.
+\end{questions}
+\begin{python}
+def seuil(A):
+    n = 0
+    v = 1
+    while .......... :
+        n = n + 1
+        v = ..........
+    return n
+\end{python}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+4n-3 &\geq 10\,000 &\qquad& \rem{l'inéquation à résoudre}\\
+\iff 4n &\geq 10\,003 &\qquad& \rem{on ajoute $3$}\\
+\iff n &\geq 2\,500{,}75 &\qquad& \rem{on divise par $4>0$}
+\end{calculs}
+\explique{$n$ est un entier : le plus petit qui convient est \res{$n=2\,501$}.}{$2\,500$
+ne convient pas}
+\cas{b)}\par\nopagebreak
+\begin{minipage}[t]{0.42\linewidth}\vspace{0pt}
+\begin{python}
+def seuil(A):
+    n = 0
+    v = 1
+    while v < A :
+        n = n + 1
+        v = 2*v + 1
+    return n
+\end{python}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.54\linewidth}\vspace{0pt}\raggedright
+{\small\itshape\color{black!60}tant que le seuil n'est pas atteint ($v<A$), on passe au
+rang suivant et on calcule le terme suivant ; la boucle s'arrête au premier rang où
+$v_{n}\geq A$}
+\end{minipage}
+\begin{calculs}
+v_{8} &= 511 &\qquad& \rem{$1$ ; $3$ ; $7$ ; $15$ ; $31$ ; $63$ ; $127$ ; $255$ ; $511$}\\
+v_{9} &= 2\times 511+1 = 1\,023 &\qquad& \rem{premier terme au-delà de $1\,000$}
+\end{calculs}
+\explique{\texttt{seuil(1000)} renvoie \res{$9$}.}{$v_{8}<1\,000\leq v_{9}$}
+\end{correction}
+
+\etape{À vous de jouer}
+\begin{questions}[label=\alph*)]
+  \item Soit la suite $(a_{n})$ définie pour tout $n\in\N$ par $a_{n}=3n+7$. Déterminer le
+        plus petit entier $n$ tel que $a_{n}\geq 5\,000$.
+  \item Soit la suite $(b_{n})$ définie par $b_{0}=2$ et, pour tout $n\in\N$,
+        $b_{n+1}=3b_{n}-1$ ; on admet qu'elle est croissante et tend vers $+\infty$.
+        Écrire une fonction \texttt{seuil} qui renvoie le plus petit entier $n$ tel que
+        $b_{n}\geq A$, puis donner la valeur renvoyée par \texttt{seuil(1000)}.
+\end{questions}
+\reponse{a) $n=1\,665$.\; b)~\texttt{while b < A}, \texttt{b = 3*b - 1} ; \texttt{seuil(1000)}
+renvoie $6$.}
+\end{methodebox}
+
+\afaire{exercices 7 à 9}
+
+\partiecours{Limites usuelles et opérations sur les limites}
+
+\begin{proprietebox}[Propriété 1 --- Limites usuelles]
+Pour tout entier $k\geq 1$ :
+\begin{center}
+$\lim\limits_{n\to+\infty}n^{k}=+\infty$ \qquad
+$\lim\limits_{n\to+\infty}\sqrt{n}=+\infty$ \qquad
+$\lim\limits_{n\to+\infty}\dfrac{1}{n^{k}}=0$ \qquad
+$\lim\limits_{n\to+\infty}\dfrac{1}{\sqrt{n}}=0$
+\end{center}
+En particulier, $n$ et $n^{2}$ tendent vers $+\infty$ ; $\frac{1}{n}$ et $\frac{1}{n^{2}}$
+tendent vers $0$. Une suite constante égale à $c$ converge vers $c$.
+\end{proprietebox}
+
+Pour une suite construite à partir de ces suites usuelles (somme, produit, quotient), on
+lit sa limite dans les tableaux ci-dessous ; $\ell$ et $\ell'$ sont des nombres réels,
+« $\infty$ » désigne $+\infty$ ou $-\infty$, et le signe du résultat suit la règle des
+signes. Les cases « F.I. » sont des \textbf{formes indéterminées} : les tableaux ne
+permettent pas de conclure ; il faut alors transformer l'écriture de la suite, ce
+que les exercices guideront s'il le faut.
+
+\begin{proprietebox}[Propriété 2 --- Opérations sur les limites]
+\textbf{Somme}
+
+\smallskip
+\begin{center}
+{\renewcommand{\arraystretch}{1.8}\setlength{\tabcolsep}{7pt}%
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+$\lim u_{n}$ & $\ell$ & $\ell$ & $\ell$ & $+\infty$ & $-\infty$ & $+\infty$\\ \hline
+$\lim v_{n}$ & $\ell'$ & $+\infty$ & $-\infty$ & $+\infty$ & $-\infty$ & $-\infty$\\ \hline
+$\lim (u_{n}+v_{n})$ & $\ell+\ell'$ & $+\infty$ & $-\infty$ & $+\infty$ & $-\infty$ &
+\textbf{F.I.}\\ \hline
+\end{tabular}}
+\end{center}
+
+\textbf{Produit}
+
+\smallskip
+\begin{center}
+{\renewcommand{\arraystretch}{1.8}\setlength{\tabcolsep}{7pt}%
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$\lim u_{n}$ & $\ell$ & $\ell\neq 0$ & $\infty$ & $0$\\ \hline
+$\lim v_{n}$ & $\ell'$ & $\infty$ & $\infty$ & $\infty$\\ \hline
+$\lim (u_{n}\times v_{n})$ & $\ell\times\ell'$ & $\infty$ & $\infty$ & \textbf{F.I.}\\ \hline
+\end{tabular}}
+\end{center}
+
+\textbf{Quotient}
+
+\smallskip
+\begin{center}
+{\renewcommand{\arraystretch}{2.4}\setlength{\tabcolsep}{6pt}%
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+$\lim u_{n}$ & $\ell$ & $\ell$ & $\ell\neq 0$ ou $\infty$ & $\infty$ & $\infty$ & $0$\\ \hline
+$\lim v_{n}$ & $\ell'\neq 0$ & $\infty$ & $0$, $v_{n}$ de signe constant & $\ell'$ & $\infty$ & $0$\\ \hline
+$\lim \dfrac{u_{n}}{v_{n}}$ & $\dfrac{\ell}{\ell'}$ & $0$ & $\infty$ & $\infty$ &
+\textbf{F.I.} & \textbf{F.I.}\\ \hline
+\end{tabular}}
+\end{center}
+
+\textbf{En mots :} un nombre divisé par « très grand » devient « très petit » ; un nombre
+non nul divisé par « très proche de zéro » devient « très grand ».
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 5 --- Calculer une limite par opérations]
+\etapeexemples
+Déterminer la limite de chacune des suites $(u_{n})$, $(v_{n})$, $(w_{n})$ définies pour
+tout $n\in\Ns$ par :
+\begin{center}
+a)~$u_{n}=n^{2}+3\sqrt{n}-1$ \qquad
+b)~$v_{n}=\left(2+\dfrac{1}{n}\right)\left(5-n^{2}\right)$ \qquad
+c)~$w_{n}=\dfrac{-3}{n^{2}+1}$
+\end{center}
+\begin{correction}
+\cas{a)}
+\explique{$\lim\limits_{n\to+\infty}\sqrt{n}=+\infty$, donc
+$\lim\limits_{n\to+\infty}3\sqrt{n}=+\infty$.}{produit par $3>0$}
+\explique{$\lim\limits_{n\to+\infty}n^{2}=+\infty$, donc par somme,
+\res{$\lim\limits_{n\to+\infty}u_{n}=+\infty$}.}{$+\infty+\infty-1$}
+\cas{b)}
+\explique{$\lim\limits_{n\to+\infty}\frac{1}{n}=0$, donc par somme,
+$\lim\limits_{n\to+\infty}\left(2+\frac{1}{n}\right)=2$.}{}
+\explique{$\lim\limits_{n\to+\infty}n^{2}=+\infty$, donc par somme,
+$\lim\limits_{n\to+\infty}\left(5-n^{2}\right)=-\infty$.}{}
+\explique{Par produit, \res{$\lim\limits_{n\to+\infty}v_{n}=-\infty$}.}{$2\times(-\infty)$ :
+règle des signes}
+\cas{c)}
+\explique{$\lim\limits_{n\to+\infty}n^{2}=+\infty$, donc par somme,
+$\lim\limits_{n\to+\infty}\left(n^{2}+1\right)=+\infty$.}{}
+\explique{Par quotient, \res{$\lim\limits_{n\to+\infty}w_{n}=0$}.}{$-3$ divisé par
+« très grand »}
+\end{correction}
+
+\etape{À vous de jouer}
+Déterminer la limite de chacune des suites $(a_{n})$, $(b_{n})$, $(c_{n})$ définies pour
+tout $n\geq 3$ par :
+\begin{center}
+a)~$a_{n}=2n+\sqrt{n}-4$ \qquad
+b)~$b_{n}=\left(3-\dfrac{1}{n^{2}}\right)\left(n+4\right)$ \qquad
+c)~$c_{n}=\dfrac{5}{2-n}$
+\end{center}
+\reponse{a) $+\infty$.\; b)~$+\infty$.\; c)~$0$.}
+\end{methodebox}
+
+\afaire{exercices 10 à 12}
+
+\partiecours{Limites et comparaison}
+
+La limite d'une suite comme $n^{2}-3\times(-1)^{n}$ ne se lit pas dans les tableaux :
+$(-1)^{n}$ vaut alternativement $1$ et $-1$ et n'a pas de limite. Mais $(-1)^{n}$ reste
+entre $-1$ et $1$ : on compare la suite à une suite plus simple.
+
+\begin{proprietebox}[Théorème 1 --- Théorèmes de comparaison (admis)]
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+Soit $(u_{n})$ et $(v_{n})$ deux suites telles que, à partir d'un certain rang,
+$u_{n}\leq v_{n}$.
+\begin{itemize}
+  \item Si $\lim\limits_{n\to+\infty}u_{n}=+\infty$, alors
+        $\lim\limits_{n\to+\infty}v_{n}=+\infty$ : $(u_{n})$ « pousse » $(v_{n})$ vers
+        le haut.
+  \item Si $\lim\limits_{n\to+\infty}v_{n}=-\infty$, alors
+        $\lim\limits_{n\to+\infty}u_{n}=-\infty$ : $(v_{n})$ « pousse » $(u_{n})$ vers
+        le bas.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.4cm,y=0.45cm]
+  \draw[-{Stealth[length=2mm]},thick] (0,0)--(12,0) node[below left]{$n$};
+  \draw[-{Stealth[length=2mm]},thick] (0,0)--(0,7.5);
+  \foreach \n in {0,...,11} {%
+    \pgfmathsetmacro\yy{0.5*\n}
+    \pgfmathsetmacro\zz{0.5*\n+1+0.6*cos(180*\n)}
+    \path[coulCourbe] (\n,\yy) node[croix]{};
+    \path[coulCourbeB] (\n,\zz) node[croixdroite]{};}
+  \node[coulCourbe,font=\footnotesize] at (10,3.8) {$u_{n}$};
+  \node[coulCourbeB,font=\footnotesize] at (8.2,6.9) {$v_{n}$};
+\end{tikzpicture}
+\end{minipage}
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 6 --- Démontrer une limite infinie par comparaison]
+\etapeexemples
+Déterminer la limite de chacune des suites $(u_{n})$ et $(v_{n})$ définies pour tout
+$n\in\N$ par :
+\begin{center}
+a)~$u_{n}=n^{2}-3\times(-1)^{n}$ \qquad b)~$v_{n}=-n+(-1)^{n}$
+\end{center}
+\begin{correction}
+\cas{a)}
+\explique{Soit $n\in\N$.}{}
+\begin{calculs}
+(-1)^{n} &\leq 1 &\qquad& \rem{$(-1)^{n}$ vaut $1$ ou $-1$}\\
+\iff -3\times(-1)^{n} &\geq -3 &\qquad& \rem{on multiplie par $-3<0$ : l'ordre change}\\
+\iff n^{2}-3\times(-1)^{n} &\geq n^{2}-3 &\qquad& \rem{on ajoute $n^{2}$}\\
+u_{n} &\geq n^{2}-3 &\qquad& \rem{on reconnaît $u_{n}$}
+\end{calculs}
+\explique{$\lim\limits_{n\to+\infty}\left(n^{2}-3\right)=+\infty$, donc par comparaison,
+\res{$\lim\limits_{n\to+\infty}u_{n}=+\infty$}.}{$(u_{n})$ est au-dessus d'une suite qui
+tend vers $+\infty$}
+\cas{b)}
+\explique{Soit $n\in\N$.}{}
+\begin{calculs}
+(-1)^{n} &\leq 1 &\qquad& \rem{$(-1)^{n}$ vaut $1$ ou $-1$}\\
+\iff -n+(-1)^{n} &\leq -n+1 &\qquad& \rem{on ajoute $-n$}\\
+v_{n} &\leq -n+1 &\qquad& \rem{on reconnaît $v_{n}$}
+\end{calculs}
+\explique{$\lim\limits_{n\to+\infty}(-n+1)=-\infty$, donc par comparaison,
+\res{$\lim\limits_{n\to+\infty}v_{n}=-\infty$}.}{$(v_{n})$ est en dessous d'une suite
+qui tend vers $-\infty$}
+\end{correction}
+
+\etape{À vous de jouer}
+Déterminer la limite de chacune des suites $(a_{n})$ et $(b_{n})$ définies pour tout
+$n\in\N$ par :
+\begin{center}
+a)~$a_{n}=3n+2\times(-1)^{n}$ \qquad b)~$b_{n}=5-n^{2}+(-1)^{n}$
+\end{center}
+\reponse{a) $a_{n}\geq 3n-2$ : $+\infty$.\; b)~$b_{n}\leq 6-n^{2}$ : $-\infty$.}
+\end{methodebox}
+
+Pour une limite finie, une seule suite ne suffit pas : il faut « coincer » la suite entre
+deux suites qui ont la même limite.
+
+\begin{proprietebox}[Théorème 2 --- Théorème des gendarmes (admis)]
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+Soit $(u_{n})$, $(v_{n})$ et $(w_{n})$ trois suites telles que, à partir d'un certain rang,
+$u_{n}\leq v_{n}\leq w_{n}$. Si $(u_{n})$ et $(w_{n})$ convergent vers le même nombre réel
+$\ell$, alors $(v_{n})$ converge aussi vers $\ell$.
+
+\smallskip
+Les deux « gendarmes » $(u_{n})$ et $(w_{n})$ se resserrent autour de $\ell$ et emmènent
+$(v_{n})$ avec eux.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.42cm,y=0.85cm]
+  \draw[-{Stealth[length=2mm]},thick] (0,0)--(12,0) node[below left]{$n$};
+  \draw[-{Stealth[length=2mm]},thick] (0,0)--(0,4.6);
+  \draw[dashed,black!60] (0,2)--(11.5,2) node[right,font=\footnotesize]{$\ell$};
+  \foreach \n in {0,...,11} {%
+    \pgfmathsetmacro\aa{2-2/(\n+1)}
+    \pgfmathsetmacro\bb{2+2/(\n+1)}
+    \pgfmathsetmacro\cc{2+1.5*cos(180*\n)/(\n+1)}
+    \path[coulCourbeB] (\n,\aa) node[croixdroite]{} (\n,\bb) node[croixdroite]{};
+    \path[coulCourbe] (\n,\cc) node[croix]{};}
+\end{tikzpicture}
+\end{minipage}
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 7 --- Démontrer une limite finie par encadrement]
+\etapeexemples
+Soit la suite $(u_{n})$ définie pour tout $n\in\Ns$ par $u_{n}=3+\dfrac{2\times(-1)^{n}}{n}$.
+Déterminer sa limite.
+\begin{correction}
+\cas{Résolution}\par\nopagebreak
+\explique{Soit $n\in\Ns$.}{}
+\begin{calculs}
+-1 &\leq (-1)^{n}\leq 1 &\qquad& \rem{$(-1)^{n}$ vaut $1$ ou $-1$}\\
+\iff -2 &\leq 2\times(-1)^{n}\leq 2 &\qquad& \rem{on multiplie par $2>0$}\\
+\iff -\frac{2}{n} &\leq \frac{2\times(-1)^{n}}{n}\leq \frac{2}{n} &\qquad& \rem{on divise par $n>0$}\\
+\iff 3-\frac{2}{n} &\leq 3+\frac{2\times(-1)^{n}}{n}\leq 3+\frac{2}{n} &\qquad& \rem{on ajoute $3$}\\
+3-\frac{2}{n} &\leq u_{n}\leq 3+\frac{2}{n} &\qquad& \rem{on reconnaît $u_{n}$}
+\end{calculs}
+\explique{$\lim\limits_{n\to+\infty}\frac{2}{n}=0$, donc par somme, les suites
+$\left(3-\frac{2}{n}\right)$ et $\left(3+\frac{2}{n}\right)$ convergent vers $3$.}{les deux
+gendarmes ont la même limite}
+\explique{D'après le théorème des gendarmes, \res{$\lim\limits_{n\to+\infty}u_{n}=3$}.}{}
+\end{correction}
+
+\etape{À vous de jouer}
+Soit la suite $(v_{n})$ définie pour tout $n\in\Ns$ par $v_{n}=1-\dfrac{(-1)^{n}}{n^{2}}$.
+Déterminer sa limite.
+\reponse{$1-\frac{1}{n^{2}}\leq v_{n}\leq 1+\frac{1}{n^{2}}$ ; limite $1$.}
+\end{methodebox}
+
+\afaire{exercices 13 à 15}
+
+\partiecours{Limite d'une suite géométrique}
+
+Rappel de 1\textsuperscript{re} : une suite géométrique de raison $q$ et de premier terme
+$u_{0}$ a pour terme général $u_{n}=u_{0}\times q^{n}$. Sa limite dépend donc de celle de
+$q^{n}$ : multiplier sans fin par $2$ fait « exploser » les termes, multiplier sans fin
+par $0{,}5$ les « écrase » vers $0$.
+
+\begin{proprietebox}[Propriété 3 --- Limite de $q^{n}$ (admise)]
+Soit $q$ un nombre réel.
+\begin{center}
+{\renewcommand{\arraystretch}{1.8}\setlength{\tabcolsep}{8pt}%
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$q$ & $q\leq -1$ & $-1<q<1$ & $q=1$ & $q>1$\\ \hline
+$\lim\limits_{n\to+\infty}q^{n}$ & pas de limite & $0$ & $1$ & $+\infty$\\ \hline
+\end{tabular}}
+\end{center}
+Exemples : $\lim\limits_{n\to+\infty}3^{n}=+\infty$ ; $\lim\limits_{n\to+\infty}0{,}9^{n}=0$ ;
+$\lim\limits_{n\to+\infty}(-0{,}5)^{n}=0$ ; la suite $\left((-2)^{n}\right)$ prend des
+valeurs alternativement positives et négatives de plus en plus grandes : elle n'a pas de
+limite.
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 8 --- Déterminer la limite d'une suite géométrique]
+\etapeexemples
+Déterminer la limite de chacune des suites $(u_{n})$, $(v_{n})$, $(w_{n})$ définies pour
+tout $n\in\N$ par :
+\begin{center}
+a)~$u_{n}=5\times 1{,}2^{n}-3$ \qquad
+b)~$v_{n}=4-2\times 0{,}6^{n}$ \qquad
+c)~$w_{n}=2+(-0{,}5)^{n}$
+\end{center}
+\begin{correction}
+\cas{a)}
+\explique{$1{,}2>1$, donc $\lim\limits_{n\to+\infty}1{,}2^{n}=+\infty$.}{propriété~3}
+\explique{Par produit par $5>0$, puis par somme, \res{$\lim\limits_{n\to+\infty}u_{n}=+\infty$}.}{}
+\cas{b)}
+\explique{$-1<0{,}6<1$, donc $\lim\limits_{n\to+\infty}0{,}6^{n}=0$.}{}
+\explique{Par produit, $\lim\limits_{n\to+\infty}\left(-2\times 0{,}6^{n}\right)=0$ ; par
+somme, \res{$\lim\limits_{n\to+\infty}v_{n}=4$}.}{$4-0$}
+\cas{c)}
+\explique{$-1<-0{,}5<1$, donc $\lim\limits_{n\to+\infty}(-0{,}5)^{n}=0$ ; par somme,
+\res{$\lim\limits_{n\to+\infty}w_{n}=2$}.}{une raison négative entre $-1$ et $1$ donne
+aussi $0$}
+\end{correction}
+
+\etape{À vous de jouer}
+Déterminer la limite de chacune des suites $(a_{n})$, $(b_{n})$, $(c_{n})$ définies pour
+tout $n\in\N$ par :
+\begin{center}
+a)~$a_{n}=3\times 1{,}5^{n}+1$ \qquad
+b)~$b_{n}=7-5\times 0{,}8^{n}$ \qquad
+c)~$c_{n}=1-(-0{,}4)^{n}$
+\end{center}
+\reponse{a) $+\infty$.\; b)~$7$.\; c)~$1$.}
+\end{methodebox}
+
+\afaire{exercices 16 à 18}
+
+\partiecours{Sommes de termes (rappels de 1\textsuperscript{re}) et limite}
+
+\begin{proprietebox}[Rappel 2 --- Sommes de termes consécutifs]
+\begin{itemize}
+  \item Pour tout $n\in\Ns$, on a $1+2+\dots+n=\dfrac{n(n+1)}{2}$. Pour une suite
+        arithmétique, la somme de termes consécutifs vaut
+        $\text{(nombre de termes)}\times\dfrac{\text{premier terme}+\text{dernier terme}}{2}$.
+  \item Pour tout nombre réel $q\neq 1$ et tout $n\in\N$, on a
+        $1+q+q^{2}+\dots+q^{n}=\dfrac{1-q^{n+1}}{1-q}$.
+  \item Pour une suite géométrique $(u_{n})$ de raison $q\neq 1$ :
+        $u_{0}+u_{1}+\dots+u_{n}=u_{0}\times\dfrac{1-q^{n+1}}{1-q}$ ; la somme compte
+        $n+1$ termes, d'où l'exposant $n+1$.
+\end{itemize}
+Exemple : $1+2+\dots+100=\frac{100\times 101}{2}$, soit $5\,050$ ; et
+$1+3+3^{2}+3^{3}=\frac{1-3^{4}}{1-3}$, soit $40$.
+\end{proprietebox}
+
+Quand $-1<q<1$, le terme $q^{n+1}$ tend vers $0$ : la somme d'une infinité de termes de
+plus en plus petits peut rester finie.
+
+\begin{methodebox}[Méthode 9 --- Déterminer la limite d'une somme de termes géométriques]
+\etapeexemples
+Soit $(u_{n})$ la suite géométrique de raison $0{,}5$ et de premier terme $u_{0}=6$. Pour
+tout $n\in\N$, on note $S_{n}=u_{0}+u_{1}+\dots+u_{n}$.
+\begin{questions}[label=\alph*)]
+  \item Calculer $S_{3}$.
+  \item Exprimer $S_{n}$ en fonction de $n$.
+  \item Déterminer la limite de la suite $(S_{n})$.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+S_{3} &= 6+3+1{,}5+0{,}75 &\qquad& \rem{chaque terme est la moitié du précédent}\\
+S_{3} &= \res{11{,}25} &&
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+S_{n} &= u_{0}\times\frac{1-q^{n+1}}{1-q} &\qquad& \rem{rappel~2}\\
+S_{n} &= 6\times\frac{1-0{,}5^{n+1}}{0{,}5} &\qquad& \rem{$1-0{,}5=0{,}5$}\\
+S_{n} &= \res{12\left(1-0{,}5^{n+1}\right)} &\qquad& \rem{diviser par $0{,}5$, c'est
+multiplier par $2$}
+\end{calculs}
+\explique{Contrôle : $S_{3}=12\times(1-0{,}0625)$, soit $11{,}25$.}{on vérifie avec a)}
+\cas{c)}
+\explique{$-1<0{,}5<1$, donc $\lim\limits_{n\to+\infty}0{,}5^{n+1}=0$.}{$0{,}5^{n+1}=0{,}5\times 0{,}5^{n}$}
+\explique{Par somme puis par produit, \res{$\lim\limits_{n\to+\infty}S_{n}=12$}.}{$12\times(1-0)$}
+\end{correction}
+
+\etape{À vous de jouer}
+Soit $(v_{n})$ la suite géométrique de raison $0{,}2$ et de premier terme $v_{0}=4$. Pour
+tout $n\in\N$, on note $T_{n}=v_{0}+v_{1}+\dots+v_{n}$.
+\begin{questions}[label=\alph*)]
+  \item Calculer $T_{2}$.
+  \item Exprimer $T_{n}$ en fonction de $n$.
+  \item Déterminer la limite de la suite $(T_{n})$.
+\end{questions}
+\reponse{a) $4{,}96$.\; b)~$T_{n}=5\left(1-0{,}2^{n+1}\right)$.\; c)~$5$.}
+\end{methodebox}
+
+\afaire{exercices 19 à 21}
+
+\partiecours{Suites arithmético-géométriques}
+
+\begin{definitionbox}[Définition 4 --- Suite arithmético-géométrique]
+Une suite $(u_{n})$ est \textbf{arithmético-géométrique} s'il existe deux nombres réels
+$a$ et $b$ tels que, pour tout $n\in\N$, $u_{n+1}=a\,u_{n}+b$.
+
+\smallskip
+Elle modélise une évolution « en pourcentage, plus une quantité fixe » : un parc qui perd
+$10\,\%$ de ses vélos et en reçoit $120$ chaque mois vérifie $u_{n+1}=0{,}9\,u_{n}+120$.
+\end{definitionbox}
+
+\begin{proprietebox}[Propriété 4 --- Suite auxiliaire géométrique]
+Soit $(u_{n})$ une suite telle que, pour tout $n\in\N$, $u_{n+1}=a\,u_{n}+b$, avec
+$a\neq 1$. Soit $c$ le nombre réel tel que $c=a\,c+b$, c'est-à-dire
+$c=\dfrac{b}{1-a}$. Alors la suite $(v_{n})$ définie pour tout $n\in\N$ par
+$v_{n}=u_{n}-c$ est géométrique de raison $a$, et :
+\begin{center}
+$u_{n}=(u_{0}-c)\times a^{n}+c$.
+\end{center}
+Si $-1<a<1$, la suite $(u_{n})$ converge vers $c$.
+
+\smallskip
+En effet, $v_{n+1}=a\,u_{n}+b-c$ ; or $b-c=-a\,c$, donc $v_{n+1}=a\,(u_{n}-c)$, soit
+$a\,v_{n}$. En pratique, l'énoncé donne la suite $(v_{n})$ : on refait ce calcul
+(méthode~10).
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 10 --- Étudier une suite arithmético-géométrique]
+\etapeexemples
+Une ville met $800$ vélos en libre-service en janvier. Chaque mois, $10\,\%$ des vélos
+partent en révision et ne reviennent pas, et la ville en ajoute $120$ neufs. On note
+$u_{n}$ le nombre de vélos $n$ mois après janvier : $u_{0}=800$ et, pour tout $n\in\N$,
+$u_{n+1}=0{,}9\,u_{n}+120$. Soit la suite $(v_{n})$ définie pour tout $n\in\N$ par
+$v_{n}=u_{n}-1\,200$.
+\begin{questions}[label=\alph*)]
+  \item Démontrer que la suite $(v_{n})$ est géométrique ; préciser sa raison et son
+        premier terme.
+  \item Exprimer $u_{n}$ en fonction de $n$.
+  \item Déterminer la limite de la suite $(u_{n})$ et l'interpréter.
+  \item À l'aide de la calculatrice, déterminer à partir de combien de mois le parc compte
+        plus de $1\,100$ vélos.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\explique{Soit $n\in\N$.}{}
+\begin{calculs}
+v_{n+1} &= u_{n+1}-1\,200 &\qquad& \rem{on remplace $n$ par $n+1$}\\
+v_{n+1} &= 0{,}9\,u_{n}+120-1\,200 &\qquad& \rem{relation de récurrence}\\
+v_{n+1} &= 0{,}9\,u_{n}-1\,080 &&\\
+v_{n+1} &= 0{,}9\left(u_{n}-1\,200\right) &\qquad& \rem{$0{,}9\times 1\,200=1\,080$}\\
+v_{n+1} &= 0{,}9\,v_{n} &&
+\end{calculs}
+\begin{calculs}
+v_{0} &= 800-1\,200 = -400 &&
+\end{calculs}
+\explique{La suite $(v_{n})$ est géométrique de raison $\res{0{,}9}$ et de premier terme
+$v_{0}=\res{-400}$.}{}
+\cas{b)}
+\begin{calculs}
+v_{n} &= -400\times 0{,}9^{n} &\qquad& \rem{$v_{n}=v_{0}\times q^{n}$}\\
+u_{n} &= v_{n}+1\,200 &\qquad& \rem{car $v_{n}=u_{n}-1\,200$}\\
+u_{n} &= \res{1\,200-400\times 0{,}9^{n}} &&
+\end{calculs}
+\cas{c)}
+\explique{$-1<0{,}9<1$, donc $\lim\limits_{n\to+\infty}0{,}9^{n}=0$ ; par produit puis par
+somme, \res{$\lim\limits_{n\to+\infty}u_{n}=1\,200$}.}{}
+\explique{À long terme, le parc se stabilise autour de $1\,200$ vélos.}{on revient au
+contexte}
+\cas{d)}
+\begin{calculs}
+u_{n} &> 1\,100 &&\\
+1\,200-400\times 0{,}9^{n} &> 1\,100 &\qquad& \rem{on remplace $u_{n}$}\\
+\iff -400\times 0{,}9^{n} &> -100 &\qquad& \rem{on retire $1\,200$}\\
+\iff 0{,}9^{n} &< 0{,}25 &\qquad& \rem{on divise par $-400<0$ : l'ordre change}
+\end{calculs}
+\explique{À la calculatrice, $0{,}9^{13}\approx 0{,}254$ et $0{,}9^{14}\approx 0{,}229$ ; la
+suite $\left(0{,}9^{n}\right)$ est décroissante, donc l'inégalité est vraie pour tout
+$n\geq 14$.}{tableau de valeurs}
+\explique{Le parc compte plus de $1\,100$ vélos \res{à partir de $14$ mois}.}{}
+\end{correction}
+
+\etape{À vous de jouer}
+Un club d'astronomie compte $150$ membres en septembre. Chaque année, $20\,\%$ des membres
+ne renouvellent pas leur adhésion, et $60$ nouveaux membres s'inscrivent. On note $u_{n}$ le
+nombre de membres $n$ années après : $u_{0}=150$ et, pour tout $n\in\N$,
+$u_{n+1}=0{,}8\,u_{n}+60$. Soit la suite $(w_{n})$ définie pour tout $n\in\N$ par
+$w_{n}=u_{n}-300$.
+\begin{questions}[label=\alph*)]
+  \item Démontrer que la suite $(w_{n})$ est géométrique ; préciser sa raison et son
+        premier terme.
+  \item Exprimer $u_{n}$ en fonction de $n$.
+  \item Déterminer la limite de la suite $(u_{n})$ et l'interpréter.
+  \item À l'aide de la calculatrice, déterminer à partir de combien d'années le club
+        compte plus de $280$ membres.
+\end{questions}
+\reponse{a) Raison $0{,}8$ et $w_{0}=-150$.\; b)~$u_{n}=300-150\times 0{,}8^{n}$.\;
+c)~$300$.\; d)~$0{,}8^{n}<\frac{2}{15}$ : à partir de $10$ ans.}
+\end{methodebox}
+
+\afaire{exercices 22 à 24}
+
+\partiecours{Suites définies par une fonction}
+
+\begin{definitionbox}[Définition 5 --- Deux façons de définir une suite par une fonction]
+Soit $f$ une fonction. On peut utiliser cette fonction pour définir une suite de deux
+façons :
+\begin{itemize}
+  \item \textbf{Suite définie explicitement} $u_{n}=f(n)$ : chaque terme se calcule
+        directement à partir de son rang ($u_{10}=f(10)$).
+  \item \textbf{Suite définie par récurrence} $u_{n+1}=f(u_{n})$, avec $u_{0}$ connu :
+        chaque terme se calcule à partir du précédent ; pour obtenir $u_{10}$, il faut
+        $u_{9}$.
+\end{itemize}
+\end{definitionbox}
+
+\begin{methodebox}[Méthode 11 --- Représenter une suite $u_{n+1}=f(u_{n})$ et conjecturer]
+\etapeexemples
+Soit $f$ la fonction définie sur $\R$ par $f(x)=0{,}5x+2$ et la suite $(u_{n})$ définie
+par $u_{0}=0$ et, pour tout $n\in\N$, $u_{n+1}=f(u_{n})$.
+\begin{questions}[label=\alph*)]
+  \item Calculer $u_{1}$, $u_{2}$ et $u_{3}$.
+  \item Donner la relation de récurrence de $(u_{n})$.
+  \item Dans un repère orthonormé, tracer la droite d'équation $y=x$ et la courbe de $f$,
+        puis placer $u_{0}$, $u_{1}$, $u_{2}$ et $u_{3}$ sur l'axe des abscisses.
+  \item Conjecturer le sens de variation de $(u_{n})$ et le nombre dont $u_{n}$ se
+        rapproche quand $n$ devient grand.
+\end{questions}
+\begin{correction}
+\cas{a)}
+\begin{calculs}
+u_{1} &= f(u_{0}) = 0{,}5\times 0+2 = \res{2} &\qquad& \rem{$u_{1}=f(u_{0})$}\\
+u_{2} &= f(u_{1}) = 0{,}5\times 2+2 = \res{3} &&\\
+u_{3} &= f(u_{2}) = 0{,}5\times 3+2 = \res{3{,}5} &&
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+u_{n+1} &= \res{0{,}5\,u_{n}+2} &\qquad& \rem{$u_{n+1}=f(u_{n})$ : on remplace $x$ par $u_{n}$}
+\end{calculs}
+\cas{c)}\par\nopagebreak
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+On part de $u_{0}$ sur l'axe des abscisses ; on monte jusqu'à la courbe de $f$ :
+l'ordonnée du point atteint est $u_{1}=f(u_{0})$. On se déplace horizontalement
+jusqu'à la droite $y=x$, puis on redescend sur l'axe : on y lit $u_{1}$. On recommence
+à partir de $u_{1}$, puis de $u_{2}$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.95cm,y=0.95cm]
+  \repere{0}{0}{5}{5}
+  \grady{1,2,3,4}
+  \draw[black!70,line width=0.8pt] (0,0)--(5,5) node[above left,font=\footnotesize]{$y=x$};
+  \draw[coulCourbe,line width=1.1pt] (0,2)--(5,4.5);
+  \node[coulCourbe,font=\footnotesize] at (1,3) {$\Cf$};
+  \draw[coulCourbeB,line width=0.7pt] (0,0)--(0,2)--(2,2)--(2,3)--(3,3)--(3,3.5)--(3.5,3.5);
+  \draw[coulCourbeB,dashed,line width=0.5pt] (2,2)--(2,0) (3,3)--(3,0) (3.5,3.5)--(3.5,0);
+  \path[coulCourbeB] (0,0) node[croix]{} (2,0) node[croix]{} (3,0) node[croix]{}
+    (3.5,0) node[croix]{};
+  \node[font=\footnotesize,below,inner sep=2pt] at (0.45,0) {$u_{0}$};
+  \node[font=\footnotesize,below,inner sep=2pt] at (2,0) {$u_{1}$};
+  \node[font=\footnotesize,below,inner sep=2pt] at (2.85,0) {$u_{2}$};
+  \node[font=\footnotesize,below,inner sep=2pt] at (3.65,0) {$u_{3}$};
+\end{tikzpicture}
+\end{minipage}
+\cas{d)}
+\explique{Les termes augmentent : \res{$(u_{n})$ semble croissante}. Ils semblent se
+rapprocher de \res{$4$}, abscisse du point où la courbe de $f$ coupe la droite
+$y=x$.}{une conjecture ; $f$ est affine : la suite $(u_{n}-4)$ la démontre, comme en partie~VIII}
+\end{correction}
+
+\etape{À vous de jouer}
+Soit $g$ la fonction définie sur $\R$ par $g(x)=0{,}5x+1$ et la suite $(v_{n})$ définie
+par $v_{0}=6$ et, pour tout $n\in\N$, $v_{n+1}=g(v_{n})$.
+\begin{questions}[label=\alph*)]
+  \item Calculer $v_{1}$, $v_{2}$ et $v_{3}$.
+  \item Donner la relation de récurrence de $(v_{n})$.
+  \item Dans un repère orthonormé, tracer la droite d'équation $y=x$ et la courbe de $g$,
+        puis placer $v_{0}$, $v_{1}$, $v_{2}$ et $v_{3}$ sur l'axe des abscisses.
+  \item Conjecturer le sens de variation de $(v_{n})$ et le nombre dont $v_{n}$ se
+        rapproche quand $n$ devient grand.
+\end{questions}
+\reponse{a) $v_{1}=4$ ; $v_{2}=3$ et $v_{3}=2{,}5$.\; b)~$v_{n+1}=0{,}5\,v_{n}+1$.\; d) Décroissante ; elle se rapproche
+de $2$.}
+\end{methodebox}
+
+\begin{remarquebox}[Attention]
+Pour une suite $u_{n+1}=f(u_{n})$, le sens de variation de $f$ ne donne pas celui de la
+suite : $g$ est croissante, et pourtant $(v_{n})$ semble décroissante. Pour une suite
+$u_{n}=f(n)$, au contraire, $f$ croissante sur $\intfo{0}{+\infty}$ donne $(u_{n})$
+croissante (1\textsuperscript{re}).
+\end{remarquebox}
+
+\afaire{exercices 25 à 27, puis le problème 28}
+
+\end{document}

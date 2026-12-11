@@ -1,0 +1,1224 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\iflycee@unecolonne
+\lycee@unecolonnetrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.8pt,arc=2pt,
+  left=6pt,right=6pt,top=8pt,bottom=5pt,
+  before skip=9pt,after skip=4pt,
+  coltitle=white,fonttitle=\bfseries\small,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+\newcounter{exo}
+\newtcolorbox{exercice}[1][]{exercice corrige,
+  phantom={\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+\geometry{top=1.8cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+\renewcommand{\lycee@pied}{\thepage}
+
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  before skip=8pt,after skip=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+
+\newcommand{\entetefiche}[2]{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.92\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.4pt,arc=3pt,halign=center,top=6pt,bottom=6pt]
+      {\large\bfseries\color{coulPart} CORRIGÉ --- FICHE D'EXERCICES}\\[3pt]
+      {\normalsize\bfseries #1}\\[2pt]
+      {\normalsize #2}
+    \end{tcolorbox}
+  \end{center}}
+
+\newcounter{partie}
+\newcommand{\partie}[1]{%
+  \stepcounter{partie}%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}\Roman{partie} --- #1\signet{1}{\Roman{partie} --- #1}
+  \end{tcolorbox}}
+\newcommand{\partiesansnum}[1]{%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}#1\signet{1}{#1}
+  \end{tcolorbox}}
+
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=3pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\newlist{expr}{enumerate}{1}
+\setlist[expr]{label={\Alph*\ $=$},leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\res}[1]{{\color{coulRep}#1}}
+\newcommand{\rem}[1]{\par\smallskip{\small\itshape\color{black!60}$\rightarrow$ #1}}
+\newenvironment{calculs}{\par\smallskip\noindent$\displaystyle\begin{aligned}[t]}%
+  {\end{aligned}$\par\smallskip}
+\newcommand{\justif}[1]{\quad\text{\small\itshape\color{black!60}#1}}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.6\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.37\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+
+\setlength{\parskip}{2pt}
+
+\makeatother
+\geometry{top=1.8cm,bottom=1.6cm,left=1.8cm,right=1.8cm,headheight=14pt,footskip=30pt}
+\entete{Chapitre 1 --- Suites --- corrigé}{Terminale maths complémentaires}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{4pt}
+
+\let\casligne\cas
+\renewcommand{\cas}[1]{\casligne{#1}\par\nopagebreak}
+
+\newtcblisting{python}{%
+  listing only,enhanced,
+  colback=black!3,colframe=black!35,boxrule=0.5pt,arc=1pt,
+  left=4pt,right=4pt,top=1pt,bottom=1pt,
+  listing options={language=Python,basicstyle=\ttfamily\small,
+    keywordstyle=\color{coulMeth}\bfseries,columns=fullflexible,
+    keepspaces=true,showstringspaces=false,aboveskip=0pt,belowskip=0pt}}
+
+\newcommand{\limn}{\lim\limits_{n\to+\infty}}
+
+\begin{document}
+
+\entetefiche{Chapitre 1 --- Suites}{Terminale maths complémentaires}
+
+\partie{Suites arithmétiques et géométriques (rappels de 1\textsuperscript{re})}
+
+\begin{exo}[Reconnaître une suite arithmétique]
+\explique{Pour chaque suite, on calcule les premiers termes pour se faire une idée ; si les
+écarts semblent constants, on le démontre en calculant $u_{n+1}-u_{n}$ pour tout
+$n$.}{méthode 1 du cours}
+\cas{a)}
+\begin{calculs}
+a_{0} &= 5\times 0-4 = -4 &&\justif{les premiers termes}\\
+a_{1} &= 5\times 1-4 = 1 &&\\
+a_{2} &= 5\times 2-4 = 6 &&
+\end{calculs}
+\explique{Les écarts valent $5$ et $5$ : la suite semble arithmétique. On le démontre pour
+tout $n\in\N$ :}{une conjecture}
+\begin{calculs}
+a_{n+1}-a_{n} &= 5(n+1)-4-(5n-4) &&\justif{on remplace $n$ par $n+1$}\\
+a_{n+1}-a_{n} &= 5n+5-4-5n+4 &&\justif{le $-$ devant la parenthèse change les signes}\\
+a_{n+1}-a_{n} &= 5 &&
+\end{calculs}
+\explique{L'écart ne dépend pas de $n$ : \res{$(a_{n})$ est arithmétique de raison $5$ et
+de premier terme $a_{0}=-4$}.}{}
+\cas{b)}
+\begin{calculs}
+b_{0} &= 0^{2}+2 = 2 &&\\
+b_{1} &= 1^{2}+2 = 3 &&\\
+b_{2} &= 2^{2}+2 = 6 &&
+\end{calculs}
+\explique{On a $b_{1}-b_{0}=1$ et $b_{2}-b_{1}=3$ : les écarts ne sont pas égaux, donc
+\res{$(b_{n})$ n'est pas arithmétique}.}{un contre-exemple suffit}
+\cas{c)}
+\begin{calculs}
+c_{1} &= 2\times 3-1 = 5 &&\justif{$c_{1}=2c_{0}-1$}\\
+c_{2} &= 2\times 5-1 = 9 &&
+\end{calculs}
+\explique{On a $c_{1}-c_{0}=2$ et $c_{2}-c_{1}=4$ : \res{$(c_{n})$ n'est pas
+arithmétique}.}{contre-exemple}
+\cas{d)}
+\begin{calculs}
+d_{n} &= (n+3)^{2}-n^{2} &&\\
+d_{n} &= n^{2}+6n+9-n^{2} &&\justif{identité remarquable $(a+b)^{2}$}\\
+d_{n} &= 6n+9 &&
+\end{calculs}
+\begin{calculs}
+d_{n+1}-d_{n} &= 6(n+1)+9-(6n+9) &&\\
+d_{n+1}-d_{n} &= 6 &&
+\end{calculs}
+\explique{\res{$(d_{n})$ est arithmétique de raison $6$ et de premier terme $d_{0}=9$}.}{on
+développe d'abord : la forme cachait une expression affine}
+\rem{Une suite $u_{n}=an+b$ (expression affine de $n$) est toujours arithmétique de raison $a$.}
+\end{exo}
+
+\begin{exo}[Reconnaître une suite géométrique]
+\explique{On calcule les premiers termes et leurs quotients ; si le quotient semble
+constant, on écrit $u_{n+1}$ sous la forme $q\times u_{n}$.}{méthode 1 du cours}
+\cas{a)}
+\begin{calculs}
+a_{0} &= 6^{0} = 1 &&\\
+a_{1} &= 6^{1} = 6 &&\\
+a_{2} &= 6^{2} = 36 &&
+\end{calculs}
+\explique{Les quotients valent $6$ et $6$. Pour tout $n\in\N$ :}{une conjecture}
+\begin{calculs}
+a_{n+1} &= 6^{n+1} &&\\
+a_{n+1} &= 6\times 6^{n} &&\justif{$6^{n+1}=6\times 6^{n}$}\\
+a_{n+1} &= 6\,a_{n} &&
+\end{calculs}
+\explique{\res{$(a_{n})$ est géométrique de raison $6$ et de premier terme $a_{0}=1$}.}{}
+\cas{b)}
+\begin{calculs}
+b_{0} &= 0^{3} = 0 &&\\
+b_{1} &= 1^{3} = 1 &&
+\end{calculs}
+\explique{Si $(b_{n})$ était géométrique de raison $q$, on aurait $b_{1}=q\times b_{0}=0$ ;
+or $b_{1}=1$. Donc \res{$(b_{n})$ n'est pas géométrique}.}{un terme nul ne peut être suivi
+que de termes nuls}
+\cas{c)}
+\begin{calculs}
+c_{0} &= -3\times 2^{2} = -12 &&\\
+c_{1} &= -3\times 2^{3} = -24 &&\\
+c_{2} &= -3\times 2^{4} = -48 &&
+\end{calculs}
+\explique{Les quotients valent $2$ et $2$. Pour tout $n\in\N$ :}{}
+\begin{calculs}
+c_{n+1} &= -3\times 2^{n+3} &&\justif{on remplace $n$ par $n+1$}\\
+c_{n+1} &= 2\times\left(-3\times 2^{n+2}\right) &&\justif{$2^{n+3}=2\times 2^{n+2}$}\\
+c_{n+1} &= 2\,c_{n} &&
+\end{calculs}
+\explique{\res{$(c_{n})$ est géométrique de raison $2$ et de premier terme $c_{0}=-12$}.}{le
+premier terme n'est pas $-3$ : on calcule $c_{0}$}
+\cas{d)}
+\begin{calculs}
+d_{1} &= 2\times 2+4\times 0 = 4 &&\\
+d_{2} &= 2\times 4+4\times 1 = 12 &&
+\end{calculs}
+\explique{On a $\dfrac{d_{1}}{d_{0}}=2$ et $\dfrac{d_{2}}{d_{1}}=3$ : les quotients sont
+différents, donc \res{$(d_{n})$ n'est pas géométrique}.}{contre-exemple}
+\end{exo}
+
+\begin{exo}[Des chaudières au fioul remplacées]
+\cas{1)}
+\begin{calculs}
+u_{1} &= 2{,}4\times 0{,}94 = \res{2{,}256} &&\justif{retirer $6\,\%$ : multiplier par $1-0{,}06$}
+\end{calculs}
+\cas{2)}
+\begin{calculs}
+u_{n+1} &= 0{,}94\,u_{n} &&
+\end{calculs}
+\explique{\res{$(u_{n})$ est géométrique de raison $0{,}94$}, de premier terme $u_{0}=2{,}4$,
+donc, pour tout $n\in\N$, \res{$u_{n}=2{,}4\times 0{,}94^{n}$}.}{$u_{n}=u_{0}\times q^{n}$}
+\cas{3)}
+\begin{calculs}
+u_{4} &= 2{,}4\times 0{,}94^{4} &&\justif{janvier 2030 : $n=4$}\\
+u_{4} &\approx 1{,}874 &&
+\end{calculs}
+\explique{En janvier 2030, la région comptera environ \res{$1{,}87$ million de
+chaudières au fioul}.}{}
+\cas{4)}
+\explique{La boucle continue tant que $u\geq 1{,}2$ ; elle s'arrête au premier rang $n$ tel
+que $u_{n}<1{,}2$. La fonction renvoie \res{le nombre d'années au bout duquel le nombre
+de chaudières au fioul passe sous $1{,}2$ million}, c'est-à-dire sous la moitié du
+nombre de 2026.}{$1{,}2$ est la moitié de $2{,}4$}
+\cas{5)}
+\begin{calculs}
+u_{11} &\approx 1{,}215 &&\justif{encore au-dessus de $1{,}2$}\\
+u_{12} &\approx 1{,}142 &&\justif{premier terme sous $1{,}2$}
+\end{calculs}
+\explique{La fonction renvoie \res{$12$} : le nombre de chaudières passera sous $1{,}2$ million
+\res{en 2038}.}{$2026+12$}
+\end{exo}
+
+\partie{Limite finie, suite convergente}
+
+\begin{exo}[Conjecturer une limite]
+\explique{Pour chaque suite, on calcule les termes demandés, puis on regarde de quel nombre
+leur écriture décimale se rapproche.}{méthode 3 du cours}
+\cas{a)}
+\begin{calculs}
+a_{10} &= 3-0{,}2 = 2{,}8 &&\justif{$\frac{2}{10}=0{,}2$}\\
+a_{100} &= 3-0{,}02 = 2{,}98 &&\\
+a_{1\,000} &= 3-0{,}002 = 2{,}998 &&
+\end{calculs}
+\explique{On conjecture que \res{$\limn a_{n}=3$}.}{$2{,}99\ldots9$ : de plus en plus de $9$}
+\cas{b)}
+\explique{Pour tout $n\in\Ns$, on a $b_{n}=\frac{n}{n}+\frac{1}{n}$, soit $1+\frac{1}{n}$.}{on
+sépare la fraction}
+\begin{calculs}
+b_{10} &= 1+0{,}1 = 1{,}1 &&\\
+b_{100} &= 1+0{,}01 = 1{,}01 &&\\
+b_{1\,000} &= 1+0{,}001 = 1{,}001 &&
+\end{calculs}
+\explique{On conjecture que \res{$\limn b_{n}=1$}.}{}
+\cas{c)}
+\begin{calculs}
+c_{10} &= 5+0{,}01 = 5{,}01 &&\justif{$10^{2}=100$}\\
+c_{100} &= 5+0{,}0001 = 5{,}0001 &&\\
+c_{1\,000} &= 5+0{,}000001 = 5{,}000001 &&
+\end{calculs}
+\explique{On conjecture que \res{$\limn c_{n}=5$}.}{}
+\cas{d)}
+\begin{calculs}
+d_{10} &= \frac{1}{10} = 0{,}1 &&\justif{$10$ est pair : $(-1)^{10}=1$}\\
+d_{100} &= 0{,}01 &&\\
+d_{1\,000} &= 0{,}001 &&
+\end{calculs}
+\explique{On conjecture que \res{$\limn d_{n}=0$}.}{}
+\rem{Les rangs $10$, $100$ et $1\,000$ sont pairs ; aux rangs impairs, les termes sont
+négatifs ($d_{11}\approx -0{,}09$), mais ils se rapprochent aussi de $0$.}
+\end{exo}
+
+\begin{exo}[Trouver un rang]
+\cas{1. a)}
+\explique{$u_{10}=-0{,}4$ ; $u_{100}=-0{,}04$ ; $u_{1\,000}=-0{,}004$ : on conjecture que
+\res{$\limn u_{n}=0$}.}{on calcule quelques termes}
+\cas{1. b)}
+\explique{Soit $n\in\Ns$. On a $-\frac{4}{n}<0$, donc $u_{n}<0{,}01$ : tous les termes sont
+sous $0{,}01$. Il reste à résoudre $u_{n}>-0{,}01$.}{on regarde d'abord le côté facile}
+\begin{calculs}
+u_{n} &> -0{,}01 &&\justif{la condition cherchée}\\
+-\frac{4}{n} &> -0{,}01 &&\justif{on remplace $u_{n}$}\\
+\iff \frac{4}{n} &< 0{,}01 &&\justif{on multiplie par $-1$ : l'ordre change}\\
+4 &< 0{,}01\,n &&\justif{on multiplie par $n>0$}\\
+\iff n &> 400 &&\justif{on divise par $0{,}01>0$}
+\end{calculs}
+\explique{\res{À partir du rang $401$}, tous les termes $u_{n}$ appartiennent à
+$\intoo{-0{,}01}{0{,}01}$.}{$u_{400}=-0{,}01$ n'est pas dans l'intervalle ouvert}
+\cas{2. a)}
+\explique{$v_{10}=5{,}2$ ; $v_{100}=5{,}02$ ; $v_{1\,000}=5{,}002$ : on conjecture que
+\res{$\limn v_{n}=5$}.}{}
+\cas{2. b)}
+\explique{Soit $n\in\Ns$. On a $\frac{2}{n}>0$, donc $v_{n}>5$ : tous les termes sont
+au-dessus de $4{,}999$. Il reste à résoudre $v_{n}<5{,}001$.}{}
+\begin{calculs}
+v_{n} &< 5{,}001 &&\\
+5+\frac{2}{n} &< 5{,}001 &&\justif{on remplace $v_{n}$}\\
+\iff \frac{2}{n} &< 0{,}001 &&\justif{on retire $5$}\\
+2 &< 0{,}001\,n &&\justif{on multiplie par $n>0$}\\
+\iff n &> 2\,000 &&\justif{on divise par $0{,}001>0$}
+\end{calculs}
+\explique{\res{À partir du rang $2\,001$}, tous les termes $v_{n}$ appartiennent à
+$\intoo{4{,}999}{5{,}001}$.}{}
+\end{exo}
+
+\begin{exo}[Une écriture décimale]
+\cas{1.}
+\begin{calculs}
+u_{1} &= 2-0{,}1 = 1{,}9 &&\\
+u_{2} &= 2-0{,}01 = 1{,}99 &&\\
+u_{3} &= 2-0{,}001 = 1{,}999 &&
+\end{calculs}
+\explique{\res{$u_{n}$ s'écrit $1{,}99\ldots9$ avec $n$ chiffres $9$} après la
+virgule.}{$\frac{1}{10^{n}}=0{,}00\ldots01$ ($n$ chiffres après la virgule)}
+\cas{2.}
+\explique{On conjecture que \res{$\limn u_{n}=2$}.}{}
+\cas{3.}
+\explique{Soit $n\in\Ns$. On a $u_{n}<2$, donc $u_{n}<2{,}00001$. Il reste à résoudre
+$u_{n}>1{,}99999$.}{}
+\begin{calculs}
+u_{n} &> 1{,}99999 &&\\
+2-\frac{1}{10^{n}} &> 1{,}99999 &&\justif{on remplace $u_{n}$}\\
+\iff \frac{1}{10^{n}} &< 0{,}00001 &&\justif{on retire $2$, puis on multiplie par $-1$}\\
+\frac{1}{10^{n}} &< \frac{1}{10^{5}} &&\justif{$0{,}00001=10^{-5}$}\\
+\iff 10^{n} &> 10^{5} &&\justif{deux nombres positifs et leurs inverses : l'ordre change}\\
+\iff n &> 5 &&\justif{les puissances de $10$ sont rangées comme leurs exposants}
+\end{calculs}
+\explique{\res{À partir du rang $6$}, tous les termes $u_{n}$ appartiennent à
+$\intoo{1{,}99999}{2{,}00001}$.}{$u_{5}=1{,}99999$ n'est pas dans l'intervalle ouvert}
+\end{exo}
+
+\partie{Limite infinie, suite divergente}
+
+\begin{exo}[Seuils par le calcul]
+\cas{a)}
+\begin{calculs}
+u_{n} &\geq 1\,000 &&\\
+5n-12 &\geq 1\,000 &&\justif{on remplace $u_{n}$}\\
+\iff 5n &\geq 1\,012 &&\justif{on ajoute $12$}\\
+\iff n &\geq 202{,}4 &&\justif{on divise par $5>0$}
+\end{calculs}
+\explique{Le plus petit entier qui convient est \res{$n=203$}.}{$u_{202}=998$ et $u_{203}=1\,003$}
+\cas{b)}
+\explique{Soit $n\in\N$. Les nombres $n$ et $1\,000$ sont positifs, et $10^{6}=1\,000^{2}$.}{}
+\begin{calculs}
+v_{n} &\geq 10^{6} &&\\
+n^{2} &\geq 1\,000^{2} &&\justif{on remplace $v_{n}$}\\
+\iff n &\geq 1\,000 &&\justif{deux nombres positifs sont rangés comme leurs carrés}
+\end{calculs}
+\explique{Le plus petit entier qui convient est \res{$n=1\,000$}.}{}
+\cas{c)}
+\begin{calculs}
+w_{n} &\leq -500 &&\\
+-3n+4 &\leq -500 &&\justif{on remplace $w_{n}$}\\
+\iff -3n &\leq -504 &&\justif{on retire $4$}\\
+\iff n &\geq 168 &&\justif{on divise par $-3<0$ : l'ordre change}
+\end{calculs}
+\explique{Le plus petit entier qui convient est \res{$n=168$}.}{$w_{168}=-500$ exactement}
+\end{exo}
+
+\begin{exo}[Un seuil avec Python]
+\cas{1.}
+\begin{calculs}
+u_{1} &= 2\times 3-1 = 5 &&\\
+u_{2} &= 2\times 5-1 = 9 &&\\
+u_{3} &= 2\times 9-1 = 17 &&
+\end{calculs}
+\explique{\res{$u_{1}=5$ ; $u_{2}=9$ et $u_{3}=17$}.}{}
+\cas{2.}
+\begin{python}
+def seuil(A):
+    n = 0
+    u = 3
+    while u < A :
+        n = n + 1
+        u = 2*u - 1
+    return n
+\end{python}
+\explique{La boucle tourne \res{tant que $u<A$}, et chaque tour calcule le terme suivant
+\res{$u=2u-1$}.}{on s'arrête au premier terme $\geq A$}
+\cas{3.}
+\explique{Les termes sont $3$ ; $5$ ; $9$ ; $17$ ; $33$ ; $65$ ; $129$ ; $257$ ; $513$ ;
+$1\,025$ : on a $u_{8}=513<1\,000$ et $u_{9}=1\,025\geq 1\,000$. \texttt{seuil(1000)}
+renvoie \res{$9$}.}{on calcule les termes un par un}
+\cas{4.}
+\explique{On cherche le plus petit $n$ tel que $2^{n+1}+1\geq 10^{6}$. À la calculatrice,
+$u_{18}=2^{19}+1=524\,289$ et $u_{19}=2^{20}+1=1\,048\,577$.}{}
+\explique{\texttt{seuil(10**6)} renvoie \res{$19$}.}{la suite est croissante : les termes
+suivants restent au-dessus}
+\end{exo}
+
+\begin{exo}[Convergente, divergente, sans limite]
+\cas{a)}
+\explique{$a_{1}=-2$ ; $a_{2}=4$ ; $a_{3}=-2$ ; $a_{4}=4$ ; $a_{5}=-2$.}{$(-1)^{n}$ vaut $1$ si
+$n$ est pair, $-1$ si $n$ est impair}
+\explique{Les termes valent alternativement $-2$ et $4$ : ils ne se rapprochent d'aucun
+nombre et ne dépassent aucun seuil. On conjecture que \res{$(a_{n})$ n'a pas de
+limite}.}{elle diverge, comme $(-1)^{n}$}
+\cas{b)}
+\explique{$b_{1}=-1$ ; $b_{2}=\frac{1}{4}$ ; $b_{3}=-\frac{1}{9}$ ; $b_{4}=\frac{1}{16}$ ;
+$b_{5}=-\frac{1}{25}$.}{}
+\explique{Les termes changent de signe, mais leur distance à $0$, $\frac{1}{n^{2}}$, devient
+aussi petite qu'on veut : on conjecture que \res{$(b_{n})$ converge vers $0$}.}{}
+\cas{c)}
+\explique{$c_{1}=-1$ ; $c_{2}=2$ ; $c_{3}=-3$ ; $c_{4}=4$ ; $c_{5}=-5$.}{}
+\explique{Les termes de rang pair grandissent vers $+\infty$, ceux de rang impair vers
+$-\infty$ : on conjecture que \res{$(c_{n})$ n'a pas de limite}.}{elle n'est ni convergente,
+ni de limite $+\infty$ ou $-\infty$}
+\end{exo}
+
+\partie{Limites usuelles et opérations sur les limites}
+
+\begin{exo}[Avec des sommes]
+\cas{a)}
+\explique{$\limn n^{3}=+\infty$ et $\limn \sqrt{n}=+\infty$, donc par somme,
+\res{$\limn a_{n}=+\infty$}.}{$(+\infty)+(+\infty)$}
+\cas{b)}
+\explique{$\limn \frac{2}{n}=0$ et $\limn \left(-n^{2}\right)=-\infty$, donc par somme,
+\res{$\limn b_{n}=-\infty$}.}{$0+(-\infty)$}
+\cas{c)}
+\explique{$\limn \frac{1}{n}=0$ et $\limn \frac{3}{n^{2}}=0$, donc par somme,
+\res{$\limn c_{n}=4$}.}{$4+0+0$}
+\cas{d)}
+\explique{$\limn \left(-5n^{2}\right)=-\infty$ et $\limn \left(2-\frac{1}{n}\right)=2$, donc
+par somme, \res{$\limn d_{n}=-\infty$}.}{$-5\times(+\infty)$, puis $(-\infty)+2$}
+\end{exo}
+
+\begin{exo}[Avec des quotients]
+\cas{a)}
+\explique{$\limn \left(n^{2}+3\right)=+\infty$, donc par quotient,
+\res{$\limn a_{n}=0$}.}{$7$ divisé par « très grand »}
+\cas{b)}
+\explique{$\limn \left(4+\frac{2}{n^{2}}\right)=4$ et $\limn \left(\frac{3}{n}-2\right)=-2$,
+donc par quotient, \res{$\limn b_{n}=-2$}.}{$\frac{4}{-2}$}
+\cas{c)}
+\explique{$\limn \left(-2+\frac{5}{n}\right)=-2$ et $\limn \frac{1}{n^{2}}=0$, avec
+$\frac{1}{n^{2}}>0$ pour tout $n\in\Ns$. Par quotient,
+\res{$\limn c_{n}=-\infty$}.}{$-2$ divisé par « très proche de zéro », positif}
+\cas{d)}
+\explique{$\limn \left(5+\sqrt{n}\right)=+\infty$ et $\limn \left(1+\frac{3}{n}\right)=1$,
+donc par quotient, \res{$\limn d_{n}=+\infty$}.}{$\frac{+\infty}{1}$}
+\cas{e)}
+\explique{$\limn (-2-n)=-\infty$, donc par quotient, \res{$\limn e_{n}=0$}.}{$6$ divisé par
+« très grand »}
+\end{exo}
+
+\begin{exo}[Recycler des panneaux solaires]
+\cas{1.}
+\begin{calculs}
+r_{1} &= 1\,000-\frac{500}{2} = 750 &&\\
+r_{4} &= 1\,000-\frac{500}{5} = 900 &&
+\end{calculs}
+\explique{Le centre traitera \res{$750$~tonnes en 2027 et $900$~tonnes en 2030}.}{$2026+1$ et
+$2026+4$}
+\cas{2.}
+\explique{$\limn (n+1)=+\infty$, donc par quotient, $\limn \frac{500}{n+1}=0$ ; par somme,
+\res{$\limn r_{n}=1\,000$}.}{}
+\explique{Selon ce modèle, \res{le tonnage traité chaque année se rapproche de
+$1\,000$~tonnes}, sans jamais les atteindre.}{interprétation : on revient au contexte}
+\cas{3.}
+\begin{calculs}
+r_{n} &> 980 &&\\
+1\,000-\frac{500}{n+1} &> 980 &&\justif{on remplace $r_{n}$}\\
+\iff \frac{500}{n+1} &< 20 &&\justif{on retire $1\,000$, puis on multiplie par $-1$}\\
+\iff 500 &< 20(n+1) &&\justif{on multiplie par $n+1>0$}\\
+25 &< n+1 &&\justif{on divise par $20$}\\
+\iff n &> 24 &&
+\end{calculs}
+\explique{Le plus petit entier qui convient est $n=25$ : le centre traitera plus de
+$980$~tonnes \res{à partir de 2051}.}{$2026+25$ ; $r_{24}=980$ exactement}
+\end{exo}
+
+\partie{Limites et comparaison}
+
+\begin{exo}[Par comparaison]
+\explique{Chaque suite contient $(-1)^{n}$, qui n'a pas de limite mais reste entre $-1$
+et $1$ : on la compare à une suite plus simple.}{méthode 6}
+\cas{a)}
+\begin{calculs}
+(-1)^{n} &\geq -1 &&\justif{$(-1)^{n}$ vaut $1$ ou $-1$}\\
+\iff 3\times(-1)^{n} &\geq -3 &&\justif{on multiplie par $3>0$}\\
+\iff n^{2}+3\times(-1)^{n} &\geq n^{2}-3 &&\justif{on ajoute $n^{2}$}\\
+a_{n} &\geq n^{2}-3 &&
+\end{calculs}
+\explique{$\limn \left(n^{2}-3\right)=+\infty$, donc par comparaison,
+\res{$\limn a_{n}=+\infty$}.}{la suite minorante « pousse » vers le haut}
+\cas{b)}
+\begin{calculs}
+(-1)^{n} &\leq 1 &&\\
+\iff -2n+(-1)^{n} &\leq -2n+1 &&\justif{on ajoute $-2n$}\\
+b_{n} &\leq -2n+1 &&
+\end{calculs}
+\explique{$\limn (-2n+1)=-\infty$, donc par comparaison,
+\res{$\limn b_{n}=-\infty$}.}{la suite majorante « pousse » vers le bas}
+\cas{c)}
+\begin{calculs}
+(-1)^{n} &\geq -1 &&\\
+\iff 5\times(-1)^{n} &\geq -5 &&\justif{on multiplie par $5>0$}\\
+\iff n+5\times(-1)^{n} &\geq n-5 &&\justif{on ajoute $n$}\\
+c_{n} &\geq n-5 &&
+\end{calculs}
+\explique{$\limn (n-5)=+\infty$, donc par comparaison, \res{$\limn c_{n}=+\infty$}.}{}
+\cas{d)}
+\begin{calculs}
+(-1)^{n} &\leq 1 &&\\
+\iff 4\times(-1)^{n} &\leq 4 &&\justif{on multiplie par $4>0$}\\
+\iff 4\times(-1)^{n}-n^{2} &\leq 4-n^{2} &&\justif{on retire $n^{2}$}\\
+d_{n} &\leq 4-n^{2} &&
+\end{calculs}
+\explique{$\limn \left(4-n^{2}\right)=-\infty$, donc par comparaison,
+\res{$\limn d_{n}=-\infty$}.}{}
+\end{exo}
+
+\begin{exo}[Par encadrement]
+\explique{Pour une limite finie, on encadre la suite entre deux suites de même
+limite.}{méthode 7 : théorème des gendarmes}
+\cas{a)}
+\explique{Soit $n\in\Ns$.}{}
+\begin{calculs}
+-1 &\leq (-1)^{n}\leq 1 &&\justif{$(-1)^{n}$ vaut $1$ ou $-1$}\\
+\iff -2 &\leq 2\times(-1)^{n}\leq 2 &&\justif{on multiplie par $2>0$}\\
+\iff 1 &\leq 3+2\times(-1)^{n}\leq 5 &&\justif{on ajoute $3$}\\
+\iff \frac{1}{n} &\leq \frac{3+2\times(-1)^{n}}{n}\leq \frac{5}{n} &&\justif{on divise par $n>0$}\\
+\frac{1}{n} &\leq a_{n}\leq \frac{5}{n} &&
+\end{calculs}
+\explique{Les deux gendarmes convergent vers $0$ ; d'après le théorème des gendarmes,
+\res{$\limn a_{n}=0$}.}{}
+\cas{b)}
+\begin{calculs}
+-1 &\leq (-1)^{n}\leq 1 &&\\
+\iff -1 &\leq -(-1)^{n}\leq 1 &&\justif{on multiplie par $-1$ : l'encadrement se retourne}\\
+\iff -\frac{1}{\sqrt{n}} &\leq -\frac{(-1)^{n}}{\sqrt{n}}\leq \frac{1}{\sqrt{n}} &&\justif{on divise par $\sqrt{n}>0$}\\
+\iff 4-\frac{1}{\sqrt{n}} &\leq 4-\frac{(-1)^{n}}{\sqrt{n}}\leq 4+\frac{1}{\sqrt{n}} &&\justif{on ajoute $4$}\\
+4-\frac{1}{\sqrt{n}} &\leq b_{n}\leq 4+\frac{1}{\sqrt{n}} &&
+\end{calculs}
+\explique{$\limn \frac{1}{\sqrt{n}}=0$ : les deux gendarmes convergent vers $4$ ; d'après le
+théorème des gendarmes, \res{$\limn b_{n}=4$}.}{}
+\cas{c)}
+\begin{calculs}
+-1 &\leq (-1)^{n}\leq 1 &&\\
+\iff -4 &\leq 4\times(-1)^{n}\leq 4 &&\justif{on multiplie par $4>0$}\\
+\iff -\frac{4}{n+1} &\leq \frac{4\times(-1)^{n}}{n+1}\leq \frac{4}{n+1} &&\justif{on divise par $n+1>0$}\\
+\iff 5-\frac{4}{n+1} &\leq 5+\frac{4\times(-1)^{n}}{n+1}\leq 5+\frac{4}{n+1} &&\justif{on ajoute $5$}\\
+5-\frac{4}{n+1} &\leq c_{n}\leq 5+\frac{4}{n+1} &&
+\end{calculs}
+\explique{$\limn (n+1)=+\infty$, donc par quotient, $\limn \frac{4}{n+1}=0$ : les deux
+gendarmes convergent vers $5$.}{}
+\explique{D'après le théorème des gendarmes, \res{$\limn c_{n}=5$}.}{}
+\end{exo}
+
+\begin{exo}[Un compte d'épargne]
+\cas{1.}
+\begin{calculs}
+L_{1} &= 1{,}02\times 2\,000+150 = 2\,190 &&\\
+L_{2} &= 1{,}02\times 2\,190+150 = 2\,383{,}8 &&
+\end{calculs}
+\explique{\res{$L_{1}=2\,190$~€ et $L_{2}=2\,383{,}80$~€}.}{}
+\cas{2.}
+\begin{calculs}
+2\,000+150\times 1 &= 2\,150 &&\justif{et $L_{1}=2\,190\geq 2\,150$}\\
+2\,000+150\times 2 &= 2\,300 &&\justif{et $L_{2}=2\,383{,}8\geq 2\,300$}
+\end{calculs}
+\explique{\res{L'inégalité est vraie pour $n=1$ et $n=2$}.}{}
+\cas{3.}
+\explique{$\limn (2\,000+150n)=+\infty$ ; par comparaison,
+\res{$\limn L_{n}=+\infty$}.}{}
+\cas{4.}
+\explique{À la calculatrice (mode suite), $L_{9}\approx 3\,853{,}38$ et
+$L_{10}\approx 4\,080{,}45$.}{la suite est croissante : on s'arrête au premier terme qui
+dépasse}
+\explique{La somme dépassera $4\,000$~€ \res{après $10$ années}.}{}
+\end{exo}
+
+\partie{Limite d'une suite géométrique}
+
+\begin{exo}[Limites de suites géométriques]
+\explique{On cherche la limite de $q^{n}$ dans le tableau de la propriété~3, puis on applique
+les opérations.}{méthode 8}
+\cas{a)}
+\explique{$4>1$, donc \res{$\limn a_{n}=+\infty$}.}{}
+\cas{b)}
+\explique{$-1<-0{,}3<1$, donc \res{$\limn b_{n}=0$}.}{le signe alterne, mais les termes sont
+« écrasés » vers $0$}
+\cas{c)}
+\explique{$-1<0{,}7<1$, donc $\limn 0{,}7^{n}=0$ ; par produit puis par somme,
+\res{$\limn c_{n}=5$}.}{$2\times 0+5$}
+\cas{d)}
+\explique{$1{,}1>1$, donc $\limn 1{,}1^{n}=+\infty$ ; par produit par $-3<0$,
+\res{$\limn d_{n}=-\infty$}.}{}
+\cas{e)}
+\explique{$2>1$, donc $\limn 2^{n}=+\infty$ ; par quotient,
+\res{$\limn e_{n}=0$}.}{$4$ divisé par « très grand »}
+\end{exo}
+
+\begin{exo}[Un traceur médical]
+\cas{1.}
+\explique{Diminuer de $11\,\%$, c'est multiplier par $1-0{,}11=0{,}89$ : pour tout
+$n\in\N$, \res{$m_{n+1}=0{,}89\,m_{n}$}.}{coefficient multiplicateur}
+\explique{$(m_{n})$ est géométrique de raison $0{,}89$ et de premier terme $20$ : pour tout
+$n\in\N$, \res{$m_{n}=20\times 0{,}89^{n}$}.}{}
+\cas{2.}
+\explique{$-1<0{,}89<1$, donc $\limn 0{,}89^{n}=0$ ; par produit,
+\res{$\limn m_{n}=0$}.}{}
+\explique{\res{La masse de traceur dans l'organisme devient aussi petite qu'on veut} : le
+traceur finit par être presque entièrement éliminé.}{}
+\cas{3.}
+\begin{python}
+def heures():
+    n = 0
+    m = 20
+    while m >= 1 :
+        n = n + 1
+        m = 0.89*m
+    return n
+\end{python}
+\explique{La boucle tourne \res{tant que $m\geq 1$} ; chaque tour fait passer une heure :
+\res{$m=0{,}89\,m$}.}{elle s'arrête dès qu'il reste moins de $1$~mg}
+\cas{4.}
+\explique{À la calculatrice, $m_{25}=20\times 0{,}89^{25}\approx 1{,}09$ et
+$m_{26}\approx 0{,}97$ : la fonction renvoie \res{$26$}.}{}
+\explique{Il reste moins de $1$~mg de traceur \res{au bout de $26$~heures}.}{}
+\end{exo}
+
+\begin{exo}[Deux évolutions en pourcentage]
+\cas{1.}
+\explique{Baisser de $8\,\%$, c'est multiplier par $0{,}92$ ; augmenter de $15\,\%$, c'est
+multiplier par $1{,}15$. Les suites $(p_{n})$ et $(E_{n})$ sont géométriques, de raisons
+$0{,}92$ et $1{,}15$.}{coefficients multiplicateurs}
+\begin{calculs}
+p_{n} &= \res{300\times 0{,}92^{n}} &&\justif{$p_{n}=p_{0}\times q^{n}$}\\
+E_{n} &= \res{40\times 1{,}15^{n}} &&
+\end{calculs}
+\cas{2.}
+\explique{$-1<0{,}92<1$, donc $\limn 0{,}92^{n}=0$ ; par produit,
+\res{$\limn p_{n}=0$}.}{propriété~3}
+\explique{$1{,}15>1$, donc $\limn 1{,}15^{n}=+\infty$ ; par produit par $40>0$,
+\res{$\limn E_{n}=+\infty$}.}{}
+\cas{3.}
+\explique{\res{Non} : le nombre de vélos et d'habitants est limité, le nombre d'emprunts ne
+peut pas augmenter sans fin. Le modèle ne vaut que pour quelques années.}{on revient au
+contexte}
+\cas{4.}
+\begin{calculs}
+p_{8} &= 300\times 0{,}92^{8} &&\\
+p_{8} &\approx 153{,}97 &&\justif{encore au-dessus de $150$}\\
+p_{9} &\approx 141{,}65 &&\justif{premier terme sous $150$}
+\end{calculs}
+\explique{La suite $(p_{n})$ est décroissante : la batterie coûtera moins de $150$~€
+\res{à partir de 2035}.}{$2026+9$}
+\end{exo}
+
+\partie{Sommes de termes (rappels de 1\textsuperscript{re}) et limite}
+
+\begin{exo}[Calculer des sommes]
+\cas{a)}
+\begin{calculs}
+S_{1} &= \frac{50\times 51}{2} &&\justif{$1+2+\dots+n=\frac{n(n+1)}{2}$, avec $n=50$}\\
+S_{1} &= \res{1\,275} &&
+\end{calculs}
+\cas{b)}
+\explique{Les termes $3$ ; $5$ ; … ; $101$ sont ceux d'une suite arithmétique de raison
+$2$ ; il y a $\frac{101-3}{2}+1=50$ termes.}{on compte les écarts, plus un}
+\begin{calculs}
+S_{2} &= 50\times\frac{3+101}{2} &&\justif{(nombre de termes) $\times$ $\frac{\text{premier}+\text{dernier}}{2}$}\\
+S_{2} &= \res{2\,600} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+S_{3} &= \frac{1-2^{11}}{1-2} &&\justif{$1+q+\dots+q^{n}=\frac{1-q^{n+1}}{1-q}$, avec $n=10$}\\
+S_{3} &= \frac{1-2\,048}{-1} &&\\
+S_{3} &= \res{2\,047} &&
+\end{calculs}
+\cas{d)}
+\begin{calculs}
+S_{4} &= \frac{1-\left(\frac{1}{3}\right)^{6}}{1-\frac{1}{3}} &&\justif{$q=\frac{1}{3}$ et $n=5$ : exposant $6$}\\
+S_{4} &= \frac{1-\frac{1}{729}}{\frac{2}{3}} &&\\
+S_{4} &= \frac{728}{729}\times\frac{3}{2} &&\justif{diviser par $\frac{2}{3}$, c'est multiplier par $\frac{3}{2}$}\\
+S_{4} &= \res{\frac{364}{243}} &&\justif{on simplifie par $6$}
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Limites de sommes]
+\explique{Chaque somme commence à $q^{0}$ et s'arrête à $q^{n}$ : elle compte $n+1$
+termes.}{méthode 9}
+\cas{a)}
+\begin{calculs}
+a_{n} &= \frac{1-0{,}5^{n+1}}{1-0{,}5} &&\\
+a_{n} &= 2\left(1-0{,}5^{n+1}\right) &&\justif{$\frac{1}{0{,}5}=2$}
+\end{calculs}
+\explique{$-1<0{,}5<1$, donc $\limn 0{,}5^{n+1}=0$ ; par somme puis par produit,
+\res{$\limn a_{n}=2$}.}{}
+\cas{b)}
+\begin{calculs}
+b_{n} &= \frac{1-\left(-\frac{1}{3}\right)^{n+1}}{1-\left(-\frac{1}{3}\right)} &&\justif{$q=-\frac{1}{3}$}\\
+b_{n} &= \frac{3}{4}\left(1-\left(-\frac{1}{3}\right)^{n+1}\right) &&\justif{$1+\frac{1}{3}=\frac{4}{3}$}
+\end{calculs}
+\explique{$-1<-\frac{1}{3}<1$ ; par somme puis par produit,
+\res{$\limn b_{n}=\frac{3}{4}$}.}{}
+\cas{c)}
+\begin{calculs}
+c_{n} &= 5\times\frac{1-0{,}2^{n+1}}{1-0{,}2} &&\justif{on factorise par $5$}\\
+c_{n} &= 6{,}25\left(1-0{,}2^{n+1}\right) &&\justif{$\frac{5}{0{,}8}=6{,}25$}
+\end{calculs}
+\explique{$-1<0{,}2<1$ ; par somme puis par produit, \res{$\limn c_{n}=6{,}25$}.}{}
+\cas{d)}
+\begin{calculs}
+d_{n} &= \frac{1-2^{n+1}}{1-2} &&\\
+d_{n} &= 2^{n+1}-1 &&\justif{on divise par $-1$}
+\end{calculs}
+\explique{$2>1$, donc $\limn 2^{n+1}=+\infty$ ; par somme, \res{$\limn d_{n}=+\infty$}.}{une
+somme de termes qui grandissent ne reste pas finie}
+\end{exo}
+
+\begin{exo}[Une montgolfière qui monte]
+\cas{1.}
+\explique{La troisième étape fait monter la montgolfière de $0{,}8\times 24=19{,}2$~m.}{$80\,\%$ de
+la hauteur gagnée juste avant}
+\begin{calculs}
+H_{3} &= 30+24+19{,}2 &&\\
+H_{3} &= \res{73{,}2} &&
+\end{calculs}
+\cas{2.}
+\explique{Les hauteurs gagnées sont $30$ ; $30\times 0{,}8$ ; $30\times 0{,}8^{2}$… : celle de
+l'étape $k$ vaut $30\times 0{,}8^{k-1}$. Après $n$ étapes,
+\res{$H_{n}=30+30\times 0{,}8+\dots+30\times 0{,}8^{n-1}$}.}{une suite géométrique de raison
+$0{,}8$}
+\begin{calculs}
+H_{n} &= 30\times\frac{1-0{,}8^{n}}{1-0{,}8} &&\justif{$n$ termes, de $0{,}8^{0}$ à $0{,}8^{n-1}$}\\
+H_{n} &= \frac{30}{0{,}2}\left(1-0{,}8^{n}\right) &&\\
+H_{n} &= \res{150\left(1-0{,}8^{n}\right)} &&
+\end{calculs}
+\cas{3.}
+\explique{$-1<0{,}8<1$, donc $\limn 0{,}8^{n}=0$ ; par somme puis par produit,
+\res{$\limn H_{n}=150$}.}{}
+\cas{4.}
+\explique{Pour tout $n\in\Ns$, $0{,}8^{n}>0$, donc $H_{n}<150$ : \res{la montgolfière ne
+dépasse jamais $150$~m}, donc pas $160$~m.}{}
+\explique{À la calculatrice, $H_{12}\approx 139{,}69$ et $H_{13}\approx 141{,}75$ : la montgolfière
+dépasse $140$~m \res{à partir de l'étape $13$}.}{la suite est croissante}
+\end{exo}
+
+\partie{Suites arithmético-géométriques}
+
+\begin{exo}[Une suite arithmético-géométrique]
+\cas{1.}
+\begin{calculs}
+c &= 0{,}5\,c+4 &&\\
+\iff 0{,}5\,c &= 4 &&\justif{on retire $0{,}5\,c$}\\
+\iff c &= 8 &&\justif{on divise par $0{,}5$}
+\end{calculs}
+\explique{\res{$c=8$}.}{c'est aussi $\frac{b}{1-a}=\frac{4}{0{,}5}$}
+\cas{2.}
+\explique{Soit $n\in\N$.}{méthode 10}
+\begin{calculs}
+v_{n+1} &= u_{n+1}-8 &&\\
+v_{n+1} &= 0{,}5\,u_{n}+4-8 &&\justif{on remplace $u_{n+1}$}\\
+v_{n+1} &= 0{,}5\,u_{n}-4 &&\\
+v_{n+1} &= 0{,}5\left(u_{n}-8\right) &&\justif{$0{,}5\times 8=4$}\\
+v_{n+1} &= 0{,}5\,v_{n} &&
+\end{calculs}
+\explique{\res{$(v_{n})$ est géométrique de raison $0{,}5$ et de premier terme
+$v_{0}=2-8=-6$}.}{}
+\cas{3.}
+\explique{Pour tout $n\in\N$, $v_{n}=-6\times 0{,}5^{n}$ et $u_{n}=v_{n}+8$, donc
+\res{$u_{n}=8-6\times 0{,}5^{n}$}.}{}
+\cas{4.}
+\explique{$-1<0{,}5<1$, donc $\limn 0{,}5^{n}=0$ ; par produit puis par somme,
+\res{$\limn u_{n}=8$}.}{la limite est le nombre $c$}
+\end{exo}
+
+\begin{exo}[Les adhérents d'une ressourcerie]
+\cas{1.}
+\explique{Garder $75\,\%$ des adhérents, c'est multiplier par $0{,}75$ ; on ajoute les $500$
+nouveaux : pour tout $n\in\N$, \res{$a_{n+1}=0{,}75\,a_{n}+500$}.}{}
+\cas{2.}
+\explique{Soit $n\in\N$.}{}
+\begin{calculs}
+b_{n+1} &= a_{n+1}-2\,000 &&\\
+b_{n+1} &= 0{,}75\,a_{n}+500-2\,000 &&\\
+b_{n+1} &= 0{,}75\,a_{n}-1\,500 &&\\
+b_{n+1} &= 0{,}75\left(a_{n}-2\,000\right) &&\justif{$0{,}75\times 2\,000=1\,500$}\\
+b_{n+1} &= 0{,}75\,b_{n} &&
+\end{calculs}
+\explique{\res{$(b_{n})$ est géométrique de raison $0{,}75$}, de premier terme
+$b_{0}=1\,500-2\,000=-500$.}{}
+\cas{3.}
+\explique{Pour tout $n\in\N$, $b_{n}=-500\times 0{,}75^{n}$, donc
+\res{$a_{n}=2\,000-500\times 0{,}75^{n}$}.}{$a_{n}=b_{n}+2\,000$}
+\explique{$-1<0{,}75<1$ ; par produit puis par somme, \res{$\limn a_{n}=2\,000$} : le nombre
+d'adhérents se rapproche de $2\,000$.}{}
+\cas{4.}
+\begin{python}
+def annee():
+    n = 0
+    a = 1500
+    while a <= 1950 :
+        n = n + 1
+        a = 0.75*a + 500
+    return 2026 + n
+\end{python}
+\explique{La boucle tourne \res{tant que $a\leq 1\,950$}, avec \res{$a=0{,}75\,a+500$}.}{}
+\explique{À la calculatrice, $a_{8}\approx 1\,949{,}9$ et $a_{9}\approx 1\,962{,}5$ : la
+fonction renvoie \res{$2035$}.}{$2026+9$}
+\end{exo}
+
+\begin{exo}[Une perfusion]
+\cas{1.}
+\explique{Éliminer $25\,\%$, c'est multiplier par $0{,}75$ ; la machine ajoute $1{,}5$~mL :
+pour tout $n\in\N$, \res{$q_{n+1}=0{,}75\,q_{n}+1{,}5$}.}{}
+\cas{2.}
+\explique{Soit $n\in\N$.}{méthode 10}
+\begin{calculs}
+r_{n+1} &= q_{n+1}-6 &&\justif{on remplace $n$ par $n+1$}\\
+r_{n+1} &= 0{,}75\,q_{n}+1{,}5-6 &&\justif{relation de récurrence}\\
+r_{n+1} &= 0{,}75\,q_{n}-4{,}5 &&\\
+r_{n+1} &= 0{,}75\left(q_{n}-6\right) &&\justif{$0{,}75\times 6=4{,}5$}\\
+r_{n+1} &= 0{,}75\,r_{n} &&
+\end{calculs}
+\explique{\res{$(r_{n})$ est géométrique de raison $0{,}75$}, de premier terme
+$r_{0}=12-6=6$.}{}
+\begin{calculs}
+r_{n} &= 6\times 0{,}75^{n} &&\justif{$r_{n}=r_{0}\times q^{n}$}\\
+q_{n} &= r_{n}+6 &&\justif{car $r_{n}=q_{n}-6$}\\
+q_{n} &= \res{6+6\times 0{,}75^{n}} &&
+\end{calculs}
+\cas{3.}
+\explique{Soit $n\in\N$.}{}
+\begin{calculs}
+q_{n+1}-q_{n} &= 6\times 0{,}75^{n+1}-6\times 0{,}75^{n} &&\\
+q_{n+1}-q_{n} &= 6\times 0{,}75^{n}\left(0{,}75-1\right) &&\justif{on factorise par $6\times 0{,}75^{n}$}\\
+q_{n+1}-q_{n} &= -1{,}5\times 0{,}75^{n} &&
+\end{calculs}
+\explique{$0{,}75^{n}>0$, donc $q_{n+1}-q_{n}<0$ : \res{la suite $(q_{n})$ est
+décroissante}.}{}
+\cas{4.}
+\explique{$-1<0{,}75<1$ ; par produit puis par somme, $\limn q_{n}=6$. Une fois stabilisée,
+\res{la quantité de médicament sera d'environ $6$~mL}.}{}
+\end{exo}
+
+\partie{Suites définies par une fonction}
+
+\begin{exo}[Représenter une suite et conjecturer]
+\cas{1)}
+\begin{calculs}
+u_{1} &= f(0) = 0{,}5\times 0+3 = \res{3} &&\\
+u_{2} &= f(3) = 0{,}5\times 3+3 = \res{4{,}5} &&\\
+u_{3} &= f(4{,}5) = 0{,}5\times 4{,}5+3 = \res{5{,}25} &&
+\end{calculs}
+\cas{2)}
+\begin{calculs}
+u_{n+1} &= \res{0{,}5\,u_{n}+3} &&\justif{on remplace $x$ par $u_{n}$ dans $f(x)$}
+\end{calculs}
+\cas{3) et 5)}
+\explique{On part de $u_{0}$ sur l'axe des abscisses ; on monte à la courbe de $f$ (on lit
+$u_{1}$ en ordonnée), puis on rejoint horizontalement la droite $y=x$ pour reporter
+$u_{1}$ sur l'axe des abscisses, et ainsi de suite.}{l'« escalier »}
+\begin{center}
+\begin{minipage}{0.48\linewidth}\centering
+\begin{tikzpicture}[x=0.55cm,y=0.55cm]
+  \repere{0}{0}{11}{9}
+  \gradx{2,4,6,8,10} \grady{2,4,6,8}
+  \draw[coulCourbeB,line width=0.8pt] (0,0)--(9,9) node[above,font=\footnotesize]{$y=x$};
+  \draw[coulCourbe,line width=1.1pt] (0,3)--(11,8.5);
+  \node[coulCourbe,font=\footnotesize] at (10,7.4) {$\Cf$};
+  \draw[coulRep,thick] (0,0)--(0,3)--(3,3)--(3,4.5)--(4.5,4.5)--(4.5,5.25)--(5.25,5.25);
+  \draw[coulRep,densely dashed] (3,3)--(3,0) (4.5,4.5)--(4.5,0) (5.25,5.25)--(5.25,0);
+  \foreach \x/\l in {0/u_{0},3/u_{1},4.5/u_{2},5.25/u_{3}}
+    \path (\x,0) node[croix,coulRep]{} (\x,-1.1) node[coulRep,font=\footnotesize,inner sep=1pt]{$\l$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}\centering
+\begin{tikzpicture}[x=0.55cm,y=0.55cm]
+  \repere{0}{0}{11}{9}
+  \gradx{2,4,6,8,10} \grady{2,4,6,8}
+  \draw[coulCourbeB,line width=0.8pt] (0,0)--(9,9) node[above,font=\footnotesize]{$y=x$};
+  \draw[coulCourbe,line width=1.1pt] (0,3)--(11,8.5);
+  \node[coulCourbe,font=\footnotesize] at (10,7.4) {$\Cf$};
+  \draw[coulRep,thick] (10,0)--(10,8)--(8,8)--(8,7)--(7,7)--(7,6.5)--(6.5,6.5);
+  \draw[coulRep,densely dashed] (8,8)--(8,0) (7,7)--(7,0) (6.5,6.5)--(6.5,0);
+  \foreach \x in {10,8,7,6.5} \path (\x,0) node[croix,coulRep]{};
+  \foreach \x/\l in {10/v_{0},8/v_{1},7.25/v_{2},6.25/v_{3}}
+    \path (\x,-1.1) node[coulRep,font=\footnotesize,inner sep=1pt]{$\l$};
+\end{tikzpicture}
+\end{minipage}
+\end{center}
+\explique{Pour $(v_{n})$ : $v_{1}=f(10)=8$, $v_{2}=f(8)=7$, $v_{3}=f(7)=6{,}5$.}{mêmes
+calculs qu'au 1)}
+\cas{4) et 5)}
+\explique{\res{$(u_{n})$ semble croissante} et \res{$(v_{n})$ semble décroissante} ; les
+termes des deux suites semblent se rapprocher de \res{$6$}, abscisse du point où la courbe
+de $f$ coupe la droite $y=x$.}{$f(6)=0{,}5\times 6+3=6$}
+\rem{La même fonction $f$, croissante, donne une suite croissante ou décroissante selon le
+premier terme : le sens de variation de $f$ ne suffit pas.}
+\end{exo}
+
+\begin{exo}[Explicite ou par récurrence]
+\cas{1)}
+\begin{calculs}
+u_{0} &= f(0) = \res{5} &&\justif{on remplace $x$ par le rang}\\
+u_{1} &= f(1) = 1-4+5 = \res{2} &&\\
+u_{2} &= f(2) = 4-8+5 = \res{1} &&\\
+u_{3} &= f(3) = 9-12+5 = \res{2} &&\\
+u_{10} &= f(10) = 100-40+5 = \res{65} &&\justif{directement, sans les termes précédents}
+\end{calculs}
+\cas{2)}
+\begin{calculs}
+v_{1} &= f(v_{0}) = f(1) = \res{2} &&\justif{on remplace $x$ par le terme précédent}\\
+v_{2} &= f(v_{1}) = f(2) = \res{1} &&\\
+v_{3} &= f(v_{2}) = f(1) = \res{2} &&\\
+v_{4} &= f(v_{3}) = f(2) = \res{1} &&
+\end{calculs}
+\cas{3)}
+\explique{Non : $v_{10}$ se calcule à partir de $v_{9}$, pas à partir du rang $10$
+($f(10)=65$ n'est pas $v_{10}$). Ici, les termes valent alternativement $1$ (rangs pairs)
+et $2$ (rangs impairs), donc \res{$v_{10}=1$}.}{$10$ est pair}
+\cas{4)}
+\begin{calculs}
+w_{1} &= f(3) = \res{2} &&\\
+w_{2} &= f(2) = \res{1} &&\\
+w_{3} &= f(1) = \res{2} &&
+\end{calculs}
+\explique{Dès le rang $1$, \res{$(w_{n})$ prend les mêmes valeurs que $(v_{n})$} : $w_{1}=v_{1}$,
+et chaque terme ne dépend que du précédent.}{une suite récurrente ne « se souvient » que du
+terme précédent}
+\end{exo}
+
+\begin{exo}[Lire une suite sur un graphique]
+\cas{1)}
+\begin{calculs}
+u_{1} &= f(0) = \sqrt{3} \approx \res{1{,}73} &&\\
+v_{1} &= f(6) = \sqrt{15} \approx \res{3{,}87} &&\justif{$2\times 6+3=15$}
+\end{calculs}
+\cas{2)}
+\explique{Même construction qu'à l'exercice 25 : de la courbe à la droite $y=x$, puis
+report sur l'axe des abscisses.}{$u_{2}\approx 2{,}54$, $u_{3}\approx 2{,}84$ ;
+$v_{2}\approx 3{,}28$, $v_{3}\approx 3{,}09$}
+\begin{center}
+\begin{tikzpicture}[x=1.6cm,y=1.6cm]
+  \repere{0}{0}{7}{5}
+  \gradx{1,2,3,4,5,6,7} \grady{1,2,3,4,5}
+  \draw[coulCourbeB,line width=0.8pt] (0,0)--(5,5) node[right,font=\footnotesize]{$y=x$};
+  \draw[coulCourbe,line width=1.1pt] plot[domain=0:7,samples=80] (\x,{sqrt(2*\x+3)});
+  \node[coulCourbe,font=\footnotesize] at (6.6,4.55) {$\Cf$};
+  \draw[coulRep,thick] (0,0)--(0,1.732)--(1.732,1.732)--(1.732,2.542)--(2.542,2.542)--(2.542,2.842)--(2.842,2.842);
+  \draw[coulRep,densely dashed] (1.732,1.732)--(1.732,0) (2.542,2.542)--(2.542,0) (2.842,2.842)--(2.842,0);
+  \foreach \x in {0,1.732,2.542,2.842} \path (\x,0) node[croix,coulRep]{};
+  \foreach \x/\l in {0/u_{0},1.732/u_{1},2.45/u_{2},2.93/u_{3}}
+    \path (\x,-0.45) node[coulRep,font=\footnotesize,inner sep=1pt]{$\l$};
+  \draw[coulCourbeC,thick] (6,0)--(6,3.873)--(3.873,3.873)--(3.873,3.281)--(3.281,3.281)--(3.281,3.091)--(3.091,3.091);
+  \draw[coulCourbeC,densely dashed] (3.873,3.873)--(3.873,0) (3.281,3.281)--(3.281,0) (3.091,3.091)--(3.091,0);
+  \foreach \x in {6,3.873,3.281,3.091} \path (\x,0) node[croix,coulCourbeC]{};
+  \foreach \x/\l in {6/v_{0},3.873/v_{1},3.4/v_{2},2.98/v_{3}}
+    \path (\x,-0.75) node[coulCourbeC,font=\footnotesize,inner sep=1pt]{$\l$};
+\end{tikzpicture}
+\end{center}
+\cas{3)}
+\explique{\res{$(u_{n})$ semble croissante} et \res{$(v_{n})$ semble décroissante} ; les
+termes des deux suites semblent se rapprocher de \res{$3$}.}{abscisse du point d'intersection
+de $\Cf$ et de la droite $y=x$}
+\cas{4)}
+\explique{Pour $x\geq 0$, les deux membres de $\sqrt{2x+3}=x$ sont positifs : l'équation
+équivaut à $2x+3=x^{2}$.}{on élève au carré deux nombres positifs}
+\begin{calculs}
+x^{2}-2x-3 &= 0 &&\\
+\iff (x-3)(x+1) &= 0 &&\justif{on vérifie en développant : $x^{2}+x-3x-3$}
+\end{calculs}
+\eqproduit{x-3 &= 0\\ x &= 3}{x+1 &= 0\\ x &= -1}
+\explique{Seule la solution positive convient : $\res{S=\ens{3}}$. C'est cohérent avec la
+conjecture : la courbe coupe la droite $y=x$ au point d'abscisse $3$.}{$-1$ n'est pas dans
+$\intfo{0}{+\infty}$}
+\end{exo}
+
+\partiesansnum{Problème}
+
+\begin{exo}[Des cigognes dans une réserve]
+\cas{1.}
+\explique{Augmenter de $5\,\%$, c'est multiplier par $1{,}05$, donc $(a_{n})$ est géométrique de
+raison $1{,}05$ et de premier terme $400$, donc pour tout $n\in\N$,
+\res{$a_{n}=400\times 1{,}05^{n}$}.}{}
+\explique{$1{,}05>1$, donc $\limn 1{,}05^{n}=+\infty$ ; par produit,
+\res{$\limn a_{n}=+\infty$}.}{}
+\explique{\res{La réserve a une place et une nourriture limitées} : le nombre de cigognes ne
+peut pas augmenter sans fin. Le modèle A ne convient pas à long terme.}{on revient au
+contexte}
+\cas{2. a)}
+\begin{calculs}
+b_{1} &= 0{,}9\times 400+60 = \res{420} &&\justif{la relation avec $n=0$}\\
+b_{2} &= 0{,}9\times 420+60 = \res{438} &&
+\end{calculs}
+\cas{2. b)}
+\explique{Soit $n\in\N$.}{méthode 10}
+\begin{calculs}
+v_{n+1} &= b_{n+1}-600 &&\justif{on remplace $n$ par $n+1$}\\
+v_{n+1} &= 0{,}9\,b_{n}+60-600 &&\justif{relation de récurrence}\\
+v_{n+1} &= 0{,}9\,b_{n}-540 &&\\
+v_{n+1} &= 0{,}9\left(b_{n}-600\right) &&\justif{$0{,}9\times 600=540$}\\
+v_{n+1} &= 0{,}9\,v_{n} &&
+\end{calculs}
+\begin{calculs}
+v_{0} &= 400-600 = -200 &&
+\end{calculs}
+\explique{\res{$(v_{n})$ est géométrique de raison $0{,}9$ et de premier terme
+$v_{0}=-200$}.}{}
+\cas{2. c)}
+\begin{calculs}
+v_{n} &= -200\times 0{,}9^{n} &&\justif{$v_{n}=v_{0}\times q^{n}$}\\
+b_{n} &= v_{n}+600 &&\justif{car $v_{n}=b_{n}-600$}\\
+b_{n} &= \res{600-200\times 0{,}9^{n}} &&
+\end{calculs}
+\cas{2. d)}
+\explique{$-1<0{,}9<1$, donc $\limn 0{,}9^{n}=0$ ; par produit puis par somme,
+\res{$\limn b_{n}=600$}.}{$600-200\times 0$}
+\explique{\res{À long terme, le nombre de cigognes se stabilise autour de $600$}.}{}
+\cas{2. e)}
+\begin{python}
+def annee():
+    n = 0
+    b = 400
+    while b <= 580 :
+        n = n + 1
+        b = 0.9*b + 60
+    return 2026 + n
+\end{python}
+\explique{La boucle tourne \res{tant que $b\leq 580$} ; chaque tour fait passer une année :
+\res{$b=0{,}9\,b+60$}.}{elle s'arrête dès que $b>580$}
+\begin{calculs}
+b_{21} &= 600-200\times 0{,}9^{21} &&\\
+b_{21} &\approx 578{,}12 &&\justif{encore sous $580$}\\
+b_{22} &\approx 580{,}30 &&\justif{premier terme au-dessus de $580$}
+\end{calculs}
+\explique{La fonction renvoie \res{$2048$} : la réserve comptera plus de $580$ cigognes à
+partir de 2048.}{$2026+22$}
+\end{exo}
+
+\end{document}
