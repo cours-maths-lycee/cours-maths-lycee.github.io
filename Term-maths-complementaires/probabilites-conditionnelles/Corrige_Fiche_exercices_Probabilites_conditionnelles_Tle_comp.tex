@@ -1,0 +1,1011 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\iflycee@unecolonne
+\lycee@unecolonnetrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.8pt,arc=2pt,
+  left=6pt,right=6pt,top=8pt,bottom=5pt,
+  before skip=9pt,after skip=4pt,
+  coltitle=white,fonttitle=\bfseries\small,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+\newcounter{exo}
+\newtcolorbox{exercice}[1][]{exercice corrige,
+  phantom={\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+\geometry{top=1.8cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+\renewcommand{\lycee@pied}{\thepage}
+
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  before skip=8pt,after skip=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+
+\newcommand{\entetefiche}[2]{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.92\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.4pt,arc=3pt,halign=center,top=6pt,bottom=6pt]
+      {\large\bfseries\color{coulPart} CORRIGÉ --- FICHE D'EXERCICES}\\[3pt]
+      {\normalsize\bfseries #1}\\[2pt]
+      {\normalsize #2}
+    \end{tcolorbox}
+  \end{center}}
+
+\newcounter{partie}
+\newcommand{\partie}[1]{%
+  \stepcounter{partie}%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}\Roman{partie} --- #1\signet{1}{\Roman{partie} --- #1}
+  \end{tcolorbox}}
+\newcommand{\partiesansnum}[1]{%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}#1\signet{1}{#1}
+  \end{tcolorbox}}
+
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=3pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\newlist{expr}{enumerate}{1}
+\setlist[expr]{label={\Alph*\ $=$},leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\res}[1]{{\color{coulRep}#1}}
+\newcommand{\rem}[1]{\par\smallskip{\small\itshape\color{black!60}$\rightarrow$ #1}}
+\newenvironment{calculs}{\par\smallskip\noindent$\displaystyle\begin{aligned}[t]}%
+  {\end{aligned}$\par\smallskip}
+\newcommand{\justif}[1]{\quad\text{\small\itshape\color{black!60}#1}}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.6\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.37\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+
+\setlength{\parskip}{2pt}
+
+\makeatother
+\entete{Chapitre 2 --- Probabilités conditionnelles --- corrigé}{Terminale maths complémentaires}
+
+\newtcblisting{python}{%
+  listing only,enhanced,breakable,
+  colback=black!3,colframe=black!35,boxrule=0.5pt,arc=1pt,
+  left=6pt,right=6pt,top=2pt,bottom=2pt,
+  listing options={language=Python,basicstyle=\ttfamily\small,
+    keywordstyle=\color{coulMeth}\bfseries,columns=fullflexible,
+    keepspaces=true,showstringspaces=false,aboveskip=0pt,belowskip=0pt}}
+
+\tikzset{evt/.style={inner sep=2pt},
+  proba/.style={font=\footnotesize,fill=white,inner sep=1pt},
+  nom/.style={font=\footnotesize,inner sep=1.5pt,sloped},
+  arbA/.style={},arbnA/.style={},arbAB/.style={},arbAnB/.style={},arbnAB/.style={},
+  arbnAnB/.style={},chemin/.style={coulExo,line width=1.4pt}}
+\newcommand{\arbcontraires}[2]{\def\arbnA{#1}\def\arbnB{#2}}
+\newcommand{\arbfeuilles}[4]{\def\arbfAB{#1}\def\arbfAnB{#2}\def\arbfnAB{#3}\def\arbfnAnB{#4}}
+\newcommand{\arbsansfeuilles}{\def\arbpasfeuilles{}}
+\newcommand{\arbvaleurs}{\def\arbseules{}\arbsansfeuilles}
+\newcommand{\arblab}[2]{\ifx\arbseules\undefined
+  $#1\if\relax\detokenize{#2}\relax\else=#2\fi$\else$#2$\fi}
+\newcommand{\arbfeuille}[2]{%
+  \node[right,font=\footnotesize] at (#1.east) {$#2\ifx\arbtmp\empty\else=\arbtmp\fi$};}
+\newcommand{\arbre}[8]{%
+  \ifx\arbnA\undefined\def\arbNA{\overline{#1}}\else\let\arbNA\arbnA\fi
+  \ifx\arbnB\undefined\def\arbNB{\overline{#2}}\else\let\arbNB\arbnB\fi
+  \node (O) at (0,0) {};
+  \node[evt] (A) at (3.4,1.2) {$#1$};
+  \node[evt] (nA) at (3.4,-1.2) {$\arbNA$};
+  \node[evt] (AB) at (7.2,1.9) {$#2$};
+  \node[evt] (AnB) at (7.2,0.5) {$\arbNB$};
+  \node[evt] (nAB) at (7.2,-0.5) {$#2$};
+  \node[evt] (nAnB) at (7.2,-1.9) {$\arbNB$};
+  \draw[arbA] (O.center) -- node[nom,above]{\arblab{P(#1)}{#3}} (A);
+  \draw[arbnA] (O.center) -- node[nom,below]{\arblab{P(\arbNA)}{#4}} (nA);
+  \draw[arbAB] (A) -- node[nom,above]{\arblab{P_{#1}(#2)}{#5}} (AB);
+  \draw[arbAnB] (A) -- node[nom,below]{\arblab{P_{#1}(\arbNB)}{#6}} (AnB);
+  \draw[arbnAB] (nA) -- node[nom,above]{\arblab{P_{\arbNA}(#2)}{#7}} (nAB);
+  \draw[arbnAnB] (nA) -- node[nom,below]{\arblab{P_{\arbNA}(\arbNB)}{#8}} (nAnB);
+  \ifx\arbpasfeuilles\undefined
+    \ifx\arbfAB\undefined\arbfeuilles{}{}{}{}\fi
+    \let\arbtmp\arbfAB\arbfeuille{AB}{P(#1\cap #2)}
+    \let\arbtmp\arbfAnB\arbfeuille{AnB}{P(#1\cap\arbNB)}
+    \let\arbtmp\arbfnAB\arbfeuille{nAB}{P(\arbNA\cap #2)}
+    \let\arbtmp\arbfnAnB\arbfeuille{nAnB}{P(\arbNA\cap\arbNB)}
+  \fi}
+\newcommand{\feuille}[2]{\node[right,font=\footnotesize] at (#1.east) {#2};}
+\newcommand{\arbremachines}[3]{%
+  \node (O) at (0,0) {};
+  \foreach \p/\q/\r [count=\i] in {#3}{%
+    \pgfmathsetmacro{\y}{4.6-2.3*\i}
+    \node[evt] (M\i) at (3.4,\y) {$#1_{\i}$};
+    \ifnum\i=3 \tikzset{arbpos/.style={below}}\else\tikzset{arbpos/.style={above}}\fi
+    \draw (O.center) -- node[nom,arbpos]{$P(#1_{\i})=\p$} (M\i);
+    \node[evt] (D\i) at (7.2,\y+0.6) {$#2$};
+    \node[evt] (nD\i) at (7.2,\y-0.6) {$\overline{#2}$};
+    \draw (M\i) -- node[nom,above]{$P_{#1_{\i}}(#2)=\q$} (D\i);
+    \draw (M\i) -- node[nom,below]{$P_{#1_{\i}}(\overline{#2})={\color{coulExo}\r}$} (nD\i);
+    \node[right,font=\footnotesize] at (D\i.east) {$P(#1_{\i}\cap #2)$};
+    \node[right,font=\footnotesize] at (nD\i.east) {$P(#1_{\i}\cap\overline{#2})$};}}
+\newcommand{\arbretrois}[2]{%
+  \node (O) at (0,0) {};
+  \foreach \a/\ya/\na/\pa in {1/1.8/S/#1,0/-1.8/\overline{S}/#2}{%
+    \node[evt] (N\a) at (2.2,\ya) {$\na$};
+    \draw (O.center) -- node[proba]{$\pa$} (N\a);
+    \foreach \b/\db/\nb/\pb in {1/0.9/S/#1,0/-0.9/\overline{S}/#2}{%
+      \pgfmathsetmacro{\yb}{\ya+\db}
+      \node[evt] (N\a\b) at (4.4,\yb) {$\nb$};
+      \draw (N\a) -- node[proba]{$\pb$} (N\a\b);
+      \foreach \c/\dc/\nc/\pc in {1/0.45/S/#1,0/-0.45/\overline{S}/#2}{%
+        \pgfmathsetmacro{\yc}{\yb+\dc}
+        \node[evt] (N\a\b\c) at (7,\yc) {$\nc$};
+        \draw (N\a\b) -- node[proba]{$\pc$} (N\a\b\c);}}}}
+
+\newcommand{\nv}[1]{{\color{coulPart}#1}}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\entetefiche{Chapitre 2 --- Probabilités conditionnelles}{Terminale maths complémentaires}
+
+\partie{Probabilités conditionnelles et tableaux}
+
+\begin{exo}[Calculer dans un tableau]
+\cas{1.}
+\begin{calculs}
+P(J) &= \dfrac{150}{300} = \res{\dfrac{1}{2}} &&\justif{total de la ligne
+\og moins de $30$ ans\fg{} sur $300$}\\
+P(V) &= \dfrac{90}{300} = \res{\dfrac{3}{10}} &&\justif{total de la colonne
+\og Vélo\fg}\\
+P(J\cap V) &= \dfrac{60}{300} = \res{\dfrac{1}{5}} &&\justif{case à la croisée de la
+ligne et de la colonne}
+\end{calculs}
+\cas{2.}
+\explique{On sait que le salarié a moins de $30$ ans : on cherche $P_{J}(V)$, et on ne
+regarde que la ligne \og moins de $30$ ans\fg{} ($150$ salariés).}{la condition réduit
+l'univers}
+\begin{calculs}
+P_{J}(V) &= \dfrac{60}{150} = \dfrac{2\times\barre{30}}{5\times\barre{30}}
+  &&\justif{$60$ cyclistes parmi les $150$ moins de $30$ ans}\\
+P_{J}(V) &= \res{\dfrac{2}{5}} &&
+\end{calculs}
+\cas{3.}
+\explique{On sait qu'il vient à vélo : on cherche $P_{V}(J)$, dans la colonne
+\og Vélo\fg{} ($90$ salariés).}{on change de condition}
+\begin{calculs}
+P_{V}(J) &= \dfrac{60}{90} = \dfrac{2\times\barre{30}}{3\times\barre{30}} &&\\
+P_{V}(J) &= \res{\dfrac{2}{3}} &&
+\end{calculs}
+\rem{$P_{J}(V)\neq P_{V}(J)$ : l'ordre compte. Les deux probabilités ont le même
+numérateur ($60$), mais pas le même dénominateur.}
+\end{exo}
+
+\begin{exo}[Compléter le tableau d'abord]
+\cas{1.}
+\explique{On place les données ($400$ ; $220$ ; $260$ ; $140$), puis on complète par
+différences (en couleur) : hommes $400-220=180$ ; hommes reçus $260-140=120$ ;
+femmes échouées $220-140=80$ ; hommes échoués $180-120=60$ ; échecs
+$400-260=140$.}{chaque total est la somme de sa ligne ou de sa colonne}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|c|}
+\hline
+ & $R$ (reçu) & $\overline{R}$ (échec) & Total\\\hline
+$F$ (femme) & $140$ & \nv{$80$} & $220$\\\hline
+$\overline{F}$ (homme) & \nv{$120$} & \nv{$60$} & \nv{$180$}\\\hline
+Total & $260$ & \nv{$140$} & $400$\\\hline
+\end{tabular}
+\end{center}
+\cas{2.}
+\begin{calculs}
+P(\overline{F}\cap R) &= \dfrac{120}{400} = \res{\dfrac{3}{10}} &&\justif{hommes reçus
+sur $400$}\\
+P(F\cap\overline{R}) &= \dfrac{80}{400} = \res{\dfrac{1}{5}} &&\justif{femmes échouées}\\
+P(\overline{R}) &= \dfrac{140}{400} = \res{\dfrac{7}{20}} &&\justif{total des échecs}
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+P_{\overline{F}}(R) &= \dfrac{120}{180} = \dfrac{2\times\barre{60}}{3\times\barre{60}}
+  &&\justif{parmi les $180$ hommes, $120$ reçus}\\
+P_{\overline{F}}(R) &= \res{\dfrac{2}{3}} &&
+\end{calculs}
+\cas{4.}
+\begin{calculs}
+P_{\overline{R}}(F) &= \dfrac{80}{140} = \dfrac{4\times\barre{20}}{7\times\barre{20}}
+  &&\justif{parmi les $140$ échecs, $80$ femmes}\\
+P_{\overline{R}}(F) &= \res{\dfrac{4}{7}} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Des pourcentages au tableau]
+\cas{1.}
+\explique{Site : $60\,\%$ de $2\,000$, soit $1\,200$ commandes ; application :
+$800$. Renvoyées : $5\,\%$ de $1\,200$, soit $60$ ; $3\,\%$ de $800$, soit $24$.}{on
+transforme chaque pourcentage en effectif}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|c|}
+\hline
+ & $R$ (renvoyée) & $\overline{R}$ & Total\\\hline
+$W$ (site) & \nv{$60$} & \nv{$1\,140$} & \nv{$1\,200$}\\\hline
+$\overline{W}$ (application) & \nv{$24$} & \nv{$776$} & \nv{$800$}\\\hline
+Total & \nv{$84$} & \nv{$1\,916$} & $2\,000$\\\hline
+\end{tabular}
+\end{center}
+\rem{$5\,\%$ porte sur les commandes passées sur le site, pas sur les $2\,000$ : c'est
+une proportion \og parmi\fg, donc une probabilité conditionnelle, $P_{W}(R)=0{,}05$.}
+\cas{2.}
+\begin{calculs}
+P(R) &= \dfrac{84}{2\,000} = \res{0{,}042} &&\justif{total de la colonne $R$}
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+P_{R}(W) &= \dfrac{60}{84} = \dfrac{5\times\barre{12}}{7\times\barre{12}}
+  &&\justif{parmi les $84$ renvoyées, $60$ du site}\\
+P_{R}(W) &= \res{\dfrac{5}{7}} &&
+\end{calculs}
+\end{exo}
+
+\partie{Formule des probabilités conditionnelles}
+
+\begin{exo}[Traduire, puis calculer]
+\cas{1.}
+\begin{calculs}
+P(I) &= \res{0{,}3} &&\justif{\og $30\,\%$ des élèves\fg{} : sur tout le lycée}\\
+P(I\cap S) &= \res{0{,}12} &&\justif{\og internes \emph{et} inscrits\fg}\\
+P_{\overline{I}}(S) &= \res{0{,}25} &&\justif{\og \emph{parmi} les élèves qui ne sont pas
+internes\fg}
+\end{calculs}
+\cas{2.}
+\begin{calculs}
+P_{I}(S) &= \dfrac{P(I\cap S)}{P(I)} &&\justif{formule des probabilités
+conditionnelles}\\
+P_{I}(S) &= \dfrac{0{,}12}{0{,}3} &&\\
+P_{I}(S) &= \res{0{,}4} &&
+\end{calculs}
+\explique{$40\,\%$ des internes sont inscrits à l'association sportive.}{on interprète :
+\og parmi les internes\fg}
+\cas{3.}
+\explique{On cherche $P(\overline{I}\cap S)$, avec $P(\overline{I})=1-0{,}3=0{,}7$.}{\og
+pas interne \emph{et} inscrit\fg}
+\begin{calculs}
+P(\overline{I}\cap S) &= P(\overline{I})\times P_{\overline{I}}(S) &&\justif{la formule,
+écrite avec un produit}\\
+P(\overline{I}\cap S) &= 0{,}7\times 0{,}25 &&\\
+P(\overline{I}\cap S) &= \res{0{,}175} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Appliquer la formule]
+\cas{a)}
+\begin{calculs}
+P_{A}(B) &= \dfrac{P(A\cap B)}{P(A)} &&\justif{on divise par la probabilité de la
+condition}\\
+P_{A}(B) &= \dfrac{0{,}1}{0{,}5} = \res{0{,}2} &&\\
+P_{B}(A) &= \dfrac{P(A\cap B)}{P(B)} &&\justif{la condition est maintenant $B$}\\
+P_{B}(A) &= \dfrac{0{,}1}{0{,}4} = \res{0{,}25} &&
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+P(A\cap B) &= P(A)\times P_{A}(B) &&\justif{la formule, écrite avec un produit}\\
+P(A\cap B) &= 0{,}6\times 0{,}3 = \res{0{,}18} &&\\
+P_{A}(\overline{B}) &= 1-P_{A}(B) &&\justif{contraire, sous la même condition $A$}\\
+P_{A}(\overline{B}) &= 1-0{,}3 = \res{0{,}7} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+P_{B}(A) &= \dfrac{P(A\cap B)}{P(B)} &&\\
+P_{B}(A) &= \dfrac{0{,}05}{0{,}25} = \res{0{,}2} &&\\
+P_{B}(\overline{A}) &= 1-0{,}2 = \res{0{,}8} &&\justif{contraire, sous la condition $B$}
+\end{calculs}
+\cas{d)}
+\begin{calculs}
+P_{A}(B) &= \dfrac{P(A\cap B)}{P(A)} &&\\
+P_{A}(B) &= \dfrac{1}{12}\div\dfrac{1}{3} = \dfrac{1}{12}\times 3 &&\justif{diviser par
+$\frac{1}{3}$, c'est multiplier par $3$}\\
+P_{A}(B) &= \dfrac{3}{12} = \dfrac{1\times\barre{3}}{4\times\barre{3}} &&\\
+P_{A}(B) &= \res{\dfrac{1}{4}} &&
+\end{calculs}
+\cas{e)}
+\begin{calculs}
+P(A\cap B) &= P(A)\times P_{A}(B) &&\justif{la condition $A$ est connue}\\
+P(A\cap B) &= 0{,}3\times 0{,}8 = \res{0{,}24} &&\\
+P_{B}(A) &= \dfrac{P(A\cap B)}{P(B)} &&\justif{on écrit la formule avec la condition
+$B$}\\
+0{,}6 &= \dfrac{0{,}24}{P(B)} &&\justif{on remplace}\\
+\iff P(B) &= \dfrac{0{,}24}{0{,}6} = \res{0{,}4} &&\justif{on isole $P(B)$}
+\end{calculs}
+\end{exo}
+
+\begin{exo}[\og Et\fg{} ou \og parmi\fg{} ?]
+\cas{1.}
+\begin{calculs}
+P(F) &= \res{0{,}35} &&\justif{a) sur tous les inscrits}\\
+P_{F}(L) &= \res{0{,}4} &&\justif{b) \og \emph{parmi} ceux qui empruntent des films\fg}\\
+P(F\cap L) &= \res{0{,}14} &&\justif{c) \og des films \emph{et} des livres\fg}\\
+P_{\overline{F}}(L) &= \res{0{,}5} &&\justif{d) \og un sur deux \emph{qui n'emprunte pas} de
+films\fg}
+\end{calculs}
+\cas{2.}
+\begin{calculs}
+P(F\cap L) &= P(F)\times P_{F}(L) &&\justif{la formule, écrite avec un produit}\\
+P(F\cap L) &= 0{,}35\times 0{,}4 &&\\
+P(F\cap L) &= \res{0{,}14} &&
+\end{calculs}
+\explique{On retrouve bien la donnée c).}{les données sont cohérentes}
+\cas{3.}
+\explique{On cherche $P(\overline{F}\cap L)$, avec $P(\overline{F})=1-0{,}35=0{,}65$.}{\og
+pas de films \emph{mais} des livres\fg}
+\begin{calculs}
+P(\overline{F}\cap L) &= P(\overline{F})\times P_{\overline{F}}(L) &&\\
+P(\overline{F}\cap L) &= 0{,}65\times 0{,}5 = \res{0{,}325} &&
+\end{calculs}
+\end{exo}
+
+\partie{Arbres pondérés}
+
+\begin{exo}[Compléter un arbre]
+\cas{1.}
+\begin{calculs}
+P(A) &= \res{0{,}4} &&\justif{première branche : probabilité de $A$}\\
+P_{A}(B) &= \res{0{,}7} &&\justif{branche partant de $A$ : condition $A$}\\
+P_{\overline{A}}(\overline{B}) &= \res{0{,}2} &&\justif{branche de $\overline{A}$ vers
+$\overline{B}$}
+\end{calculs}
+\cas{2.}\par\nobreak
+\noindent\begin{minipage}[t]{0.4\linewidth}\vspace{0pt}\raggedright
+Règle du nœud : la somme des branches qui partent d'un même nœud vaut $1$.
+\par\smallskip $P(\overline{A})=1-0{,}4=0{,}6$ ;
+\par $P_{A}(\overline{B})=1-0{,}7=0{,}3$ ;
+\par $P_{\overline{A}}(B)=1-0{,}2=0{,}8$.
+\par\smallskip En couleur : complété.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.58\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}
+  \arbfeuilles{}{\res{0{,}12}}{\res{0{,}48}}{}
+  \arbre{A}{B}{0{,}4}{\nv{0{,}6}}{0{,}7}{\nv{0{,}3}}{\nv{0{,}8}}{0{,}2}
+\end{tikzpicture}
+\end{minipage}
+\cas{3.}
+\begin{calculs}
+P(A\cap\overline{B}) &= P(A)\times P_{A}(\overline{B}) &&\justif{règle du chemin :
+on multiplie le long des branches}\\
+P(A\cap\overline{B}) &= 0{,}4\times 0{,}3 = \res{0{,}12} &&\\
+P(\overline{A}\cap B) &= P(\overline{A})\times P_{\overline{A}}(B) &&\\
+P(\overline{A}\cap B) &= 0{,}6\times 0{,}8 = \res{0{,}48} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Construire un arbre]
+\cas{1.}\par\nobreak
+\noindent\begin{minipage}[t]{0.4\linewidth}\vspace{0pt}\raggedright
+$P(C)=0{,}7$ (\og $70\,\%$ des trajets\fg) ;
+\par $P_{C}(N)=0{,}2$ (\og parmi les trajets courts\fg) ;
+\par $P_{\overline{C}}(N)=0{,}1$ (\og parmi les autres\fg).
+\par\smallskip En couleur : les compléments à $1$ (règle du nœud).
+\end{minipage}\hfill
+\begin{minipage}[t]{0.58\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}
+  \arbfeuilles{\res{0{,}14}}{}{}{\res{0{,}27}}
+  \arbre{C}{N}{0{,}7}{\nv{0{,}3}}{0{,}2}{\nv{0{,}8}}{0{,}1}{\nv{0{,}9}}
+\end{tikzpicture}
+\end{minipage}
+\cas{2.}
+\begin{calculs}
+P(C\cap N) &= P(C)\times P_{C}(N) &&\justif{règle du chemin}\\
+P(C\cap N) &= 0{,}7\times 0{,}2 = \res{0{,}14} &&
+\end{calculs}
+\explique{$14\,\%$ des trajets réservés sont des trajets courts annulés.}{on
+interprète : \og et\fg, sur tous les trajets}
+\cas{3.}
+\begin{calculs}
+P(\overline{C}\cap\overline{N}) &= P(\overline{C})\times P_{\overline{C}}(\overline{N})
+  &&\justif{règle du chemin}\\
+P(\overline{C}\cap\overline{N}) &= 0{,}3\times 0{,}9 = \res{0{,}27} &&
+\end{calculs}
+\explique{$27\,\%$ des trajets réservés ne sont pas courts et ne sont pas annulés.}{on
+interprète}
+\end{exo}
+
+\begin{exo}[Trouver l'erreur]
+\cas{1.}
+\explique{L'élève a écrit $0{,}18$ sur la branche de $C$ vers $A$. Or \og $18\,\%$ des
+animaux sont des chiens adoptés\fg{} donne $P(C\cap A)=0{,}18$ : \res{c'est une
+intersection, sur tous les animaux, pas une probabilité \og parmi les chiens\fg}.}{sur une
+branche du second niveau : toujours une probabilité conditionnelle}
+\cas{2.}
+\begin{calculs}
+P_{C}(A) &= \dfrac{P(C\cap A)}{P(C)} &&\justif{formule des probabilités
+conditionnelles}\\
+P_{C}(A) &= \dfrac{0{,}18}{0{,}6} = \res{0{,}3} &&
+\end{calculs}
+\begin{minipage}[t]{0.4\linewidth}\vspace{0pt}\raggedright
+$P_{C}(\overline{A})=1-0{,}3=0{,}7$ ;
+\par $P_{\overline{C}}(A)=0{,}4$ (\og parmi les chats\fg) et
+$P_{\overline{C}}(\overline{A})=0{,}6$ : cette partie de l'arbre était juste.
+\par\smallskip En couleur : corrigé.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.58\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}
+  \arbfeuilles{0{,}18}{}{}{\res{0{,}24}}
+  \arbre{C}{A}{0{,}6}{0{,}4}{\nv{0{,}3}}{\nv{0{,}7}}{0{,}4}{0{,}6}
+\end{tikzpicture}
+\end{minipage}
+\cas{3.}
+\explique{\og Un chat qui n'est pas adopté dans le mois\fg{} :
+$\overline{C}\cap\overline{A}$.}{}
+\begin{calculs}
+P(\overline{C}\cap\overline{A}) &= P(\overline{C})\times P_{\overline{C}}(\overline{A})
+  &&\justif{règle du chemin}\\
+P(\overline{C}\cap\overline{A}) &= 0{,}4\times 0{,}6 = \res{0{,}24} &&
+\end{calculs}
+\end{exo}
+
+\partie{Formule des probabilités totales}
+
+\begin{exo}[Calculer $P(C)$, puis une probabilité inversée]
+\cas{1.}\par\nobreak
+\noindent\begin{minipage}[t]{0.4\linewidth}\vspace{0pt}\raggedright
+$P(S)=0{,}4$ ;
+\par $P_{S}(C)=0{,}75$ (\og parmi ceux qui viennent en semaine\fg) ;
+\par $P_{\overline{S}}(C)=0{,}45$ (\og parmi les autres\fg).
+\par\smallskip En couleur : les compléments à $1$ (règle du nœud).
+\end{minipage}\hfill
+\begin{minipage}[t]{0.58\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}
+  \arbfeuilles{\res{0{,}3}}{}{\res{0{,}27}}{}
+  \arbre{S}{C}{0{,}4}{\nv{0{,}6}}{0{,}75}{\nv{0{,}25}}{0{,}45}{\nv{0{,}55}}
+\end{tikzpicture}
+\end{minipage}
+\cas{2.}
+\begin{calculs}
+P(C) &= P(S\cap C)+P(\overline{S}\cap C) &&\justif{deux chemins mènent à $C$}\\
+P(C) &= 0{,}4\times 0{,}75+0{,}6\times 0{,}45 &&\justif{règle du chemin sur chacun}\\
+P(C) &= 0{,}3+0{,}27 &&\\
+P(C) &= \res{0{,}57} &&
+\end{calculs}
+\cas{3.}
+\explique{On cherche $P_{C}(S)$ : on \emph{sait} que l'adhérent prend un cours
+collectif.}{probabilité \og inversée\fg{} : pas sur l'arbre}
+\begin{calculs}
+P_{C}(S) &= \dfrac{P(S\cap C)}{P(C)} &&\justif{formule des probabilités
+conditionnelles}\\
+P_{C}(S) &= \dfrac{0{,}3}{0{,}57} = \dfrac{30}{57} &&\justif{on multiplie en haut et en
+bas par $100$}\\
+P_{C}(S) &= \dfrac{10\times\barre{3}}{19\times\barre{3}} &&\\
+P_{C}(S) &= \res{\dfrac{10}{19}} &&
+\end{calculs}
+\explique{$\dfrac{10}{19}\approx 0{,}53$ : environ $53\,\%$ des adhérents qui prennent un
+cours collectif viennent en semaine.}{on interprète}
+\end{exo}
+
+\begin{exo}[Trois offres]
+\cas{1.}\par\nobreak
+\noindent\begin{minipage}[t]{0.4\linewidth}\vspace{0pt}\raggedright
+Trois branches au premier niveau : $0{,}5$ ; $0{,}35$ et $1-0{,}5-0{,}35=0{,}15$ (règle
+du nœud).
+\par\smallskip Au second niveau, les taux de résiliation, puis leurs compléments à $1$, en
+couleur.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.58\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}[y=0.8cm]
+  \arbremachines{O}{R}{0{,}5/0{,}04/0{,}96,0{,}35/0{,}06/0{,}94,\nv{0{,}15}/0{,}1/0{,}9}
+\end{tikzpicture}
+\end{minipage}
+\cas{2.}
+\begin{calculs}
+P(R) &= P(O_{1}\cap R)+P(O_{2}\cap R)+P(O_{3}\cap R) &&\justif{trois chemins mènent à
+$R$}\\
+P(R) &= 0{,}5\times 0{,}04+0{,}35\times 0{,}06+0{,}15\times 0{,}1 &&\justif{règle du
+chemin}\\
+P(R) &= 0{,}02+0{,}021+0{,}015 &&\\
+P(R) &= \res{0{,}056} &&
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+P_{R}(O_{3}) &= \dfrac{P(O_{3}\cap R)}{P(R)} &&\justif{probabilité inversée}\\
+P_{R}(O_{3}) &= \dfrac{0{,}015}{0{,}056} = \res{\dfrac{15}{56}} &&\justif{on multiplie
+par $1\,000$ ; $15=3\times 5$ et $56=2^{3}\times 7$ : irréductible}
+\end{calculs}
+\explique{$\dfrac{15}{56}\approx 0{,}27$ : environ $27\,\%$ des clients qui résilient ont
+l'offre $O_{3}$, alors qu'elle ne concerne que $15\,\%$ des clients.}{on interprète}
+\end{exo}
+
+\begin{exo}[Une probabilité inconnue]
+\cas{1.}\par\nobreak
+\noindent\begin{minipage}[t]{0.4\linewidth}\vspace{0pt}\raggedright
+$P(D)=0{,}4$ et $P_{D}(B)=0{,}6$ ;
+\par $P_{\overline{D}}(B)=x$, la probabilité inconnue.
+\par\smallskip En couleur : les compléments à $1$ (règle du nœud), dont $1-x$.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.58\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}
+  \arbfeuilles{0{,}24}{}{0{,}6x}{}
+  \arbre{D}{B}{0{,}4}{\nv{0{,}6}}{0{,}6}{\nv{0{,}4}}{x}{\nv{1-x}}
+\end{tikzpicture}
+\end{minipage}
+\cas{2.}
+\explique{$51\,\%$ des élèves prennent le bus : $P(B)=0{,}51$. On écrit $P(B)$ avec la
+formule des probabilités totales.}{deux chemins mènent à $B$}
+\begin{calculs}
+P(B) &= P(D\cap B)+P(\overline{D}\cap B) &&\justif{probabilités totales}\\
+P(B) &= 0{,}4\times 0{,}6+0{,}6\times x &&\justif{règle du chemin}\\
+P(B) &= 0{,}24+0{,}6x &&
+\end{calculs}
+\explique{Comme $P(B)=0{,}51$ : \res{$0{,}6x+0{,}24=0{,}51$}.}{c'est l'égalité demandée}
+\cas{3.}
+\begin{calculs}
+0{,}6x+0{,}24 &= 0{,}51 &&\justif{on recopie l'équation}\\
+\iff 0{,}6x &= 0{,}27 &&\justif{on retire $0{,}24$}\\
+\iff x &= \dfrac{0{,}27}{0{,}6} &&\justif{on divise par $0{,}6$}\\
+x &= \res{0{,}45} &&
+\end{calculs}
+\explique{$P_{\overline{D}}(B)=0{,}45$ : $45\,\%$ des élèves qui ne sont pas
+demi-pensionnaires prennent le bus.}{on interprète $x$ : \og parmi\fg}
+\end{exo}
+
+\partie{Événements indépendants}
+
+\begin{exo}[Indépendants ou non ?]
+\cas{1.}
+\begin{calculs}
+P(A) &= \dfrac{4}{8} = \dfrac{1}{2} &&\justif{$A=\ens{2\,;4\,;6\,;8}$}\\
+P(B) &= \dfrac{4}{8} = \dfrac{1}{2} &&\justif{$B=\ens{1\,;2\,;3\,;4}$}\\
+P(A\cap B) &= \dfrac{2}{8} = \dfrac{1}{4} &&\justif{$A\cap B=\ens{2\,;4}$}\\
+\iff P(A)\times P(B) &= \dfrac{1}{2}\times\dfrac{1}{2} = \dfrac{1}{4} &&\justif{on compare avec
+$P(A\cap B)$}
+\end{calculs}
+\explique{$P(A\cap B)=P(A)\times P(B)$ : $A$ et $B$ sont \res{indépendants}.}{on
+conclut}
+\cas{2. a)}
+\begin{calculs}
+P(B) &= 0{,}3\times 0{,}6+0{,}7\times 0{,}6 &&\justif{probabilités totales}\\
+P(B) &= 0{,}18+0{,}42 = 0{,}6 &&
+\end{calculs}
+\explique{$P_{A}(B)=0{,}6$ et $P(B)=0{,}6$ : $P_{A}(B)=P(B)$, donc $A$ et $B$ sont
+\res{indépendants}.}{savoir que $A$ est réalisé ne change pas la probabilité de $B$}
+\rem{On le voit directement sur l'arbre : $B$ a la même probabilité, $0{,}6$, après $A$
+et après $\overline{A}$.}
+\cas{2. b)}
+\begin{calculs}
+P(B) &= 0{,}5\times 0{,}2+0{,}5\times 0{,}4 &&\justif{probabilités totales}\\
+P(B) &= 0{,}1+0{,}2 = 0{,}3 &&
+\end{calculs}
+\explique{$P_{A}(B)=0{,}2$ et $P(B)=0{,}3$ : $P_{A}(B)\neq P(B)$, donc $A$ et $B$ ne sont
+\res{pas indépendants}.}{on lit $P_{A}(B)$ sur l'arbre}
+\end{exo}
+
+\begin{exo}[Retrouver $P(F)$]
+\cas{1.}
+\begin{calculs}
+P(A\cap F) &= P(A)\times P(F) &&\justif{$A$ et $F$ sont indépendants}\\
+P(A\cap F) &= \res{0{,}1p} &&
+\end{calculs}
+\cas{2.}
+\explique{\og Au moins l'un des deux défauts\fg{} : $A\cup F$, et $P(A\cup F)=0{,}28$.}{\og
+au moins un\fg{} : réunion}
+\begin{calculs}
+P(A\cup F) &= P(A)+P(F)-P(A\cap F) &&\justif{formule de la réunion}\\
+P(A\cup F) &= 0{,}1+p-0{,}1p &&\justif{on remplace}\\
+P(A\cup F) &= 0{,}9p+0{,}1 &&\justif{$p-0{,}1p=0{,}9p$}
+\end{calculs}
+\explique{Comme $P(A\cup F)=0{,}28$ : \res{$0{,}9p+0{,}1=0{,}28$}.}{c'est l'égalité demandée}
+\cas{3.}
+\begin{calculs}
+0{,}9p+0{,}1 &= 0{,}28 &&\justif{on recopie l'équation}\\
+\iff 0{,}9p &= 0{,}18 &&\justif{on retire $0{,}1$}\\
+\iff p &= \dfrac{0{,}18}{0{,}9} &&\justif{on divise par $0{,}9$}\\
+p &= 0{,}2 &&
+\end{calculs}
+\explique{$\res{P(F)=0{,}2}$.}{}
+\end{exo}
+
+\begin{exo}[Calculer avec l'indépendance]
+\cas{1.}
+\begin{calculs}
+P(A\cap B) &= P(A)\times P(B) &&\justif{$A$ et $B$ sont indépendants}\\
+P(A\cap B) &= 0{,}3\times 0{,}4 = \res{0{,}12} &&
+\end{calculs}
+\cas{2.}
+\begin{calculs}
+P(A\cup B) &= P(A)+P(B)-P(A\cap B) &&\justif{\og au moins un des deux jours\fg{} :
+réunion}\\
+P(A\cup B) &= 0{,}3+0{,}4-0{,}12 &&\\
+P(A\cup B) &= \res{0{,}58} &&
+\end{calculs}
+\cas{3.}
+\explique{\og Aucun des deux jours\fg{} est $\overline{A}\cap\overline{B}$ ;
+$\overline{A}$ et $\overline{B}$ sont indépendants.}{contraires d'événements
+indépendants}
+\begin{calculs}
+P(\overline{A}\cap\overline{B}) &= 0{,}7\times 0{,}6 &&\justif{$1-0{,}3$ et $1-0{,}4$}\\
+P(\overline{A}\cap\overline{B}) &= \res{0{,}42} &&
+\end{calculs}
+\explique{On retrouve $1-0{,}58=0{,}42$ : \og aucun\fg{} est le contraire de \og au
+moins un\fg.}{autre façon}
+\end{exo}
+
+\partie{Formule de Bayes et tests de dépistage}
+
+\begin{exo}[Calculer des valeurs prédictives]
+\cas{1.}\par\nobreak
+\noindent\begin{minipage}[t]{0.4\linewidth}\vspace{0pt}\raggedright
+Prévalence : \res{$P(M)=0{,}05$} ;
+\par sensibilité : \res{$P_{M}(T)=0{,}98$} ;
+\par spécificité : \res{$P_{\overline{M}}(\overline{T})=0{,}9$}.
+\par\smallskip En couleur : les compléments à $1$ (règle du nœud).
+\end{minipage}\hfill
+\begin{minipage}[t]{0.58\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}
+  \arbre{M}{T}{0{,}05}{\nv{0{,}95}}{0{,}98}{\nv{0{,}02}}{\nv{0{,}1}}{0{,}9}
+\end{tikzpicture}
+\end{minipage}
+\cas{2.}
+\begin{calculs}
+P(T) &= P(M\cap T)+P(\overline{M}\cap T) &&\justif{deux chemins mènent à $T$}\\
+P(T) &= 0{,}05\times 0{,}98+0{,}95\times 0{,}1 &&\justif{règle du chemin}\\
+P(T) &= 0{,}049+0{,}095 &&\\
+P(T) &= \res{0{,}144} &&
+\end{calculs}
+\cas{3.}
+\explique{La valeur prédictive positive est $P_{T}(M)$.}{on sait que le test est
+positif}
+\begin{calculs}
+P_{T}(M) &= \dfrac{P(M)\times P_{M}(T)}{P(T)} &&\justif{formule de Bayes}\\
+P_{T}(M) &= \dfrac{0{,}049}{0{,}144} &&\\
+P_{T}(M) &\approx \res{0{,}34} &&
+\end{calculs}
+\explique{Avec un test positif, la personne n'est malade qu'avec une probabilité
+d'environ $34\,\%$ : il faut confirmer par un autre examen.}{on interprète}
+\cas{4.}
+\explique{La valeur prédictive négative est $P_{\overline{T}}(\overline{M})$.}{}
+\begin{calculs}
+P(\overline{T}) &= 1-0{,}144 = 0{,}856 &&\justif{contraire}\\
+P(\overline{M}\cap\overline{T}) &= 0{,}95\times 0{,}9 = 0{,}855 &&\justif{règle du chemin}\\
+P_{\overline{T}}(\overline{M}) &= \dfrac{0{,}855}{0{,}856} &&\justif{formule des
+probabilités conditionnelles}\\
+P_{\overline{T}}(\overline{M}) &\approx \res{0{,}999} &&
+\end{calculs}
+\explique{Un test négatif est très rassurant : la personne n'est presque sûrement pas
+malade.}{on interprète}
+\end{exo}
+
+\begin{exo}[Avec $10\,000$ personnes]
+\cas{1.}
+\explique{Malades : $0{,}5\,\%$ de $10\,000$, soit $50$. La sensibilité donne $96\,\%$ de
+tests positifs parmi eux, soit \res{$48$} ; les $2$ autres sont négatifs.}{$0{,}96\times 50$}
+\explique{Non malades : $10\,000-50=9\,950$. La spécificité donne $98\,\%$ de tests
+négatifs parmi eux, soit \res{$9\,751$} ; les \res{$199$} autres sont positifs.}{$0{,}98\times 9\,950$}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|l|c|c|c|}
+\hline
+ & Test positif & Test négatif & Total\\\hline
+Malade & \nv{48} & \nv{2} & \nv{50}\\\hline
+Non malade & \nv{199} & \nv{9\,751} & \nv{9\,950}\\\hline
+Total & \nv{247} & \nv{9\,753} & $10\,000$\\\hline
+\end{tabular}
+\end{center}
+\cas{2.}
+\explique{On ne regarde que la colonne « Test positif » ($247$ personnes).}{on sait que
+le test est positif}
+\begin{calculs}
+P_{T}(M) &= \dfrac{48}{247} &&\justif{$48$ malades parmi les $247$ positifs}\\
+P_{T}(M) &\approx \res{0{,}19} &&
+\end{calculs}
+\explique{Moins d'une personne testée positive sur cinq est malade : la maladie est
+rare, les faux positifs ($199$) sont plus nombreux que les vrais ($48$).}{on interprète}
+\cas{3.}
+\begin{calculs}
+P_{\overline{T}}(\overline{M}) &= \dfrac{9\,751}{9\,753} &&\justif{colonne « Test
+négatif »}\\
+P_{\overline{T}}(\overline{M}) &\approx \res{0{,}9998} &&
+\end{calculs}
+\cas{4.}
+\begin{calculs}
+P(T) &= 0{,}005\times 0{,}96+0{,}995\times 0{,}02 &&\justif{probabilités totales}\\
+P(T) &= 0{,}0048+0{,}0199 &&\\
+P(T) &= 0{,}0247 &&\\
+P_{T}(M) &= \dfrac{0{,}005\times 0{,}96}{0{,}0247} &&\justif{formule de Bayes}\\
+P_{T}(M) &= \dfrac{0{,}0048}{0{,}0247} &&\\
+P_{T}(M) &= \res{\dfrac{48}{247}} &&\justif{on multiplie en haut et en bas par $10\,000$}
+\end{calculs}
+\explique{On retrouve le résultat de la question 2.}{}
+\end{exo}
+
+\begin{exo}[Un second test]
+\cas{1.}\par\nobreak
+\noindent\begin{minipage}[t]{0.4\linewidth}\vspace{0pt}\raggedright
+$P(M)=0{,}01$ ; $P_{M}(T)=0{,}95$ (sensibilité) ;
+$P_{\overline{M}}(\overline{T})=0{,}95$ (spécificité).
+\par\smallskip En couleur : les compléments à $1$.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.58\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}
+  \arbre{M}{T}{0{,}01}{\nv{0{,}99}}{0{,}95}{\nv{0{,}05}}{\nv{0{,}05}}{0{,}95}
+\end{tikzpicture}
+\end{minipage}
+\begin{calculs}
+P(T) &= 0{,}01\times 0{,}95+0{,}99\times 0{,}05 &&\justif{probabilités totales}\\
+P(T) &= 0{,}0095+0{,}0495 &&\\
+P(T) &= 0{,}059 &&\\
+P_{T}(M) &= \dfrac{0{,}0095}{0{,}059} &&\justif{formule de Bayes}\\
+P_{T}(M) &\approx \res{0{,}16} &&
+\end{calculs}
+\cas{2.}
+\explique{Seul le premier niveau de l'arbre change : $P(M)=0{,}3$ et
+$P(\overline{M})=0{,}7$.}{même test : mêmes branches au second niveau}
+\begin{calculs}
+P(T) &= 0{,}3\times 0{,}95+0{,}7\times 0{,}05 &&\justif{probabilités totales}\\
+P(T) &= 0{,}285+0{,}035 &&\\
+P(T) &= 0{,}32 &&\\
+P_{T}(M) &= \dfrac{0{,}285}{0{,}32} &&\justif{formule de Bayes}\\
+P_{T}(M) &\approx \res{0{,}89} &&
+\end{calculs}
+\cas{3.}
+\explique{Avant le second test, $P(M)=0{,}16$ et $P(\overline{M})=0{,}84$ ; le test ne
+change pas.}{on part de ce qu'on sait après le premier test}
+\begin{calculs}
+P(T) &= 0{,}16\times 0{,}95+0{,}84\times 0{,}05 &&\justif{probabilités totales}\\
+P(T) &= 0{,}152+0{,}042 &&\\
+P(T) &= 0{,}194 &&\\
+P_{T}(M) &= \dfrac{0{,}152}{0{,}194} &&\justif{formule de Bayes}\\
+P_{T}(M) &\approx \res{0{,}78} &&
+\end{calculs}
+\cas{4.}
+\explique{Un seul test positif laisse peu de chances d'être malade quand la maladie est
+rare ($16\,\%$). Après un second test positif, la probabilité passe à environ $78\,\%$ :
+\res{chaque test positif rend la maladie bien plus probable}, comme chez les personnes
+qui consultent pour des symptômes.}{c'est l'inférence bayésienne : on met à jour une
+probabilité avec chaque nouvelle information}
+\end{exo}
+
+\partiesansnum{Problème}
+
+\begin{exo}[Location de kayaks]
+\cas{1.}\par\nobreak
+\noindent\begin{minipage}[t]{0.4\linewidth}\vspace{0pt}\raggedright
+$P(S)=0{,}7$, donc $P(\overline{S})=0{,}3$ ;
+\par $P_{S}(L)=0{,}2$ (\og parmi les locations en semaine\fg), donc
+$P_{S}(\overline{L})=0{,}8$.
+\par\smallskip Les branches issues de $\overline{S}$ restent vides : la question 4 les
+calcule.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.58\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}
+  \arbsansfeuilles
+  \arbre{S}{L}{\nv{0{,}7}}{\nv{0{,}3}}{\nv{0{,}2}}{\nv{0{,}8}}{}{}
+\end{tikzpicture}
+\end{minipage}
+\cas{2.}
+\explique{\og $23\,\%$ de l'ensemble des locations\fg{} : $\res{P(L)=0{,}23}$.}{sur toutes
+les locations : pas une probabilité conditionnelle}
+\cas{3.}
+\begin{calculs}
+P(S\cap L) &= P(S)\times P_{S}(L) &&\justif{règle du chemin}\\
+P(S\cap L) &= 0{,}7\times 0{,}2 = \res{0{,}14} &&\\
+P(\overline{S}\cap L) &= P(L)-P(S\cap L) &&\justif{probabilités totales :
+$P(L)=P(S\cap L)+P(\overline{S}\cap L)$}\\
+P(\overline{S}\cap L) &= 0{,}23-0{,}14 = \res{0{,}09} &&
+\end{calculs}
+\cas{4.}
+\begin{calculs}
+P_{\overline{S}}(L) &= \dfrac{P(\overline{S}\cap L)}{P(\overline{S})} &&\justif{formule
+des probabilités conditionnelles}\\
+P_{\overline{S}}(L) &= \dfrac{0{,}09}{0{,}3} = \res{0{,}3} &&
+\end{calculs}
+\explique{$30\,\%$ des locations du week-end durent plus d'une heure.}{on interprète}
+\cas{5.}
+\begin{calculs}
+P_{L}(\overline{S}) &= \dfrac{P(\overline{S}\cap L)}{P(L)} &&\justif{probabilité
+inversée}\\
+P_{L}(\overline{S}) &= \dfrac{0{,}09}{0{,}23} = \res{\dfrac{9}{23}} &&\justif{on
+multiplie par $100$ ; $23$ est premier}
+\end{calculs}
+\cas{6.}
+\explique{$P_{S}(L)=0{,}2$ et $P(L)=0{,}23$ : $P_{S}(L)\neq P(L)$, donc $S$ et $L$ ne sont
+\res{pas indépendants}.}{autre façon : $P(S)\times P(L)=0{,}161\neq 0{,}14$}
+\end{exo}
+
+\end{document}

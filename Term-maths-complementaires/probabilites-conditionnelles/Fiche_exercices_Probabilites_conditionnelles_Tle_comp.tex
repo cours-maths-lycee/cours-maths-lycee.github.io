@@ -1,0 +1,669 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.0}
+\documentclass[a4paper,10pt]{article}
+\makeatletter
+\newif\iflycee@niveaux
+\lycee@niveauxtrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.6cm}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\footnotesize Page \thepage{} / \pageref{LastPage}}
+
+\newcommand{\titrefiche}[2]{%
+  \begin{center}
+    \Large\textbf{#1}\\[2pt]
+    \large\textbf{#2}\\[2pt]
+  \end{center}
+  \vspace{0.10cm}}
+
+\setlength{\columnseprule}{0.4pt}
+\setlength{\columnsep}{15pt}
+\renewcommand{\columnseprulecolor}{\color{black!45}}
+\setlength{\multicolsep}{2pt}
+
+\newcounter{partiefiche}
+\renewcommand{\thepartiefiche}{\Roman{partiefiche}}
+\newif\ifapresbandeau
+\newcommand{\lycee@bandeau}[1]{%
+  \par\penalty-600
+  \vspace{0.08cm}%
+  \noindent\colorbox{coulPart}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \color{white}\bfseries\raggedright\strut#1\strut}}%
+  \nopagebreak\par\nopagebreak
+  \vspace{0.06cm}\nopagebreak
+  \apresbandeautrue}
+\newcommand{\partiefiche}[1]{%
+  \refstepcounter{partiefiche}%
+  \lycee@bandeau{\signet{1}{\thepartiefiche{} --- #1}\thepartiefiche{} --- #1}}
+\newcommand{\partiefichesansnum}[1]{\lycee@bandeau{\signet{1}{#1}#1}}
+
+\newcounter{exo}
+\newlength{\espaceexo}\setlength{\espaceexo}{7pt}
+\newlength{\espacetitre}\setlength{\espacetitre}{2pt}
+\newcommand{\exo}[1][\relax]{%
+  \par
+  \ifapresbandeau\apresbandeaufalse\else\penalty-150\addvspace{\espaceexo}\fi
+  \refstepcounter{exo}%
+  \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+  \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+  \ifx\relax#1\relax\else\textbf{ : #1}\fi
+  \par\nopagebreak\vspace{\espacetitre}\nopagebreak
+  \ignorespaces}
+
+\setlist[enumerate]{nosep,leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[itemize]{nosep,leftmargin=*,topsep=2pt}
+\newcommand{\choix}[3]{\par\hspace*{1em}%
+  \makebox[0.3\linewidth][l]{a) #1}\makebox[0.3\linewidth][l]{b) #2}c) #3}
+\newcommand{\deux}[2]{\par\hspace*{0.6em}%
+  \makebox[0.48\linewidth][l]{#1}#2}
+\newcommand{\trois}[3]{\par\hspace*{0.6em}%
+  \makebox[0.32\linewidth][l]{#1}\makebox[0.32\linewidth][l]{#2}#3}
+
+  \renewcommand{\exo}[1][\relax]{%
+    \ifapresbandeau\apresbandeaufalse\else\par\penalty-150\fi
+    \refstepcounter{exo}%
+    \vspace{0.05cm}%
+    \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+    \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+    \ifx\relax#1\relax\else\textbf{ : #1}\fi%
+    \par\nopagebreak
+    \ignorespaces}
+  \newcommand{\rappel}[1]{%
+    \par\vspace{0.06cm}\nopagebreak
+    \noindent\fcolorbox{black!35}{black!5}{%
+      \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+        \small\textbf{Rappel.} #1}}%
+    \par\vspace{0.06cm}\nopagebreak}
+  \setlist[enumerate]{nosep,leftmargin=*}
+  \setlist[itemize]{nosep,leftmargin=*}
+  \setlength{\multicolsep}{3pt plus 1pt minus 1pt}
+  \setlength{\premulticols}{10pt}
+  \setlength{\postmulticols}{10pt}
+  \newlist{expr}{enumerate}{1}
+  \setlist[expr]{label={\Alph*\ $=$},nosep,leftmargin=*,itemsep=0pt}
+
+\renewenvironment{center}{\par\addvspace{3pt}\centering}{\par\addvspace{3pt}}
+\formulesserrees
+\AtBeginDocument{\formulesserrees}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\setlength{\parskip}{0pt}
+
+\RequirePackage{ragged2e}
+\setlength{\RaggedRightRightskip}{0pt plus 1fil}
+\AtBeginDocument{\RaggedRight\binoppenalty=10000 \relpenalty=10000 }
+\g@addto@macro\@parboxrestore{\RaggedRight}
+\makeatother
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.7cm,headheight=12pt}
+\setlength{\espaceexo}{5pt}
+
+\newtcblisting{python}{%
+  listing only,enhanced,
+  colback=black!3,colframe=black!35,boxrule=0.5pt,arc=1pt,
+  left=4pt,right=4pt,top=1pt,bottom=1pt,
+  listing options={language=Python,basicstyle=\ttfamily\small,
+    keywordstyle=\color{coulMeth}\bfseries,columns=fullflexible,
+    keepspaces=true,showstringspaces=false,aboveskip=0pt,belowskip=0pt}}
+
+\tikzset{evt/.style={inner sep=2pt},
+  proba/.style={font=\footnotesize,fill=white,inner sep=1pt},
+  nom/.style={font=\footnotesize,inner sep=1.5pt,sloped},
+  arbA/.style={},arbnA/.style={},arbAB/.style={},arbAnB/.style={},arbnAB/.style={},
+  arbnAnB/.style={},chemin/.style={coulExo,line width=1.4pt}}
+\newcommand{\arbcontraires}[2]{\def\arbnA{#1}\def\arbnB{#2}}
+\newcommand{\arbfeuilles}[4]{\def\arbfAB{#1}\def\arbfAnB{#2}\def\arbfnAB{#3}\def\arbfnAnB{#4}}
+\newcommand{\arbsansfeuilles}{\def\arbpasfeuilles{}}
+\newcommand{\arbvaleurs}{\def\arbseules{}\arbsansfeuilles}
+\newcommand{\arblab}[2]{\ifx\arbseules\undefined
+  $#1\if\relax\detokenize{#2}\relax\else=#2\fi$\else$#2$\fi}
+\newcommand{\arbfeuille}[2]{%
+  \node[right,font=\footnotesize] at (#1.east) {$#2\ifx\arbtmp\empty\else=\arbtmp\fi$};}
+\newcommand{\arbre}[8]{%
+  \ifx\arbnA\undefined\def\arbNA{\overline{#1}}\else\let\arbNA\arbnA\fi
+  \ifx\arbnB\undefined\def\arbNB{\overline{#2}}\else\let\arbNB\arbnB\fi
+  \node (O) at (0,0) {};
+  \node[evt] (A) at (3.4,1.2) {$#1$};
+  \node[evt] (nA) at (3.4,-1.2) {$\arbNA$};
+  \node[evt] (AB) at (7.2,1.9) {$#2$};
+  \node[evt] (AnB) at (7.2,0.5) {$\arbNB$};
+  \node[evt] (nAB) at (7.2,-0.5) {$#2$};
+  \node[evt] (nAnB) at (7.2,-1.9) {$\arbNB$};
+  \draw[arbA] (O.center) -- node[nom,above]{\arblab{P(#1)}{#3}} (A);
+  \draw[arbnA] (O.center) -- node[nom,below]{\arblab{P(\arbNA)}{#4}} (nA);
+  \draw[arbAB] (A) -- node[nom,above]{\arblab{P_{#1}(#2)}{#5}} (AB);
+  \draw[arbAnB] (A) -- node[nom,below]{\arblab{P_{#1}(\arbNB)}{#6}} (AnB);
+  \draw[arbnAB] (nA) -- node[nom,above]{\arblab{P_{\arbNA}(#2)}{#7}} (nAB);
+  \draw[arbnAnB] (nA) -- node[nom,below]{\arblab{P_{\arbNA}(\arbNB)}{#8}} (nAnB);
+  \ifx\arbpasfeuilles\undefined
+    \ifx\arbfAB\undefined\arbfeuilles{}{}{}{}\fi
+    \let\arbtmp\arbfAB\arbfeuille{AB}{P(#1\cap #2)}
+    \let\arbtmp\arbfAnB\arbfeuille{AnB}{P(#1\cap\arbNB)}
+    \let\arbtmp\arbfnAB\arbfeuille{nAB}{P(\arbNA\cap #2)}
+    \let\arbtmp\arbfnAnB\arbfeuille{nAnB}{P(\arbNA\cap\arbNB)}
+  \fi}
+\newcommand{\feuille}[2]{\node[right,font=\footnotesize] at (#1.east) {#2};}
+\newcommand{\arbremachines}[3]{%
+  \node (O) at (0,0) {};
+  \foreach \p/\q/\r [count=\i] in {#3}{%
+    \pgfmathsetmacro{\y}{4.6-2.3*\i}
+    \node[evt] (M\i) at (3.4,\y) {$#1_{\i}$};
+    \ifnum\i=3 \tikzset{arbpos/.style={below}}\else\tikzset{arbpos/.style={above}}\fi
+    \draw (O.center) -- node[nom,arbpos]{$P(#1_{\i})=\p$} (M\i);
+    \node[evt] (D\i) at (7.2,\y+0.6) {$#2$};
+    \node[evt] (nD\i) at (7.2,\y-0.6) {$\overline{#2}$};
+    \draw (M\i) -- node[nom,above]{$P_{#1_{\i}}(#2)=\q$} (D\i);
+    \draw (M\i) -- node[nom,below]{$P_{#1_{\i}}(\overline{#2})={\color{coulExo}\r}$} (nD\i);
+    \node[right,font=\footnotesize] at (D\i.east) {$P(#1_{\i}\cap #2)$};
+    \node[right,font=\footnotesize] at (nD\i.east) {$P(#1_{\i}\cap\overline{#2})$};}}
+\newcommand{\arbretrois}[2]{%
+  \node (O) at (0,0) {};
+  \foreach \a/\ya/\na/\pa in {1/1.8/S/#1,0/-1.8/\overline{S}/#2}{%
+    \node[evt] (N\a) at (2.2,\ya) {$\na$};
+    \draw (O.center) -- node[proba]{$\pa$} (N\a);
+    \foreach \b/\db/\nb/\pb in {1/0.9/S/#1,0/-0.9/\overline{S}/#2}{%
+      \pgfmathsetmacro{\yb}{\ya+\db}
+      \node[evt] (N\a\b) at (4.4,\yb) {$\nb$};
+      \draw (N\a) -- node[proba]{$\pb$} (N\a\b);
+      \foreach \c/\dc/\nc/\pc in {1/0.45/S/#1,0/-0.45/\overline{S}/#2}{%
+        \pgfmathsetmacro{\yc}{\yb+\dc}
+        \node[evt] (N\a\b\c) at (7,\yc) {$\nc$};
+        \draw (N\a\b) -- node[proba]{$\pc$} (N\a\b\c);}}}}
+
+\begin{document}
+\titrefiche{Terminale maths complémentaires --- Probabilités conditionnelles}{Fiche d'exercices du chapitre}
+
+\begin{multicols}{2}
+
+\partiefiche{Probabilités conditionnelles et tableaux}
+
+\exo[Calculer dans un tableau]
+Une entreprise a interrogé ses $300$ salariés sur leur moyen de transport.
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|l|c|c|c|}
+\hline
+ & Vélo & Autre & Total\\\hline
+Moins de $30$ ans & $60$ & $90$ & $150$\\\hline
+$30$ ans ou plus & $30$ & $120$ & $150$\\\hline
+Total & $90$ & $210$ & $300$\\\hline
+\end{tabular}
+\end{center}
+On choisit un salarié au hasard. On note $J$ : \og il a moins de $30$ ans\fg{} et
+$V$ : \og il vient à vélo\fg.
+\begin{enumerate}
+  \item Calculer $P(J)$, $P(V)$ et $P(J\cap V)$.
+  \item Le salarié a moins de $30$ ans. Calculer la probabilité qu'il vienne à vélo.
+  \item Le salarié vient à vélo. Calculer la probabilité qu'il ait moins de $30$ ans.
+\end{enumerate}
+
+\exo[Compléter le tableau d'abord]
+Sur $400$ candidats au permis de conduire, $220$ sont des femmes. $260$ candidats ont
+réussi, dont $140$ femmes. On choisit un candidat au hasard ; on note $F$ : \og c'est
+une femme\fg{} et $R$ : \og il a réussi\fg.
+\begin{enumerate}
+  \item Construire le tableau des effectifs ($F$, $\overline{F}$ ; $R$, $\overline{R}$).
+  \item Calculer $P(\overline{F}\cap R)$, $P(F\cap\overline{R})$ et $P(\overline{R})$.
+  \item Le candidat est un homme. Calculer la probabilité qu'il ait réussi.
+  \item Le candidat a échoué. Calculer la probabilité que ce soit une femme.
+\end{enumerate}
+
+\exo[Des pourcentages au tableau]
+Un site de vente a reçu $2\,000$ commandes : $60\,\%$ passées sur le site internet, les
+autres sur l'application. $5\,\%$ des commandes passées sur le site et $3\,\%$ de celles
+passées sur l'application ont été renvoyées. On choisit une commande au hasard ; on
+note $W$ : \og elle a été passée sur le site\fg{} et $R$ : \og elle a été
+renvoyée\fg.
+\begin{enumerate}
+  \item Construire le tableau des effectifs.
+  \item Calculer $P(R)$.
+  \item La commande a été renvoyée. Calculer la probabilité qu'elle ait été passée sur
+    le site (fraction irréductible).
+\end{enumerate}
+
+\partiefiche{Formule des probabilités conditionnelles}
+
+\exo[Traduire, puis calculer]
+On choisit au hasard un élève d'un lycée. On note $I$ : \og il est interne\fg{} et
+$S$ : \og il est inscrit à l'association sportive\fg.
+\begin{itemize}
+  \item $30\,\%$ des élèves sont internes ;
+  \item $12\,\%$ des élèves sont internes et inscrits à l'association sportive ;
+  \item parmi les élèves qui ne sont pas internes, $25\,\%$ sont inscrits à
+    l'association sportive.
+\end{itemize}
+\begin{enumerate}
+  \item Traduire chaque donnée par une probabilité.
+  \item Calculer $P_{I}(S)$ et interpréter le résultat.
+  \item Calculer la probabilité que l'élève ne soit pas interne et soit inscrit à
+    l'association sportive.
+\end{enumerate}
+
+\exo[Appliquer la formule]
+Pour chaque cas, $A$ et $B$ sont deux événements.
+\begin{enumerate}[label=\alph*)]
+  \item $P(A)=0{,}5$ ; $P(B)=0{,}4$ ; $P(A\cap B)=0{,}1$. Calculer $P_{A}(B)$ et
+    $P_{B}(A)$.
+  \item $P(A)=0{,}6$ ; $P_{A}(B)=0{,}3$. Calculer $P(A\cap B)$ et $P_{A}(\overline{B})$.
+  \item $P(B)=0{,}25$ ; $P(A\cap B)=0{,}05$. Calculer $P_{B}(A)$ et $P_{B}(\overline{A})$.
+  \item $P(A)=\dfrac{1}{3}$ ; $P(A\cap B)=\dfrac{1}{12}$. Calculer $P_{A}(B)$.
+  \item $P(A)=0{,}3$ ; $P_{A}(B)=0{,}8$ ; $P_{B}(A)=0{,}6$. Calculer $P(A\cap B)$,
+    puis $P(B)$.
+\end{enumerate}
+
+\exo[\og Et\fg{} ou \og parmi\fg{} ?]
+On choisit au hasard un inscrit d'une médiathèque. On note $F$ : \og il emprunte des
+films\fg{} et $L$ : \og il emprunte des livres\fg.
+\begin{enumerate}
+  \item Traduire chaque phrase par une probabilité.
+  \begin{enumerate}[label=\alph*)]
+    \item $35\,\%$ des inscrits empruntent des films.
+    \item Parmi les inscrits qui empruntent des films, $40\,\%$ empruntent aussi des
+      livres.
+    \item $14\,\%$ des inscrits empruntent des films et des livres.
+    \item Un inscrit sur deux qui n'emprunte pas de films emprunte des livres.
+  \end{enumerate}
+  \item Vérifier que les données a) et b) donnent bien la donnée c).
+  \item Calculer la probabilité qu'un inscrit n'emprunte pas de films mais emprunte des
+    livres.
+\end{enumerate}
+
+\partiefiche{Arbres pondérés}
+
+\exo[Compléter un arbre]
+On donne l'arbre pondéré ci-dessous.
+\begin{center}
+\begin{tikzpicture}[x=0.75cm,y=0.65cm]
+  \arbvaleurs
+  \arbre{A}{B}{0{,}4}{\dots}{0{,}7}{\dots}{\dots}{0{,}2}
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}
+  \item Pour chaque nombre inscrit sur l'arbre, écrire la probabilité qu'il représente.
+  \item Compléter l'arbre.
+  \item Calculer $P(A\cap\overline{B})$ et $P(\overline{A}\cap B)$.
+\end{enumerate}
+
+\exo[Construire un arbre]
+Sur une application de covoiturage, $70\,\%$ des trajets réservés sont des trajets
+courts. Parmi les trajets courts, $20\,\%$ sont annulés ; parmi les autres, $10\,\%$. On
+choisit un trajet au hasard ; on note $C$ : \og le trajet est court\fg{} et $N$ :
+\og il est annulé\fg.
+\begin{enumerate}
+  \item Construire l'arbre pondéré qui décrit la situation.
+  \item Calculer $P(C\cap N)$ et interpréter le résultat.
+  \item Calculer $P(\overline{C}\cap\overline{N})$ et interpréter le résultat.
+\end{enumerate}
+
+\exo[Trouver l'erreur]
+Dans un refuge, $60\,\%$ des animaux sont des chiens, les autres des chats. $18\,\%$ des
+animaux sont des chiens adoptés dans le mois. Parmi les chats, $40\,\%$ sont adoptés dans
+le mois. On note $C$ : \og l'animal est un chien\fg{} et $A$ : \og il est adopté dans le
+mois\fg. Un élève a construit cet arbre :
+\begin{center}
+\begin{tikzpicture}[x=0.75cm,y=0.65cm]
+  \arbvaleurs
+  \arbre{C}{A}{0{,}6}{0{,}4}{0{,}18}{0{,}82}{0{,}4}{0{,}6}
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}
+  \item Quelle erreur a-t-il faite ?
+  \item Calculer $P_{C}(A)$, puis construire l'arbre correct.
+  \item Calculer la probabilité qu'un animal soit un chat qui n'est pas adopté dans le
+    mois.
+\end{enumerate}
+
+\partiefiche{Formule des probabilités totales}
+
+\exo[Calculer $P(C)$, puis une probabilité inversée]
+Dans une salle de sport, $40\,\%$ des adhérents viennent en semaine, les autres le
+week-end. Parmi ceux qui viennent en semaine, $75\,\%$ prennent un cours collectif ;
+parmi les autres, $45\,\%$. On choisit un adhérent au hasard ; on note $S$ : \og il
+vient en semaine\fg{} et $C$ : \og il prend un cours collectif\fg.
+\begin{enumerate}
+  \item Construire l'arbre pondéré.
+  \item Montrer que $P(C)=0{,}57$.
+  \item L'adhérent prend un cours collectif. Calculer la probabilité qu'il vienne en
+    semaine (fraction irréductible).
+\end{enumerate}
+
+\exo[Trois offres]
+Un fournisseur d'énergie propose trois offres : $50\,\%$ de ses clients ont l'offre
+$O_{1}$, $35\,\%$ l'offre $O_{2}$ et les autres l'offre $O_{3}$. Dans l'année, $4\,\%$ des
+clients de l'offre $O_{1}$ résilient leur contrat, $6\,\%$ de ceux de $O_{2}$ et
+$10\,\%$ de ceux de $O_{3}$. On choisit un client au hasard ; $R$ : \og il résilie\fg.
+\begin{enumerate}
+  \item Construire l'arbre pondéré.
+  \item Calculer $P(R)$.
+  \item Le client a résilié. Calculer la probabilité qu'il ait l'offre $O_{3}$ (fraction
+    irréductible).
+\end{enumerate}
+
+\exo[Une probabilité inconnue]
+Dans un lycée, $40\,\%$ des élèves sont demi-pensionnaires. Parmi eux, $60\,\%$ prennent
+le bus. Au total, $51\,\%$ des élèves prennent le bus. On choisit un élève au hasard ;
+$D$ : \og il est demi-pensionnaire\fg{} et $B$ : \og il prend le bus\fg. On note
+$x=P_{\overline{D}}(B)$.
+\begin{enumerate}
+  \item Construire l'arbre pondéré, avec $x$.
+  \item Montrer que $0{,}6x+0{,}24=0{,}51$.
+  \item Résoudre cette équation et interpréter la solution.
+\end{enumerate}
+
+\partiefiche{Événements indépendants}
+
+\exo[Indépendants ou non ?]
+\begin{enumerate}
+  \item On lance un dé équilibré à $8$ faces, numérotées de $1$ à $8$. On note $A$ :
+    \og le nombre est pair\fg{} et $B$ : \og le nombre est inférieur ou égal à
+    $4$\fg. $A$ et $B$ sont-ils indépendants ?
+  \item Pour chaque arbre, $A$ et $B$ sont-ils indépendants ?
+\end{enumerate}
+\begin{center}
+\begin{tikzpicture}[x=0.5cm,y=0.6cm]
+  \arbvaleurs
+  \arbre{A}{B}{0{,}3}{0{,}7}{0{,}6}{0{,}4}{0{,}6}{0{,}4}
+  \node[font=\small] at (0,1.6) {a)};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[x=0.5cm,y=0.6cm]
+  \arbvaleurs
+  \arbre{A}{B}{0{,}5}{0{,}5}{0{,}2}{0{,}8}{0{,}4}{0{,}6}
+  \node[font=\small] at (0,1.6) {b)};
+\end{tikzpicture}
+\end{center}
+
+\exo[Retrouver $P(F)$]
+Un appareil peut présenter un défaut d'aspect (événement $A$) et un défaut de
+fonctionnement (événement $F$), de façon indépendante. On sait que $P(A)=0{,}1$ et que
+la probabilité qu'il présente au moins l'un des deux défauts est $0{,}28$. On note
+$p=P(F)$.
+\begin{enumerate}
+  \item Exprimer $P(A\cap F)$ en fonction de $p$.
+  \item Montrer que $0{,}9p+0{,}1=0{,}28$.
+  \item En déduire $P(F)$.
+\end{enumerate}
+
+\exo[Calculer avec l'indépendance]
+Pour un week-end, la météo annonce de la pluie samedi avec une probabilité de $0{,}3$ et
+dimanche avec une probabilité de $0{,}4$. On suppose ces deux événements, notés $A$ et
+$B$, indépendants.
+\begin{enumerate}
+  \item Calculer la probabilité qu'il pleuve les deux jours.
+  \item Calculer la probabilité qu'il pleuve au moins un des deux jours.
+  \item Calculer la probabilité qu'il ne pleuve aucun des deux jours.
+\end{enumerate}
+
+\partiefiche{Formule de Bayes et tests de dépistage}
+
+\exo[Calculer des valeurs prédictives]
+Une maladie touche $5\,\%$ d'une population. Un test a une sensibilité de $98\,\%$ et
+une spécificité de $90\,\%$. On choisit une personne au hasard ; $M$ : « elle est
+malade » et $T$ : « son test est positif ».
+\begin{enumerate}
+  \item Traduire les données par des probabilités, puis construire l'arbre pondéré.
+  \item Calculer $P(T)$.
+  \item Calculer la valeur prédictive positive (arrondie au centième), puis interpréter.
+  \item Calculer la valeur prédictive négative (arrondie au millième), puis interpréter.
+\end{enumerate}
+
+\exo[Avec $10\,000$ personnes]
+Une maladie touche $0{,}5\,\%$ d'une population. Un test a une sensibilité de
+$96\,\%$ et une spécificité de $98\,\%$. On imagine qu'on teste $10\,000$ personnes.
+\begin{enumerate}
+  \item Recopier et compléter le tableau d'effectifs.
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|l|c|c|c|}
+\hline
+ & Test positif & Test négatif & Total\\\hline
+Malade & & & \\\hline
+Non malade & & & \\\hline
+Total & & & $10\,000$\\\hline
+\end{tabular}
+\end{center}
+  \item Une personne a un test positif. Calculer la probabilité qu'elle soit malade
+    (fraction, puis arrondi au centième).
+  \item Une personne a un test négatif. Calculer la probabilité qu'elle ne soit pas
+    malade (arrondie au dix-millième).
+  \item Retrouver le résultat de la question 2 avec la formule de Bayes.
+\end{enumerate}
+
+\exo[Un second test]
+Un test a une sensibilité et une spécificité de $95\,\%$. On note $M$ : « la personne
+est malade » et $T$ : « son test est positif ».
+\begin{enumerate}
+  \item On teste une personne choisie au hasard dans une population où $1\,\%$ des
+    personnes sont malades. Construire l'arbre pondéré, puis calculer la valeur
+    prédictive positive $P_{T}(M)$ (arrondie au centième).
+  \item On teste une personne qui consulte pour des symptômes : parmi ces personnes,
+    $30\,\%$ sont malades. Calculer la valeur prédictive positive (arrondie au
+    centième).
+  \item Une personne de la question 1 a un test positif ; on admet qu'elle est malade
+    avec une probabilité de $0{,}16$. Elle refait le test, qui est encore positif.
+    Calculer la probabilité qu'elle soit malade (arrondie au centième).
+  \item Expliquer pourquoi on confirme un test positif par un second test.
+\end{enumerate}
+
+\partiefichesansnum{Problème}
+
+\exo[Location de kayaks]
+Une base nautique loue des kayaks. On sait que :
+\begin{itemize}
+  \item $70\,\%$ des locations ont lieu en semaine, les autres le week-end ;
+  \item parmi les locations en semaine, $20\,\%$ durent plus d'une heure ;
+  \item $23\,\%$ de l'ensemble des locations durent plus d'une heure.
+\end{itemize}
+On choisit une location au hasard ; $S$ : \og elle a lieu en semaine\fg{} et $L$ :
+\og elle dure plus d'une heure\fg.
+\begin{enumerate}
+  \item Recopier et compléter les pointillés de l'arbre.
+\begin{center}
+\begin{tikzpicture}[x=0.75cm,y=0.65cm]
+  \arbvaleurs
+  \arbre{S}{L}{\dots}{\dots}{\dots}{\dots}{}{}
+\end{tikzpicture}
+\end{center}
+  \item Donner, par simple lecture de l'énoncé, $P(L)$.
+  \item Montrer que $P(S\cap L)=0{,}14$, puis en déduire que $P(\overline{S}\cap L)=0{,}09$.
+  \item Calculer la probabilité qu'une location du week-end dure plus d'une heure.
+  \item Une location a duré plus d'une heure. Calculer la probabilité qu'elle ait eu lieu
+    le week-end (fraction irréductible).
+  \item Les événements $S$ et $L$ sont-ils indépendants ? Justifier.
+\end{enumerate}
+
+\end{multicols}
+
+\end{document}
