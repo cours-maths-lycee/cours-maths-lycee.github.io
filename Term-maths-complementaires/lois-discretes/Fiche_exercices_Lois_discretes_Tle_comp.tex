@@ -1,0 +1,682 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.0}
+\documentclass[a4paper,10pt]{article}
+\makeatletter
+\newif\iflycee@niveaux
+\lycee@niveauxtrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.6cm}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\footnotesize Page \thepage{} / \pageref{LastPage}}
+
+\newcommand{\titrefiche}[2]{%
+  \begin{center}
+    \Large\textbf{#1}\\[2pt]
+    \large\textbf{#2}\\[2pt]
+  \end{center}
+  \vspace{0.10cm}}
+
+\setlength{\columnseprule}{0.4pt}
+\setlength{\columnsep}{15pt}
+\renewcommand{\columnseprulecolor}{\color{black!45}}
+\setlength{\multicolsep}{2pt}
+
+\newcounter{partiefiche}
+\renewcommand{\thepartiefiche}{\Roman{partiefiche}}
+\newif\ifapresbandeau
+\newcommand{\lycee@bandeau}[1]{%
+  \par\penalty-600
+  \vspace{0.08cm}%
+  \noindent\colorbox{coulPart}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \color{white}\bfseries\raggedright\strut#1\strut}}%
+  \nopagebreak\par\nopagebreak
+  \vspace{0.06cm}\nopagebreak
+  \apresbandeautrue}
+\newcommand{\partiefiche}[1]{%
+  \refstepcounter{partiefiche}%
+  \lycee@bandeau{\signet{1}{\thepartiefiche{} --- #1}\thepartiefiche{} --- #1}}
+\newcommand{\partiefichesansnum}[1]{\lycee@bandeau{\signet{1}{#1}#1}}
+
+\newcounter{exo}
+\newlength{\espaceexo}\setlength{\espaceexo}{7pt}
+\newlength{\espacetitre}\setlength{\espacetitre}{2pt}
+\newcommand{\exo}[1][\relax]{%
+  \par
+  \ifapresbandeau\apresbandeaufalse\else\penalty-150\addvspace{\espaceexo}\fi
+  \refstepcounter{exo}%
+  \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+  \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+  \ifx\relax#1\relax\else\textbf{ : #1}\fi
+  \par\nopagebreak\vspace{\espacetitre}\nopagebreak
+  \ignorespaces}
+
+\setlist[enumerate]{nosep,leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[itemize]{nosep,leftmargin=*,topsep=2pt}
+\newcommand{\choix}[3]{\par\hspace*{1em}%
+  \makebox[0.3\linewidth][l]{a) #1}\makebox[0.3\linewidth][l]{b) #2}c) #3}
+\newcommand{\deux}[2]{\par\hspace*{0.6em}%
+  \makebox[0.48\linewidth][l]{#1}#2}
+\newcommand{\trois}[3]{\par\hspace*{0.6em}%
+  \makebox[0.32\linewidth][l]{#1}\makebox[0.32\linewidth][l]{#2}#3}
+
+  \renewcommand{\exo}[1][\relax]{%
+    \ifapresbandeau\apresbandeaufalse\else\par\penalty-150\fi
+    \refstepcounter{exo}%
+    \vspace{0.05cm}%
+    \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+    \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+    \ifx\relax#1\relax\else\textbf{ : #1}\fi%
+    \par\nopagebreak
+    \ignorespaces}
+  \newcommand{\rappel}[1]{%
+    \par\vspace{0.06cm}\nopagebreak
+    \noindent\fcolorbox{black!35}{black!5}{%
+      \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+        \small\textbf{Rappel.} #1}}%
+    \par\vspace{0.06cm}\nopagebreak}
+  \setlist[enumerate]{nosep,leftmargin=*}
+  \setlist[itemize]{nosep,leftmargin=*}
+  \setlength{\multicolsep}{3pt plus 1pt minus 1pt}
+  \setlength{\premulticols}{10pt}
+  \setlength{\postmulticols}{10pt}
+  \newlist{expr}{enumerate}{1}
+  \setlist[expr]{label={\Alph*\ $=$},nosep,leftmargin=*,itemsep=0pt}
+
+\renewenvironment{center}{\par\addvspace{3pt}\centering}{\par\addvspace{3pt}}
+\formulesserrees
+\AtBeginDocument{\formulesserrees}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\setlength{\parskip}{0pt}
+
+\RequirePackage{ragged2e}
+\setlength{\RaggedRightRightskip}{0pt plus 1fil}
+\AtBeginDocument{\RaggedRight\binoppenalty=10000 \relpenalty=10000 }
+\g@addto@macro\@parboxrestore{\RaggedRight}
+\makeatother
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.7cm,headheight=12pt}
+
+\newtcblisting{python}{%
+  listing only,enhanced,breakable,
+  colback=black!3,colframe=black!35,boxrule=0.5pt,arc=1pt,
+  left=6pt,right=6pt,top=2pt,bottom=2pt,
+  listing options={language=Python,basicstyle=\ttfamily\small,
+    keywordstyle=\color{coulMeth}\bfseries,columns=fullflexible,
+    keepspaces=true,showstringspaces=false,aboveskip=0pt,belowskip=0pt}}
+
+\begin{document}
+\titrefiche{Terminale maths complémentaires --- Lois discrètes}{Fiche d'exercices du chapitre}
+
+\begin{multicols}{2}
+
+\partiefiche{Variable aléatoire, espérance, loi uniforme}
+
+\exo[Une roue de loterie]
+À une kermesse, on mise $4$\,€ et on fait tourner une roue partagée en $8$ secteurs
+égaux : un secteur fait gagner $20$\,€, trois secteurs font gagner $5$\,€, les quatre
+autres ne font rien gagner. On note $X$ le gain algébrique du joueur.
+\begin{enumerate}
+  \item Déterminer la loi de probabilité de $X$.
+  \item Calculer $E(X)$. Le jeu est-il favorable au joueur ?
+  \item Calculer $V(X)$, puis $\sigma(X)$ arrondi au centième.
+  \item Les organisateurs veulent un jeu équitable. Quelle mise doivent-ils demander ?
+\end{enumerate}
+
+\exo[La recette d'une salle de badminton]
+Une salle de badminton loue ses terrains $10$\,€ l'heure pleine et $6$\,€ l'heure creuse.
+On note $X$ la recette, en euros, d'un terrain pendant une heure choisie au hasard. Une
+étude donne la loi de $X$ :
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|}
+\hline
+$x_{i}$ & $0$ & $6$ & $10$\\\hline
+$P(X=x_{i})$ & $0{,}525$ & $0{,}195$ & $0{,}28$\\\hline
+\end{tabular}
+\end{center}
+\begin{enumerate}
+  \item Calculer $E(X)$ et interpréter le résultat.
+  \item La salle compte $10$ terrains et ouvre $70$ heures par semaine. Estimer sa
+        recette hebdomadaire moyenne.
+  \item Calculer $\sigma(X)$, arrondi au centième.
+  \item Une autre salle a une recette horaire d'espérance $3$\,€ et d'écart-type $4$\,€.
+        Laquelle rapporte le plus en moyenne ? Laquelle a les recettes les plus
+        régulières ?
+\end{enumerate}
+
+\exo[Un dé à douze faces]
+On lance un dé équilibré à douze faces, numérotées de $1$ à $12$, et on note $X$ le
+numéro obtenu.
+\begin{enumerate}
+  \item Quelle est la loi de $X$ ? Calculer $P(X\geq 10)$.
+  \item Calculer $E(X)$.
+  \item On mise $7$\,€ et on reçoit autant d'euros que le numéro obtenu. Le jeu est-il
+        favorable au joueur ?
+\end{enumerate}
+
+\partiefiche{Succession d'épreuves indépendantes}
+
+\exo[Un dé, puis une pièce]
+On lance un dé équilibré à quatre faces numérotées de $1$ à $4$, puis une pièce
+équilibrée dont les faces portent les numéros $1$ et $2$. Une issue est un couple, comme
+$(3\,;2)$.
+\begin{enumerate}
+  \item Combien cette expérience a-t-elle d'issues ? Représenter la situation par un
+        arbre pondéré.
+  \item Déterminer la loi de probabilité sur l'ensemble des issues.
+  \item Calculer la probabilité d'obtenir deux numéros pairs.
+  \item Calculer la probabilité que la somme des deux numéros soit égale à $4$.
+\end{enumerate}
+
+\exo[Trois urnes]
+On tire une boule dans chacune de trois urnes, l'une après l'autre :
+\begin{itemize}
+  \item l'urne 1 contient $2$ boules rouges et $3$ boules bleues ;
+  \item l'urne 2 contient $1$ boule rouge et $3$ boules vertes ;
+  \item l'urne 3 contient $1$ boule rouge et $4$ boules jaunes.
+\end{itemize}
+On note $R_{1}$, $R_{2}$, $R_{3}$ les événements \og la boule tirée dans l'urne 1 (2, 3)
+est rouge\fg. On gagne si l'on obtient au moins deux boules rouges.
+\begin{enumerate}
+  \item Représenter la situation par un arbre pondéré.
+  \item Calculer la probabilité d'obtenir trois boules rouges.
+  \item Calculer la probabilité de gagner.
+  \item Calculer la probabilité d'obtenir au moins une boule rouge.
+\end{enumerate}
+
+\exo[Le contrôle d'un vélo électrique]
+À la sortie d'une usine, un vélo électrique peut présenter un défaut de batterie (probabilité
+$0{,}03$), de moteur ($0{,}05$) ou de freinage ($0{,}1$). Ces défauts apparaissent
+indépendamment les uns des autres. On note $B$, $M$ et $F$ ces trois événements, et on
+choisit un vélo au hasard.
+\begin{enumerate}
+  \item Représenter la situation par un arbre pondéré à trois niveaux.
+  \item Calculer la probabilité que le vélo présente les trois défauts.
+  \item Calculer $P\big((\overline{B}\,;M\,;\overline{F})\big)$ et traduire cette issue par
+        une phrase.
+  \item Calculer la probabilité que le vélo ne présente aucun défaut, puis la probabilité
+        qu'il en présente au moins un. Arrondir au millième.
+\end{enumerate}
+
+\partiefiche{Épreuve, loi et schéma de Bernoulli}
+
+\exo[Avec ou sans remise]
+Une urne contient $4$ boules vertes et $2$ boules rouges. On tire deux boules l'une après
+l'autre, et on note $V_{1}$ : \og la première boule est verte\fg{} et $V_{2}$ : \og la
+seconde boule est verte\fg.
+\begin{enumerate}
+  \item Les tirages se font \textbf{sans remise}.
+  \begin{enumerate}[label=\alph*)]
+    \item Représenter la situation par un arbre pondéré.
+    \item Calculer $P(V_{1}\cap V_{2})$, puis $P(V_{2})$.
+    \item Les événements $V_{1}$ et $V_{2}$ sont-ils indépendants ?
+  \end{enumerate}
+  \item Mêmes questions lorsque les tirages se font \textbf{avec remise}.
+  \item Dans lequel des deux cas la répétition du tirage d'une boule forme-t-elle un
+        schéma de Bernoulli ?
+\end{enumerate}
+
+\exo[Schéma de Bernoulli ou non ?]
+Pour chaque situation, dire si elle peut être modélisée par un schéma de Bernoulli et,
+si oui, en donner les paramètres $n$ et $p$.
+\begin{enumerate}[label=\alph*)]
+  \item On lance $10$ fois un dé équilibré à six faces ; le succès est \og obtenir un
+        $6$\fg.
+  \item On tire successivement et sans remise $3$ cartes d'un jeu de $32$ cartes ; le
+        succès est \og tirer un as\fg.
+  \item On tire $4$ fois, avec remise, une boule dans une urne contenant $3$ boules
+        rouges et $5$ boules noires ; le succès est \og la boule est rouge\fg.
+  \item On choisit au hasard $20$ personnes dans une grande ville, en assimilant ce choix
+        à un tirage avec remise ; $45\,\%$ des habitants ont un abonnement aux transports
+        en commun, et le succès est \og la personne a un abonnement\fg.
+\end{enumerate}
+
+\exo[Des briques de construction]
+Un bac contient $36$ briques de construction jaunes et $64$ vertes. Lina prend une brique
+au hasard, regarde sa couleur et la remet dans le bac ; elle recommence trois fois en
+tout.
+\begin{enumerate}
+  \item Décrire l'épreuve de Bernoulli associée à un tirage, en prenant pour succès
+        \og la brique est jaune\fg.
+  \item Justifier que la situation est un schéma de Bernoulli et donner ses paramètres.
+  \item Représenter ce schéma par un arbre pondéré.
+  \item Calculer la probabilité que Lina obtienne exactement deux briques jaunes.
+  \item Calculer la probabilité qu'elle n'obtienne aucune brique jaune.
+\end{enumerate}
+
+\partiefiche{Coefficients binomiaux, triangle de Pascal}
+
+\exo[Compléter le triangle de Pascal]
+\begin{enumerate}
+  \item Construire le triangle de Pascal jusqu'à $n=7$.
+  \item En déduire $\dbinom{7}{3}$, $\dbinom{7}{4}$ et $\dbinom{7}{6}$.
+  \item Dans un schéma de Bernoulli de $7$ épreuves, combien de chemins comptent au plus
+        $1$ succès ?
+\end{enumerate}
+
+\exo[Compter des chemins]
+On lance quatre fois une pièce ; le succès est \og obtenir pile\fg.
+\begin{enumerate}
+  \item Écrire tous les chemins de l'arbre qui comptent exactement $2$ succès, puis en
+        déduire $\dbinom{4}{2}$.
+  \item Vérifier ce résultat avec le triangle de Pascal.
+  \item Combien de chemins comptent au moins $3$ succès ?
+\end{enumerate}
+
+\exo[Vrai ou faux ?]
+Pour chaque affirmation, dire si elle est vraie ou fausse, en justifiant.
+\begin{enumerate}[label=\alph*)]
+  \item $\dbinom{8}{1}=8$.
+  \item $\dbinom{10}{7}=\dbinom{10}{3}$.
+  \item $\dbinom{6}{3}+\dbinom{6}{4}=\dbinom{7}{4}$.
+  \item $\dbinom{5}{2}=2\times\dbinom{4}{2}$.
+\end{enumerate}
+
+\partiefiche{Loi binomiale}
+
+\exo[Calculer avec la formule]
+Soit $X$ une variable aléatoire qui suit la loi binomiale $\mathcal{B}(5\,;0{,}6)$.
+\begin{enumerate}
+  \item Calculer $P(X=0)$, $P(X=2)$ et $P(X=5)$, en écrivant d'abord la formule.
+  \item Compléter le tableau de la loi de $X$ (valeurs exactes), puis vérifier que la
+        somme des probabilités vaut $1$.
+  \begin{center}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{|c|c|c|c|c|c|c|}
+  \hline
+  $k$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$\\\hline
+  $P(X=k)$ & & & & & &\\\hline
+  \end{tabular}
+  \end{center}
+  \item Quelle est la valeur de $k$ la plus probable ?
+\end{enumerate}
+
+\exo[Des $6$ en quatre lancers]
+On lance quatre fois un dé équilibré à six faces et on note $X$ le nombre de $6$
+obtenus.
+\begin{enumerate}
+  \item Justifier que $X$ suit une loi binomiale et préciser ses paramètres.
+  \item Calculer $P(X=1)$, sous forme de fraction irréductible.
+  \item Calculer $P(1\leq X<3)$, sous forme de fraction irréductible.
+  \item Calculer $E(X)$ et interpréter le résultat.
+\end{enumerate}
+
+\exo[Des guirlandes de couleur]
+Une terrasse est décorée de six guirlandes lumineuses. À l'allumage, chacune prend au
+hasard l'une des quatre couleurs rouge, bleu, vert, rose, indépendamment des autres. On
+note $X$ le nombre de guirlandes qui s'allument en vert.
+\begin{enumerate}
+  \item Quelle est la loi de $X$ ? Justifier.
+  \item Calculer la probabilité qu'au plus une guirlande s'allume en vert (valeur exacte,
+        puis arrondie au millième).
+  \item En déduire la probabilité qu'au moins deux guirlandes s'allument en vert.
+  \item Calculer l'espérance et l'écart-type de $X$.
+\end{enumerate}
+
+\partiefiche{Probabilités cumulées à la calculatrice}
+
+\exo[Traduire, puis calculer]
+Soit $X$ une variable aléatoire qui suit la loi binomiale $\mathcal{B}(20\,;0{,}3)$. Pour
+chaque probabilité, écrire la traduction avec $P(X\leq\dots)$, puis donner une valeur
+arrondie au millième.
+\begin{enumerate}[label=\alph*)]
+  \item $P(X\leq 5)$
+  \item $P(X<5)$
+  \item $P(X\geq 8)$
+  \item $P(X>8)$
+  \item $P(4\leq X\leq 9)$
+\end{enumerate}
+
+\exo[Des colis abîmés]
+Un service de livraison constate que $3\,\%$ des colis arrivent abîmés. Un livreur
+achemine $40$ colis ; on assimile ces colis à un tirage avec remise, et on note $X$ le
+nombre de colis abîmés parmi eux.
+\begin{enumerate}
+  \item Quelle est la loi de $X$ ? Justifier.
+  \item Calculer $P(X=0)$, puis la probabilité qu'au moins un colis soit abîmé.
+  \item Calculer la probabilité qu'au plus deux colis soient abîmés.
+  \item Calculer la probabilité que plus de trois colis soient abîmés.
+\end{enumerate}
+Arrondir les résultats au millième.
+
+\exo[Des vélos en libre-service]
+Une station compte $50$ vélos en libre-service. À $8$~h, chaque vélo est disponible avec
+une probabilité de $0{,}7$, indépendamment des autres. On note $X$ le nombre de vélos
+disponibles à $8$~h.
+\begin{enumerate}
+  \item Quelle est la loi de $X$ ?
+  \item Calculer la probabilité qu'entre $30$ et $40$ vélos (inclus) soient disponibles.
+  \item Calculer la probabilité qu'au moins $40$ vélos soient disponibles.
+  \item Calculer la probabilité qu'au plus $30$ vélos soient disponibles.
+\end{enumerate}
+Arrondir les résultats au millième.
+
+\partiefiche{Problèmes de seuil}
+
+\exo[Des paniers à trois points]
+Une joueuse de basket réussit un tir à trois points avec une probabilité de $0{,}2$ ;
+ses tirs sont indépendants. Soit $n\in\Ns$ ; on note $X_{n}$ le nombre de tirs réussis sur
+$n$ tirs.
+\begin{enumerate}
+  \item Quelle est la loi de $X_{n}$ ?
+  \item Pour $n=5$, calculer la probabilité qu'elle réussisse au moins un tir, arrondie au
+        millième.
+  \item Exprimer en fonction de $n$ la probabilité $p_{n}$ qu'elle réussisse au moins un tir
+        sur $n$.
+  \item Déterminer le plus petit nombre de tirs $n$ pour lequel $p_{n}\geq 0{,}95$.
+\end{enumerate}
+
+\exo[Des fleurs blanches]
+Dans un sachet de semences, $3\,\%$ des graines donnent une fleur blanche. On sème $n$
+graines ($n\in\Ns$), en assimilant ce choix à un tirage avec remise.
+\begin{enumerate}
+  \item Exprimer en fonction de $n$ la probabilité $p_{n}$ d'obtenir au moins une fleur
+        blanche.
+  \item Combien de graines faut-il semer, au minimum, pour que $p_{n}\geq 0{,}9$ ?
+\end{enumerate}
+
+\exo[Prévoir les repas]
+Une association organise un repas solidaire ; $120$ personnes sont inscrites, et chacune
+vient avec une probabilité de $0{,}9$, indépendamment des autres. On note $X$ le nombre de
+personnes présentes, et on prépare $k$ repas.
+\begin{enumerate}
+  \item Quelle est la loi de $X$ ?
+  \item Traduire par une inégalité sur $P(X\leq k)$ la condition : \og la probabilité de
+        manquer de repas est au plus $0{,}02$\fg.
+  \item Déterminer le plus petit nombre de repas à préparer.
+\end{enumerate}
+
+\partiefiche{Intervalle de probabilité donnée}
+
+\exo[Un intervalle pour $\mathcal{B}(50\,;0{,}4)$]
+Soit $X$ une variable aléatoire qui suit la loi binomiale $\mathcal{B}(50\,;0{,}4)$.
+\begin{enumerate}
+  \item Déterminer le plus petit entier $a$ tel que $P(X\leq a)>0{,}025$.
+  \item Déterminer le plus petit entier $b$ tel que $P(X\leq b)\geq 0{,}975$.
+  \item En déduire un intervalle $I$ tel que $P(X\in I)\geq 0{,}95$, puis calculer
+        $P(X\in I)$, arrondie au millième.
+\end{enumerate}
+
+\exo[Le taux de germination annoncé]
+Un producteur de semences affirme que $85\,\%$ de ses graines germent. Un jardinier sème
+$200$ graines (choix assimilé à un tirage avec remise) ; $155$ germent. On note $X$ le
+nombre de graines qui germent sur $200$, et on suppose l'affirmation exacte.
+\begin{enumerate}
+  \item Quelle est la loi de $X$ ?
+  \item Déterminer deux entiers $a$ et $b$ tels que $P(a\leq X\leq b)\geq 0{,}95$, avec la
+        méthode du cours.
+  \item Interpréter cet intervalle.
+  \item Le jardinier doit-il mettre en doute l'affirmation du producteur ?
+\end{enumerate}
+
+\exo[Le sport en club]
+Une ligue sportive affirme que $30\,\%$ des habitants d'une ville pratiquent un sport en
+club. Un sondage interroge $400$ habitants, choisis au hasard (choix assimilé à un tirage
+avec remise) ; $125$ pratiquent un sport en club.
+\begin{enumerate}
+  \item On suppose l'affirmation exacte ; on note $X$ le nombre de pratiquants parmi les
+        $400$ habitants interrogés. Quelle est la loi de $X$ ?
+  \item Déterminer deux entiers $a$ et $b$ tels que $P(a\leq X\leq b)\geq 0{,}95$, avec la
+        méthode du cours.
+  \item Le sondage met-il en doute l'affirmation de la ligue ?
+  \item Traduire l'intervalle $\intff{a}{b}$ en fréquences.
+\end{enumerate}
+
+\partiefiche{Loi géométrique}
+
+\exo[Quelle loi ?]
+Pour chaque variable aléatoire, dire si elle suit une loi uniforme, une loi binomiale,
+une loi géométrique ou aucune des trois ; préciser ses paramètres.
+\begin{enumerate}[label=\alph*)]
+  \item $X$ est le nombre de $6$ obtenus en $10$ lancers d'un dé équilibré.
+  \item $Y$ est le rang du premier \og pile\fg{} quand on lance une pièce équilibrée
+        jusqu'à obtenir pile.
+  \item $Z$ est le numéro d'une boule tirée au hasard dans une urne de $20$ boules
+        numérotées de $1$ à $20$.
+  \item $T$ est le rang du premier as quand on tire, sans les remettre, les cartes d'un
+        jeu de $32$ cartes.
+\end{enumerate}
+
+\exo[Jusqu'au premier $6$]
+On lance un dé équilibré à six faces jusqu'à obtenir un $6$, et on note $X$ le nombre
+de lancers effectués.
+\begin{enumerate}
+  \item Justifier que $X$ suit une loi géométrique et préciser son paramètre.
+  \item Calculer $P(X=4)$, arrondie au millième.
+  \item Calculer la probabilité qu'il faille plus de $5$ lancers, arrondie au millième.
+  \item Combien de lancers faut-il en moyenne pour obtenir un $6$ ?
+\end{enumerate}
+
+\exo[Le capteur d'une station météo]
+Chaque jour, le capteur de vent d'une station météo tombe en panne avec une probabilité
+de $0{,}02$, indépendamment des autres jours. On note $X$ le rang du jour de sa première
+panne.
+\begin{enumerate}
+  \item Quelle est la loi de $X$ ?
+  \item Calculer la probabilité que le capteur tombe en panne dans les $30$ premiers
+        jours, arrondie au millième.
+  \item Calculer $E(X)$ et interpréter le résultat.
+  \item Le capteur a fonctionné $30$ jours sans panne. Quelle est la probabilité qu'il
+        fonctionne encore plus de $30$ jours ? Que remarque-t-on ?
+\end{enumerate}
+
+\partiefichesansnum{Problème}
+
+\exo[Au club de fléchettes]
+Au club de fléchettes, Sam touche le centre de la cible avec une probabilité de $0{,}2$
+à chaque lancer, indépendamment des autres lancers.
+
+\textbf{Partie A.} Sam lance $10$ fléchettes. On note $X$ le nombre de fléchettes au
+centre.
+\begin{enumerate}
+  \item Justifier que $X$ suit une loi binomiale et préciser ses paramètres.
+  \item Calculer $P(X=2)$, arrondie au millième.
+  \item Calculer la probabilité qu'au moins une fléchette touche le centre.
+  \item Calculer $E(X)$ et interpréter.
+\end{enumerate}
+\textbf{Partie B.} Sam lance jusqu'à toucher le centre. On note $Y$ le rang du premier
+lancer au centre.
+\begin{enumerate}[resume]
+  \item Quelle est la loi de $Y$ ? Calculer $P(Y\leq 3)$.
+  \item Combien de lancers lui faut-il en moyenne ?
+  \item Sam a manqué ses $4$ premiers lancers. Quelle est la probabilité qu'il lui
+        faille encore plus de $2$ lancers ?
+\end{enumerate}
+
+\end{multicols}
+
+\end{document}
