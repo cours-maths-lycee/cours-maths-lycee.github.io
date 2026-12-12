@@ -1,0 +1,900 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\iflycee@unecolonne
+\lycee@unecolonnetrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.8pt,arc=2pt,
+  left=6pt,right=6pt,top=8pt,bottom=5pt,
+  before skip=9pt,after skip=4pt,
+  coltitle=white,fonttitle=\bfseries\small,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+\newcounter{exo}
+\newtcolorbox{exercice}[1][]{exercice corrige,
+  phantom={\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+\geometry{top=1.8cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+\renewcommand{\lycee@pied}{\thepage}
+
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  before skip=8pt,after skip=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+
+\newcommand{\entetefiche}[2]{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.92\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.4pt,arc=3pt,halign=center,top=6pt,bottom=6pt]
+      {\large\bfseries\color{coulPart} CORRIGÉ --- FICHE D'EXERCICES}\\[3pt]
+      {\normalsize\bfseries #1}\\[2pt]
+      {\normalsize #2}
+    \end{tcolorbox}
+  \end{center}}
+
+\newcounter{partie}
+\newcommand{\partie}[1]{%
+  \stepcounter{partie}%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}\Roman{partie} --- #1\signet{1}{\Roman{partie} --- #1}
+  \end{tcolorbox}}
+\newcommand{\partiesansnum}[1]{%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}#1\signet{1}{#1}
+  \end{tcolorbox}}
+
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=3pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\newlist{expr}{enumerate}{1}
+\setlist[expr]{label={\Alph*\ $=$},leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\res}[1]{{\color{coulRep}#1}}
+\newcommand{\rem}[1]{\par\smallskip{\small\itshape\color{black!60}$\rightarrow$ #1}}
+\newenvironment{calculs}{\par\smallskip\noindent$\displaystyle\begin{aligned}[t]}%
+  {\end{aligned}$\par\smallskip}
+\newcommand{\justif}[1]{\quad\text{\small\itshape\color{black!60}#1}}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.6\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.37\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+
+\setlength{\parskip}{2pt}
+
+\makeatother
+\usepackage{tkz-tab}
+\geometry{top=1.8cm,bottom=1.6cm,left=1.8cm,right=1.8cm,headheight=14pt,footskip=30pt}
+\entete{Chapitre 7 --- Primitives et équations différentielles --- corrigé}{Terminale maths complémentaires}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{4pt}
+
+\let\casligne\cas
+\renewcommand{\cas}[1]{\casligne{#1}\par\nopagebreak}
+
+\newcommand{\e}{\mathrm{e}}
+
+\begin{document}
+
+\entetefiche{Chapitre 7 --- Primitives et équations différentielles}{Terminale maths complémentaires}
+
+\partie{Équations différentielles et primitives}
+
+\begin{exo}[Vérifier une primitive]
+\cas{a)}
+\explique{$F$ est dérivable sur $\R$ et, pour tout nombre réel $x$ :}{on dérive $F$, puis on compare à $f$}
+\begin{calculs}
+F'(x) &= 4x^{3}-3\times 2x+1+0 &&\justif{$\left(x^{n}\right)'=nx^{n-1}$}\\
+F'(x) &= 4x^{3}-6x+1 &&\\
+F'(x) &= f(x) &&
+\end{calculs}
+\explique{Donc \res{$F$ est une primitive de $f$ sur $\R$}.}{on conclut par une phrase}
+\cas{b)}
+\explique{$G$ est dérivable sur $\intoo{0}{+\infty}$ et, pour tout nombre réel $x>0$ :}{}
+\begin{calculs}
+G'(x) &= 3\times\frac{1}{x}+2x &&\justif{$\ln'(x)=\frac{1}{x}$}\\
+G'(x) &= g(x) &&
+\end{calculs}
+\explique{Donc \res{$G$ est une primitive de $g$ sur $\intoo{0}{+\infty}$}.}{}
+\cas{c)}
+\explique{$H$ est dérivable sur $\R$ et, pour tout nombre réel $x$ :}{}
+\begin{calculs}
+H'(x) &= 2\times\e^{x}+(2x-1)\times\e^{x} &&\justif{$(uv)'=u'v+uv'$}\\
+H'(x) &= (2+2x-1)\e^{x} &&\justif{on factorise par $\e^{x}$}\\
+H'(x) &= (2x+1)\e^{x} &&\\
+H'(x) &= h(x) &&
+\end{calculs}
+\explique{Donc \res{$H$ est une primitive de $h$ sur $\R$}.}{}
+\cas{d)}
+\explique{$K$ est dérivable sur $\intoo{0}{+\infty}$ et, pour tout nombre réel $x>0$ :}{}
+\begin{calculs}
+K'(x) &= \frac{\frac{1}{x}\times x-\ln(x)\times 1}{x^{2}} &&\justif{$\left(\frac{u}{v}\right)'=\frac{u'v-uv'}{v^{2}}$}\\
+K'(x) &= \frac{1-\ln(x)}{x^{2}} &&\\
+K'(x) &= k(x) &&
+\end{calculs}
+\explique{Donc \res{$K$ est une primitive de $k$ sur $\intoo{0}{+\infty}$}.}{}
+\end{exo}
+
+\begin{exo}[Vérifier une solution]
+\cas{a)}
+\explique{$g$ est dérivable sur $\R$ et, pour tout nombre réel $x$ :}{on calcule séparément les deux membres}
+\begin{calculs}
+g'(x) &= 3\times 4\e^{4x} &&\justif{$\left(\e^{ax}\right)'=a\e^{ax}$}\\
+g'(x) &= 12\e^{4x} &&\\
+g'(x) &= 4g(x) &&\justif{$4g(x)=4\times 3\e^{4x}$}
+\end{calculs}
+\explique{Donc \res{$g$ est solution de $(E_{1})$ sur $\R$}.}{}
+\cas{b)}
+\begin{calculs}
+h'(x) &= 2\times(-1)\e^{-x} &&\\
+h'(x) &= -2\e^{-x} &&
+\end{calculs}
+\explique{D'autre part :}{on remplace $y$ par $h(x)$ dans le membre de droite}
+\begin{calculs}
+-h(x)+5 &= -2\e^{-x}-5+5 &&\\
+-h(x)+5 &= -2\e^{-x} &&
+\end{calculs}
+\explique{Pour tout nombre réel $x$, $h'(x)=-h(x)+5$ : \res{$h$ est solution de $(E_{2})$ sur $\R$}.}{}
+\cas{c)}
+\begin{calculs}
+k'(x) &= 1\times\e^{2x}+x\times 2\e^{2x} &&\justif{$(uv)'=u'v+uv'$}\\
+k'(x) &= \e^{2x}+2x\e^{2x} &&
+\end{calculs}
+\explique{D'autre part :}{}
+\begin{calculs}
+2k(x)+\e^{2x} &= 2x\e^{2x}+\e^{2x} &&
+\end{calculs}
+\explique{Pour tout nombre réel $x$, $k'(x)=2k(x)+\e^{2x}$ : \res{$k$ est solution de $(E_{3})$ sur $\R$}.}{}
+\cas{d)}
+\begin{calculs}
+m'(x) &= -4\times(-0{,}5)\e^{-0{,}5x} &&\\
+m'(x) &= 2\e^{-0{,}5x} &&
+\end{calculs}
+\explique{D'autre part :}{on calcule le membre de gauche de $(E_{4})$}
+\begin{calculs}
+2m'(x)+m(x) &= 4\e^{-0{,}5x}+4-4\e^{-0{,}5x} &&\\
+2m'(x)+m(x) &= 4 &&
+\end{calculs}
+\explique{Donc \res{$m$ est solution de $(E_{4})$ sur $\R$}.}{}
+\end{exo}
+
+\begin{exo}[Chercher une solution affine]
+\cas{1)}
+\explique{Pour tout nombre réel $x$, $f'(x)=2$ et $2f(x)-4x=4x-4x$, soit $2f(x)-4x=0$.}{on compare les deux membres}
+\explique{Par exemple pour $x=0$, $f'(0)=2$ et $2f(0)-0=0$ : l'égalité est fausse, donc
+\res{$f$ n'est pas solution de $(E)$}.}{un seul nombre $x$ suffit pour dire « non »}
+\cas{2)}
+\explique{Pour tout nombre réel $x$, $g'(x)=2$.}{la dérivée de $2x+1$}
+\begin{calculs}
+2g(x)-4x &= 2(2x+1)-4x &&\\
+2g(x)-4x &= 2 &&
+\end{calculs}
+\explique{Pour tout nombre réel $x$, $g'(x)=2g(x)-4x$ : \res{$g$ est solution de $(E)$}.}{}
+\cas{3)}
+\begin{calculs}
+h'(x) &= 2+3\times 2\e^{2x} &&\\
+h'(x) &= 2+6\e^{2x} &&
+\end{calculs}
+\explique{D'autre part :}{}
+\begin{calculs}
+2h(x)-4x &= 4x+2+6\e^{2x}-4x &&\\
+2h(x)-4x &= 2+6\e^{2x} &&
+\end{calculs}
+\explique{Pour tout nombre réel $x$, $h'(x)=2h(x)-4x$ : \res{$h$ est aussi solution de $(E)$}.}{une équation
+différentielle a plusieurs solutions}
+\end{exo}
+
+\partie{Ensemble des primitives, condition initiale}
+
+\begin{exo}[Primitive qui vérifie une condition]
+\cas{1)}
+\explique{$F$ est dérivable sur $\R$ et, pour tout nombre réel $x$ :}{}
+\begin{calculs}
+F'(x) &= 1\times\e^{x}+(x-1)\e^{x} &&\justif{$(uv)'=u'v+uv'$}\\
+F'(x) &= x\e^{x} &&\justif{$1+x-1=x$}\\
+F'(x) &= f(x) &&
+\end{calculs}
+\explique{Donc \res{$F$ est une primitive de $f$ sur $\R$}.}{}
+\cas{2)}
+\explique{D'après le théorème~1, les primitives de $f$ sur $\R$ sont les fonctions
+\res{$x\longmapsto(x-1)\e^{x}+C$, où $C$ est un nombre réel}.}{deux primitives diffèrent d'une constante}
+\cas{3)}
+\explique{Il existe un nombre réel $C$ tel que, pour tout nombre réel $x$, $G(x)=(x-1)\e^{x}+C$.}{}
+\begin{calculs}
+G(0) &= 3 &&\\
+\iff (0-1)\e^{0}+C &= 3 &&\\
+\iff -1+C &= 3 &&\justif{$\e^{0}=1$}\\
+\iff C &= 4 &&
+\end{calculs}
+\explique{Pour tout nombre réel $x$, \res{$G(x)=(x-1)\e^{x}+4$}.}{}
+\cas{4)}
+\begin{calculs}
+H(1) &= 2 &&\\
+\iff (1-1)\e^{1}+C &= 2 &&\\
+\iff C &= 2 &&
+\end{calculs}
+\explique{Pour tout nombre réel $x$, \res{$H(x)=(x-1)\e^{x}+2$}.}{}
+\end{exo}
+
+\begin{exo}[Primitives d'une même fonction]
+\cas{1)}
+\explique{Pour tout nombre réel $x>0$, $\ln(3x)=\ln(3)+\ln(x)$ et
+$\ln\left(\dfrac{\e}{x}\right)=\ln(\e)-\ln(x)=1-\ln(x)$, donc $H(x)=\ln(x)$.}{on simplifie avant de dériver}
+\begin{calculs}
+F'(x) &= 0+\frac{1}{x} &&\justif{$\ln(3)$ est une constante}\\
+G'(x) &= 0+\frac{1}{x} &&\\
+H'(x) &= \frac{1}{x} &&
+\end{calculs}
+\explique{\res{Les trois dérivées sont égales à $\dfrac{1}{x}$}.}{}
+\cas{2)}
+\explique{\res{$F$, $G$ et $H$ sont trois primitives de la même fonction $x\longmapsto\dfrac{1}{x}$
+sur $\intoo{0}{+\infty}$}.}{la phrase attendue}
+\cas{3)}
+\begin{calculs}
+F(x)-G(x) &= \ln(3)+\ln(x)-2-\ln(x) &&\\
+F(x)-G(x) &= \ln(3)-2 &&
+\end{calculs}
+\explique{\res{$F(x)-G(x)=\ln(3)-2$}, qui ne dépend pas de $x$.}{deux primitives diffèrent d'une constante (théorème~1)}
+\cas{4)}
+\explique{Il existe un nombre réel $C$ tel que, pour tout $x>0$, $K(x)=\ln(x)+C$.}{}
+\begin{calculs}
+K(\e) &= 0 &&\\
+\iff 1+C &= 0 &&\justif{$\ln(\e)=1$}\\
+\iff C &= -1 &&
+\end{calculs}
+\explique{Pour tout $x>0$, \res{$K(x)=\ln(x)-1$}.}{}
+\end{exo}
+
+\begin{exo}[Une primitive lue sur un graphique]
+\cas{1)}
+\explique{La courbe est au-dessus de l'axe des abscisses entre $-2$ et $2$, au-dessous ailleurs :}{}
+\begin{center}
+\begin{tikzpicture}
+\tkzTabInit[lgt=1.6,espcl=1.8]{$x$/0.7,$f(x)$/0.7}{$-3$,$-2$,$2$,$3$}
+\tkzTabLine{,-,z,+,z,-,}
+\end{tikzpicture}
+\end{center}
+\explique{\res{$f(x)<0$ sur $\intfo{-3}{-2}$ et sur $\intof{2}{3}$, $f(x)>0$ sur $\intoo{-2}{2}$}.}{}
+\cas{2)}
+\explique{$F'=f$ : $F$ est croissante là où $f$ est positive, décroissante là où $f$ est négative.}{le signe de la dérivée donne les variations}
+\begin{center}
+\begin{tikzpicture}
+\tkzTabInit[lgt=1.6,espcl=1.8]{$x$/0.7,$F'(x)=f(x)$/0.7,$F$/1.4}{$-3$,$-2$,$2$,$3$}
+\tkzTabLine{,-,z,+,z,-,}
+\tkzTabVar{+/{},-/{},+/{},-/{}}
+\end{tikzpicture}
+\end{center}
+\explique{\res{$F$ est décroissante sur $\intff{-3}{-2}$, croissante sur $\intff{-2}{2}$, décroissante sur
+$\intff{2}{3}$}.}{}
+\cas{3)}
+\explique{$F$ est croissante sur $\intff{0}{2}$ et $0<2$, donc $F(2)>F(0)$, soit \res{$F(2)>0$ : $F(2)$ est positif}.}{une fonction croissante conserve l'ordre}
+\cas{4)}
+\begin{calculs}
+F(x) &= 2x-\frac{x^{3}}{6} &&\justif{on vérifie en dérivant}\\
+F'(x) &= 2-\frac{3x^{2}}{6} &&\\
+F'(x) &= 2-\frac{1}{2}x^{2} &&
+\end{calculs}
+\explique{$F'=f$ et $F(0)=0$ : c'est bien la primitive de $f$ qui s'annule en $0$ (elle est unique).}{propriété~1}
+\begin{calculs}
+F(2) &= 4-\frac{8}{6} &&\\
+F(2) &= \res{\frac{8}{3}} &&\justif{positif, comme prévu au 3)}
+\end{calculs}
+\end{exo}
+
+\partie{Primitives des fonctions de référence}
+
+\begin{exo}[Avec le tableau des primitives]
+\cas{a)}
+\begin{calculs}
+f(x) &= 8x^{3}-6x^{2}+2x-5 &&\\
+F(x) &= 8\times\frac{x^{4}}{4}-6\times\frac{x^{3}}{3}+2\times\frac{x^{2}}{2}-5x &&\justif{une primitive de $x^{n}$ est $\frac{x^{n+1}}{n+1}$}\\
+F(x) &= \res{2x^{4}-2x^{3}+x^{2}-5x} &&
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+g(x) &= \frac{1}{2}x^{3}-x &&\\
+G(x) &= \frac{1}{2}\times\frac{x^{4}}{4}-\frac{x^{2}}{2} &&\\
+G(x) &= \res{\frac{x^{4}}{8}-\frac{x^{2}}{2}} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+h(x) &= 6\times\frac{1}{x^{2}}+1 &&\\
+H(x) &= 6\times\left(-\frac{1}{x}\right)+x &&\justif{une primitive de $\frac{1}{x^{2}}$ est $-\frac{1}{x}$}\\
+H(x) &= \res{-\frac{6}{x}+x} &&
+\end{calculs}
+\cas{d)}
+\begin{calculs}
+k(x) &= 7\times\frac{1}{x}-2 &&\\
+K(x) &= \res{7\ln(x)-2x} &&\justif{une primitive de $\frac{1}{x}$ est $\ln(x)$ sur $\intoo{0}{+\infty}$}
+\end{calculs}
+\cas{e)}
+\begin{calculs}
+m(x) &= 5\times\frac{1}{\sqrt{x}}+4\e^{x} &&\\
+M(x) &= 5\times 2\sqrt{x}+4\e^{x} &&\justif{une primitive de $\frac{1}{\sqrt{x}}$ est $2\sqrt{x}$}\\
+M(x) &= \res{10\sqrt{x}+4\e^{x}} &&
+\end{calculs}
+\cas{f)}
+\begin{calculs}
+n(x) &= 3-4\times\frac{1}{x^{3}} &&\\
+N(x) &= 3x-4\times\left(-\frac{1}{2x^{2}}\right) &&\justif{$\frac{1}{x^{n}}$ avec $n=3$ : primitive $-\frac{1}{2x^{2}}$}\\
+N(x) &= \res{3x+\frac{2}{x^{2}}} &&
+\end{calculs}
+\rem{Pour vérifier : $N'(x)=3+2\times\left(-\dfrac{2}{x^{3}}\right)=3-\dfrac{4}{x^{3}}$.}
+\end{exo}
+
+\begin{exo}[Transformer avant de primitiver]
+\cas{a)}
+\begin{calculs}
+f(x) &= (2x+1)(x-3) &&\\
+f(x) &= 2x^{2}-6x+x-3 &&\justif{on développe}\\
+f(x) &= 2x^{2}-5x-3 &&\\
+F(x) &= \res{\frac{2}{3}x^{3}-\frac{5}{2}x^{2}-3x} &&
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+g(x) &= \frac{x^{2}+3}{x^{2}} &&\\
+g(x) &= 1+\frac{3}{x^{2}} &&\justif{on sépare la fraction}\\
+G(x) &= \res{x-\frac{3}{x}} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+h(x) &= \frac{x^{2}-3x+2}{x^{2}} &&\\
+h(x) &= 1-\frac{3}{x}+\frac{2}{x^{2}} &&\\
+H(x) &= \res{x-3\ln(x)-\frac{2}{x}} &&
+\end{calculs}
+\cas{d)}
+\begin{calculs}
+k(x) &= \frac{(x+1)^{2}}{x} &&\\
+k(x) &= \frac{x^{2}+2x+1}{x} &&\justif{identité remarquable}\\
+k(x) &= x+2+\frac{1}{x} &&\\
+K(x) &= \res{\frac{x^{2}}{2}+2x+\ln(x)} &&
+\end{calculs}
+\rem{Erreur fréquente : une primitive d'un quotient n'est pas le quotient des primitives ; on
+transforme d'abord l'expression.}
+\end{exo}
+
+\begin{exo}[Une fusée à eau]
+\cas{1)}
+\explique{$h$ est une primitive de $v$ ; or $v$ a une infinité de primitives, qui diffèrent d'une
+constante. \res{La hauteur de départ $h(0)=20$ fixe cette constante} et donne la seule bonne primitive.}{propriété~1}
+\cas{2)}
+\explique{Il existe un nombre réel $C$ tel que, pour tout $t\in\intff{0}{4}$,
+$h(t)=15t-10\times\dfrac{t^{2}}{2}+C$, soit $h(t)=-5t^{2}+15t+C$.}{}
+\explique{$h(0)=20$ donne $C=20$ : \res{$h(t)=-5t^{2}+15t+20$}.}{}
+\cas{3)}
+\explique{$v(t)>0\iff 15-10t>0\iff t<1{,}5$.}{on divise par $-10<0$ : le sens change}
+\explique{$h'=v$ : \res{$h$ est croissante sur $\intff{0}{1{,}5}$ et décroissante sur $\intff{1{,}5}{4}$}.}{}
+\cas{4)}
+\begin{calculs}
+h(1{,}5) &= -5\times 2{,}25+22{,}5+20 &&\\
+h(1{,}5) &= 31{,}25 &&
+\end{calculs}
+\explique{L'altitude maximale est \res{$31{,}25$~m}, atteinte à $t=1{,}5$~s.}{maximum au changement de variation}
+\cas{5)}
+\begin{calculs}
+h(t) &= 0 &&\\
+\iff -5t^{2}+15t+20 &= 0 &&\\
+\iff t^{2}-3t-4 &= 0 &&\justif{on divise par $-5$}
+\end{calculs}
+\explique{$\Delta=9+16=25$ ; les racines sont $\dfrac{3-5}{2}=-1$ et $\dfrac{3+5}{2}=4$.}{}
+\explique{La fusée touche le sol \res{à l'instant $t=4$~s}.}{on écarte $-1<0$}
+\end{exo}
+
+\partie{Primitives et fonctions composées}
+
+\begin{exo}[Exponentielles composées]
+\cas{a)}
+\begin{calculs}
+f(x) &= \e^{2x+5} &&\justif{$\e^{ax+b}$, avec $a=2$}\\
+F(x) &= \res{\frac{1}{2}\e^{2x+5}} &&\justif{$\frac{1}{a}\e^{ax+b}$}
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+g(x) &= 4\e^{-0{,}5x} &&\justif{$a=-0{,}5$}\\
+G(x) &= 4\times\frac{1}{-0{,}5}\e^{-0{,}5x} &&\\
+G(x) &= \res{-8\e^{-0{,}5x}} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+h(x) &= x\e^{-x^{2}} &&\justif{$u(x)=-x^{2}$, $u'(x)=-2x$}\\
+h(x) &= -\frac{1}{2}\times(-2x)\e^{-x^{2}} &&\justif{$h=-\frac{1}{2}u'\e^{u}$}\\
+H(x) &= \res{-\frac{1}{2}\e^{-x^{2}}} &&
+\end{calculs}
+\rem{Sans le facteur $x$, la fonction $x\longmapsto\e^{-x^{2}}$ n'a pas de primitive qui s'écrive avec
+les fonctions usuelles (propriété~1 du cours) : le facteur $x$ fait apparaître $u'$.}
+\cas{d)}
+\begin{calculs}
+k(x) &= (2x+3)\e^{x^{2}+3x} &&\justif{$u(x)=x^{2}+3x$, $u'(x)=2x+3$ : $k=u'\e^{u}$}\\
+K(x) &= \res{\e^{x^{2}+3x}} &&
+\end{calculs}
+\cas{e)}
+\begin{calculs}
+m(x) &= 6x^{2}\e^{2x^{3}} &&\justif{$u(x)=2x^{3}$, $u'(x)=6x^{2}$ : $m=u'\e^{u}$}\\
+M(x) &= \res{\e^{2x^{3}}} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Le carré d'une fonction]
+\cas{a)}
+\begin{calculs}
+f(x) &= 2\times 1\times(x+3) &&\justif{$u(x)=x+3$, $u'(x)=1$ : $f=2u'u$}\\
+F(x) &= \res{(x+3)^{2}} &&\justif{une primitive de $2u'u$ est $u^{2}$}
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+g(x) &= 2x\left(x^{2}+5\right) &&\justif{$u(x)=x^{2}+5$, $u'(x)=2x$ : $g=u'u$}\\
+g(x) &= \frac{1}{2}\times 2\times 2x\left(x^{2}+5\right) &&\justif{$g=\frac{1}{2}\times 2u'u$}\\
+G(x) &= \res{\frac{1}{2}\left(x^{2}+5\right)^{2}} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+h(x) &= (x-1)\left(x^{2}-2x+7\right) &&\justif{$u'(x)=2x-2$, soit $u'(x)=2(x-1)$}\\
+h(x) &= \frac{1}{4}\times 2(2x-2)\left(x^{2}-2x+7\right) &&\justif{$h=\frac{1}{4}\times 2u'u$}\\
+H(x) &= \res{\frac{1}{4}\left(x^{2}-2x+7\right)^{2}} &&
+\end{calculs}
+\rem{Pour vérifier : $H'(x)=\dfrac{1}{4}\times 2(2x-2)\left(x^{2}-2x+7\right)$, soit $H'(x)=h(x)$.}
+\cas{d)}
+\begin{calculs}
+k(x) &= \frac{1}{x}\times\ln(x) &&\justif{$u(x)=\ln(x)$, $u'(x)=\frac{1}{x}$ : $k=u'u$}\\
+k(x) &= \frac{1}{2}\times 2\times\frac{1}{x}\times\ln(x) &&\\
+K(x) &= \res{\frac{1}{2}\bigl(\ln(x)\bigr)^{2}} &&
+\end{calculs}
+\cas{e)}
+\begin{calculs}
+m(x) &= \e^{2x}\left(\e^{2x}+1\right) &&\justif{$u(x)=\e^{2x}+1$, $u'(x)=2\e^{2x}$}\\
+m(x) &= \frac{1}{4}\times 2\times 2\e^{2x}\left(\e^{2x}+1\right) &&\justif{$m=\frac{1}{4}\times 2u'u$}\\
+M(x) &= \res{\frac{1}{4}\left(\e^{2x}+1\right)^{2}} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Des quotients]
+\cas{a)}
+\explique{$u(x)=x^{2}+1$ : $u'(x)=2x$ et $u(x)>0$ sur $\R$.}{condition pour $\ln(u)$}
+\begin{calculs}
+f(x) &= \frac{2x}{x^{2}+1} &&\justif{$f=\frac{u'}{u}$}\\
+F(x) &= \res{\ln\left(x^{2}+1\right)} &&
+\end{calculs}
+\cas{b)}
+\explique{$u(x)=3x+2$ : $u'(x)=3$ et $u(x)>0$ pour $x>-\frac{2}{3}$.}{}
+\begin{calculs}
+g(x) &= \frac{3}{3x+2} &&\justif{$g=\frac{u'}{u}$}\\
+G(x) &= \res{\ln(3x+2)} &&
+\end{calculs}
+\cas{c)}
+\explique{$u(x)=2x-5$ : $u'(x)=2$ et $u(x)>0$ pour $x>\frac{5}{2}$.}{}
+\begin{calculs}
+h(x) &= \frac{1}{2}\times\frac{2}{2x-5} &&\justif{$h=\frac{1}{2}\times\frac{u'}{u}$}\\
+H(x) &= \res{\frac{1}{2}\ln(2x-5)} &&
+\end{calculs}
+\cas{d)}
+\explique{$u(x)=\e^{x}+1$ : $u'(x)=\e^{x}$ et $u(x)>0$ sur $\R$.}{}
+\begin{calculs}
+k(x) &= \frac{\e^{x}}{\e^{x}+1} &&\justif{$k=\frac{u'}{u}$}\\
+K(x) &= \res{\ln\left(\e^{x}+1\right)} &&
+\end{calculs}
+\end{exo}
+
+\partie{L'équation différentielle $y'=ay$}
+
+\begin{exo}[Résoudre et utiliser une condition]
+\cas{a)}
+\explique{D'après le théorème~2, les solutions de $y'=3y$ sont les fonctions
+$x\longmapsto C\e^{3x}$, où $C$ est un nombre réel.}{$a=3$}
+\begin{calculs}
+f(0) &= -2 &&\\
+\iff C\e^{0} &= -2 &&\\
+\iff C &= -2 &&
+\end{calculs}
+\explique{\res{$f(x)=-2\e^{3x}$} ; $f'(x)=-6\e^{3x}<0$, donc \res{$f$ est strictement décroissante sur $\R$}.}{une exponentielle est strictement positive}
+\cas{b)}
+\begin{calculs}
+4y'+y &= 0 &&\justif{on se ramène à la forme $y'=ay$}\\
+\iff y' &= -\frac{1}{4}y &&
+\end{calculs}
+\explique{Les solutions sont les fonctions $x\longmapsto C\e^{-\frac{1}{4}x}$, où $C$ est un nombre réel.}{théorème~2}
+\begin{calculs}
+g(4) &= 2 &&\\
+\iff C\e^{-1} &= 2 &&\\
+\iff C &= 2\e &&\justif{on multiplie par $\e$}
+\end{calculs}
+\explique{\res{$g(x)=2\e^{1-\frac{1}{4}x}$} ; $g'(x)=-\dfrac{1}{4}g(x)$, soit $g'(x)=-\dfrac{1}{2}\e^{1-\frac{1}{4}x}<0$ :
+\res{$g$ est strictement décroissante sur $\R$}.}{on se sert de l'équation}
+\cas{c)}
+\explique{$y'-5y=0\iff y'=5y$ : les solutions sont les fonctions $x\longmapsto C\e^{5x}$, où $C$ est un nombre réel.}{}
+\begin{calculs}
+h(1) &= \e &&\\
+\iff C\e^{5} &= \e &&\\
+\iff C &= \e^{-4} &&\justif{on divise par $\e^{5}$}
+\end{calculs}
+\explique{\res{$h(x)=\e^{5x-4}$} ; $h'(x)=5\e^{5x-4}>0$ : \res{$h$ est strictement croissante sur $\R$}.}{$\e^{a}\times\e^{b}=\e^{a+b}$}
+\cas{d)}
+\explique{$3y'+2y=0\iff y'=-\dfrac{2}{3}y$ : les solutions sont les fonctions
+$x\longmapsto C\e^{-\frac{2}{3}x}$, où $C$ est un nombre réel.}{}
+\begin{calculs}
+k(-3) &= -1 &&\\
+\iff C\e^{2} &= -1 &&\justif{$-\frac{2}{3}\times(-3)=2$}\\
+\iff C &= -\e^{-2} &&
+\end{calculs}
+\explique{\res{$k(x)=-\e^{-\frac{2}{3}x-2}$} ; $k'(x)=-\dfrac{2}{3}k(x)$, soit $k'(x)=\dfrac{2}{3}\e^{-\frac{2}{3}x-2}>0$ :
+\res{$k$ est strictement croissante sur $\R$}.}{$C<0$ et $a<0$}
+\end{exo}
+
+\begin{exo}[Le son d'une guitare]
+\cas{1)}
+\explique{La vitesse de variation de la puissance est $P'(t)$ ; elle est proportionnelle à $P(t)$,
+de coefficient $-0{,}15$ : \res{$y'=-0{,}15y$}.}{}
+\cas{2)}
+\explique{D'après le théorème~2, il existe un nombre réel $C$ tel que $P(t)=C\e^{-0{,}15t}$ ;
+$P(0)=80$ donne $C=80$, donc \res{$P(t)=80\e^{-0{,}15t}$}.}{}
+\cas{3)}
+\begin{calculs}
+P(3) &= 80\e^{-0{,}45} &&\\
+P(3) &\approx 51{,}0 &&\justif{calculatrice}
+\end{calculs}
+\explique{Au bout de $3$~secondes, la puissance est d'environ \res{$51$~W}.}{}
+\cas{4)}
+\begin{calculs}
+P(t) &= 40 &&\\
+\iff 80\e^{-0{,}15t} &= 40 &&\\
+\iff \e^{-0{,}15t} &= 0{,}5 &&\\
+\iff -0{,}15t &= \ln(0{,}5) &&\justif{$\e^{y}=a\iff y=\ln(a)$}\\
+\iff t &= \frac{\ln(2)}{0{,}15} &&\justif{$\ln(0{,}5)=-\ln(2)$}
+\end{calculs}
+\explique{\res{$t=\dfrac{\ln(2)}{0{,}15}\approx 4{,}62$~s}.}{}
+\cas{5)}
+\explique{$\lim\limits_{t\to+\infty}(-0{,}15t)=-\infty$ et $\lim\limits_{X\to-\infty}\e^{X}=0$, donc par composition
+puis par produit, \res{$\lim\limits_{t\to+\infty}P(t)=0$} : le son finit par s'éteindre.}{on cite la règle}
+\end{exo}
+
+\begin{exo}[Une culture de levures]
+\cas{1)}
+\explique{D'après le théorème~2, il existe un nombre réel $C$ tel que $N(t)=C\e^{at}$ ; $N(0)=C$, donc
+$C=2$ et \res{$N(t)=2\e^{at}$}.}{}
+\cas{2)}
+\begin{calculs}
+N(3) &= 16 &&\\
+\iff 2\e^{3a} &= 16 &&\\
+\iff \e^{3a} &= 8 &&\\
+\iff 3a &= \ln(8) &&\\
+\iff a &= \ln(2) &&\justif{$\ln(8)=\ln\left(2^{3}\right)=3\ln(2)$}
+\end{calculs}
+\explique{\res{$a=\ln(2)$}.}{}
+\cas{3)}
+\explique{Un million de levures, c'est $1\,000$ milliers.}{}
+\begin{calculs}
+N(t) &> 1000 &&\\
+\iff 2\e^{t\ln(2)} &> 1000 &&\\
+\iff \e^{t\ln(2)} &> 500 &&\\
+\iff t\ln(2) &> \ln(500) &&\justif{$\ln$ est strictement croissante}\\
+\iff t &> \frac{\ln(500)}{\ln(2)} &&\justif{$\ln(2)>0$}
+\end{calculs}
+\explique{$\dfrac{\ln(500)}{\ln(2)}\approx 8{,}97$ : la culture dépasse un million de levures \res{au bout de $9$~heures}.}{}
+\cas{4)}
+\begin{calculs}
+u_{n+1} &= 2\e^{(n+1)\ln(2)} &&\\
+u_{n+1} &= 2\e^{n\ln(2)}\times\e^{\ln(2)} &&\justif{$\e^{a+b}=\e^{a}\times\e^{b}$}\\
+u_{n+1} &= 2u_{n} &&\justif{$\e^{\ln(2)}=2$}
+\end{calculs}
+\explique{\res{$(u_{n})$ est géométrique de raison $2$} : le nombre de levures double chaque heure.}{chapitre~1}
+\end{exo}
+
+\partie{L'équation différentielle $y'=ay+b$}
+
+\begin{exo}[Résoudre $y'=ay+b$]
+\cas{a)}
+\explique{$a=2$, $b=-6$ : $-\dfrac{b}{a}=3$. La solution particulière constante est $x\longmapsto 3$ ;
+d'après le théorème~3, les solutions sont les fonctions $x\longmapsto C\e^{2x}+3$, où $C$ est un nombre réel.}{}
+\explique{$f(0)=5\iff C+3=5\iff C=2$ : \res{$f(x)=2\e^{2x}+3$}.}{}
+\cas{b)}
+\explique{$-\dfrac{b}{a}=-\dfrac{4}{-0{,}5}=8$ : les solutions sont les fonctions $x\longmapsto C\e^{-0{,}5x}+8$.}{}
+\explique{$g(0)=0\iff C+8=0\iff C=-8$ : \res{$g(x)=8-8\e^{-0{,}5x}$}.}{}
+\cas{c)}
+\explique{$y'+3y=12\iff y'=-3y+12$ ; $-\dfrac{12}{-3}=4$ : les solutions sont les fonctions
+$x\longmapsto C\e^{-3x}+4$.}{on se ramène à $y'=ay+b$}
+\explique{$h(0)=1\iff C+4=1\iff C=-3$ : \res{$h(x)=4-3\e^{-3x}$}.}{}
+\cas{d)}
+\explique{$2y'-y=3\iff y'=\dfrac{1}{2}y+\dfrac{3}{2}$ ; $-\dfrac{3/2}{1/2}=-3$ : les solutions sont les
+fonctions $x\longmapsto C\e^{\frac{1}{2}x}-3$.}{}
+\begin{calculs}
+k(2) &= \e-3 &&\\
+\iff C\e^{1}-3 &= \e-3 &&\\
+\iff C &= 1 &&
+\end{calculs}
+\explique{\res{$k(x)=\e^{\frac{1}{2}x}-3$}.}{}
+\end{exo}
+
+\begin{exo}[Le vocabulaire des équations différentielles]
+\cas{1)}
+\explique{En écrivant $y'+4y=2$, le terme qui ne contient pas $y$ est \res{$2$ : c'est le second membre}.
+L'élève a pris tout le membre de droite, alors que $-4y$ contient $y$.}{définition~3}
+\cas{2)}
+\explique{\res{$(E_{0})\colon y'=-4y$} ; sa solution générale est \res{$x\longmapsto C\e^{-4x}$, où $C$ est un nombre réel}.}{théorème~2}
+\cas{3)}
+\explique{La fonction constante $\dfrac{1}{2}$ a pour dérivée $0$, et $-4\times\dfrac{1}{2}+2=0$ :
+\res{elle est solution particulière de $(E)$}.}{}
+\cas{4)}
+\explique{D'après le théorème~3, la solution générale de $(E)$ est la somme de la solution générale
+de $(E_{0})$ et de la solution particulière constante : \res{$x\longmapsto C\e^{-4x}+\dfrac{1}{2}$,
+où $C$ est un nombre réel}.}{}
+\explique{Une solution particulière est \emph{une} solution, trouvée d'une façon ou d'une autre ; la
+solution générale donne \emph{toutes} les solutions, grâce à la constante $C$.}{}
+\end{exo}
+
+\begin{exo}[Un gâteau qui refroidit]
+\cas{1)}
+\explique{Pour tout $t\geq 0$, $\theta'(t)=-0{,}1\theta(t)+2$ : \res{$\theta$ est solution de $(E)$}.}{on développe}
+\cas{2)}
+\explique{$-\dfrac{b}{a}=-\dfrac{2}{-0{,}1}=20$ : les solutions de $(E)$ sont les fonctions
+$t\longmapsto C\e^{-0{,}1t}+20$, où $C$ est un nombre réel.}{théorème~3}
+\explique{$\theta(0)=180\iff C+20=180\iff C=160$ : \res{$\theta(t)=160\e^{-0{,}1t}+20$}.}{}
+\cas{3)}
+\explique{$\theta'(t)=-16\e^{-0{,}1t}<0$ : \res{$\theta$ est strictement décroissante sur $\intfo{0}{+\infty}$}.}{}
+\cas{4)}
+\explique{Par composition, $\lim\limits_{t\to+\infty}\e^{-0{,}1t}=0$, donc par produit et par somme
+\res{$\lim\limits_{t\to+\infty}\theta(t)=20$} : le gâteau se rapproche de la température de la cuisine.}{}
+\cas{5)}
+\begin{calculs}
+\theta(t) &\leq 40 &&\\
+\iff 160\e^{-0{,}1t} &\leq 20 &&\\
+\iff \e^{-0{,}1t} &\leq \frac{1}{8} &&\\
+\iff -0{,}1t &\leq -\ln(8) &&\justif{$\ln$ est strictement croissante}\\
+\iff t &\geq 10\ln(8) &&\justif{on divise par $-0{,}1<0$ : le sens change}
+\end{calculs}
+\explique{$10\ln(8)\approx 20{,}8$ : on peut démouler \res{au bout d'environ $21$~minutes}.}{}
+\end{exo}
+
+\partie{Problème}
+
+\begin{exo}[Le chauffage d'une pièce]
+\cas{1.}
+\explique{$(E)$ est de la forme $y'=ay+b$, avec $a=-0{,}035$ et $b=0{,}91$.}{on repère $a$ et $b$}
+\begin{calculs}
+-\frac{b}{a} &= -\frac{0{,}91}{-0{,}035} &&\justif{solution particulière constante}\\
+-\frac{b}{a} &= 26 &&
+\end{calculs}
+\explique{La solution particulière constante est \res{$t\longmapsto 26$}. D'après le théorème~3, les
+solutions de $(E)$ sont les fonctions
+\res{$t\longmapsto C\e^{-0{,}035t}+26$, où $C$ est un nombre réel}.}{}
+\cas{2.}
+\explique{$T$ est solution de $(E)$ : il existe un nombre réel $C$ tel que, pour tout $t\geq 0$,
+$T(t)=C\e^{-0{,}035t}+26$.}{on utilise la condition initiale}
+\begin{calculs}
+T(0) &= 18 &&\\
+\iff C\e^{0}+26 &= 18 &&\\
+\iff C &= -8 &&\justif{$\e^{0}=1$}
+\end{calculs}
+\explique{Pour tout $t\geq 0$, \res{$T(t)=26-8\e^{-0{,}035t}$}.}{}
+\cas{3.}
+\begin{calculs}
+T'(t) &= -8\times(-0{,}035)\e^{-0{,}035t} &&\justif{$\left(\e^{at}\right)'=a\e^{at}$}\\
+T'(t) &= 0{,}28\e^{-0{,}035t} &&
+\end{calculs}
+\explique{Pour tout $t\geq 0$, $\e^{-0{,}035t}>0$, donc $T'(t)>0$ : \res{$T$ est strictement croissante
+sur $\intfo{0}{+\infty}$}.}{une exponentielle est strictement positive}
+\cas{4.}
+\explique{$\lim\limits_{t\to+\infty}(-0{,}035t)=-\infty$ et $\lim\limits_{X\to-\infty}\e^{X}=0$, donc, par
+composition, $\lim\limits_{t\to+\infty}\e^{-0{,}035t}=0$ ; par produit et somme,
+\res{$\lim\limits_{t\to+\infty}T(t)=26$}.}{}
+\explique{Si le chauffage restait allumé, la température de la pièce se rapprocherait de $26$~°C.}{interprétation}
+\cas{5.}
+\begin{calculs}
+T(t) &= 20 &&\\
+\iff 26-8\e^{-0{,}035t} &= 20 &&\\
+\iff -8\e^{-0{,}035t} &= -6 &&\\
+\iff \e^{-0{,}035t} &= 0{,}75 &&\justif{on divise par $-8$}\\
+\iff -0{,}035t &= \ln(0{,}75) &&\justif{$\e^{a}=b\iff a=\ln(b)$, avec $b>0$}\\
+\iff t &= \frac{\ln(0{,}75)}{-0{,}035} &&
+\end{calculs}
+\explique{$t\approx 8{,}22$ dizaines de minutes, soit environ $82$~minutes : le chauffage s'éteint
+\res{au bout d'environ $1$~h $22$~min}.}{$8{,}22\times 10\approx 82$}
+\cas{6.}
+\explique{Pour tout $t\geq 0$, $8\e^{-0{,}035t}>0$, donc $T(t)<26$ : \res{la température ne peut pas
+dépasser $28$~°C}, ni même $26$~°C.}{$T$ croît vers $26$ sans l'atteindre}
+\end{exo}
+
+\end{document}

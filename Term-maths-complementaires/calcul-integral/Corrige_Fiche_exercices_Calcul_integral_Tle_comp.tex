@@ -1,0 +1,954 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\iflycee@unecolonne
+\lycee@unecolonnetrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.8pt,arc=2pt,
+  left=6pt,right=6pt,top=8pt,bottom=5pt,
+  before skip=9pt,after skip=4pt,
+  coltitle=white,fonttitle=\bfseries\small,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+\newcounter{exo}
+\newtcolorbox{exercice}[1][]{exercice corrige,
+  phantom={\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+\geometry{top=1.8cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+\renewcommand{\lycee@pied}{\thepage}
+
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  before skip=8pt,after skip=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+
+\newcommand{\entetefiche}[2]{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.92\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.4pt,arc=3pt,halign=center,top=6pt,bottom=6pt]
+      {\large\bfseries\color{coulPart} CORRIGÉ --- FICHE D'EXERCICES}\\[3pt]
+      {\normalsize\bfseries #1}\\[2pt]
+      {\normalsize #2}
+    \end{tcolorbox}
+  \end{center}}
+
+\newcounter{partie}
+\newcommand{\partie}[1]{%
+  \stepcounter{partie}%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}\Roman{partie} --- #1\signet{1}{\Roman{partie} --- #1}
+  \end{tcolorbox}}
+\newcommand{\partiesansnum}[1]{%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}#1\signet{1}{#1}
+  \end{tcolorbox}}
+
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=3pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\newlist{expr}{enumerate}{1}
+\setlist[expr]{label={\Alph*\ $=$},leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\res}[1]{{\color{coulRep}#1}}
+\newcommand{\rem}[1]{\par\smallskip{\small\itshape\color{black!60}$\rightarrow$ #1}}
+\newenvironment{calculs}{\par\smallskip\noindent$\displaystyle\begin{aligned}[t]}%
+  {\end{aligned}$\par\smallskip}
+\newcommand{\justif}[1]{\quad\text{\small\itshape\color{black!60}#1}}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.6\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.37\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+
+\setlength{\parskip}{2pt}
+
+\makeatother
+\geometry{top=1.8cm,bottom=1.6cm,left=1.8cm,right=1.8cm,headheight=14pt,footskip=30pt}
+\entete{Chapitre 8 --- Calcul intégral --- corrigé}{Terminale maths complémentaires}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{4pt}
+
+\let\casligne\cas
+\renewcommand{\cas}[1]{\casligne{#1}\par\nopagebreak}
+
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\dx}{\,\mathrm{d}x}
+
+\begin{document}
+
+\entetefiche{Chapitre 8 --- Calcul intégral}{Terminale maths complémentaires}
+
+\partie{Intégrale et aire}
+
+\begin{exo}[Des aires connues]
+On trace d'abord chaque courbe : l'intégrale est l'aire du domaine coloré.
+
+\smallskip
+\begin{center}
+\begin{minipage}[b]{0.24\linewidth}\centering
+\begin{tikzpicture}[x=0.45cm,y=0.45cm]
+  \fill[coulCourbe!18] (0,0) rectangle (4,3);
+  \repere{-1}{-1}{5}{4}
+  \gradx{1,2,3,4} \grady{1,2,3}
+  \draw[coulCourbe,line width=1.1pt] (-1,3)--(5,3);
+  \draw[dashed] (4,0)--(4,3);
+\end{tikzpicture}
+
+{\footnotesize a)~$y=3$}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.22\linewidth}\centering
+\begin{tikzpicture}[x=0.45cm,y=0.45cm]
+  \fill[coulCourbe!18] (1,0)--(1,3)--(3,5)--(3,0)--cycle;
+  \repere{-1}{-1}{4}{6}
+  \gradx{1,2,3} \grady{1,2,3,4,5}
+  \draw[coulCourbe,line width=1.1pt] (-1,1)--(4,6);
+  \draw[dashed] (1,0)--(1,3) (3,0)--(3,5);
+\end{tikzpicture}
+
+{\footnotesize b)~$y=x+2$}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.3\linewidth}\centering
+\begin{tikzpicture}[x=0.45cm,y=0.45cm]
+  \fill[coulCourbe!18] (3,0) arc (0:180:3)--cycle;
+  \repere{-4}{-1}{4}{4}
+  \gradx{-3,-2,-1,1,2,3} \grady{1,2,3}
+  \draw[coulCourbe,line width=1.1pt] (3,0) arc (0:180:3);
+\end{tikzpicture}
+
+{\footnotesize c)~$y=\sqrt{9-x^{2}}$}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.2\linewidth}\centering
+\begin{tikzpicture}[x=0.45cm,y=0.45cm]
+  \fill[coulCourbe!18] (0,0)--(2,0) arc (0:90:2)--cycle;
+  \repere{-1}{-1}{3}{3}
+  \gradx{1,2} \grady{1,2}
+  \draw[coulCourbe,line width=1.1pt] (2,0) arc (0:90:2);
+\end{tikzpicture}
+
+{\footnotesize d)~$y=\sqrt{4-x^{2}}$}
+\end{minipage}
+\end{center}
+
+\cas{a)}
+\explique{$x\longmapsto 3$ est continue et positive sur $\intff{0}{4}$ : $A$ est l'aire d'un
+rectangle de côtés $4$ et $3$.}{la courbe est la droite horizontale $y=3$}
+\begin{calculs}
+A &= 4\times 3 &&\\
+A &= \res{12} &&\justif{en unités d'aire}
+\end{calculs}
+\cas{b)}
+\explique{$x\longmapsto x+2$ est affine, donc continue, et positive sur $\intff{1}{3}$. Le
+domaine est un trapèze de bases $3$ et $5$ et de hauteur $2$.}{les bases sont les
+images $1+2=3$ et $3+2=5$}
+\begin{calculs}
+B &= \frac{(3+5)\times 2}{2} &&\justif{aire d'un trapèze : $\frac{(b+B)\times h}{2}$}\\
+B &= \res{8} &&\justif{en unités d'aire}
+\end{calculs}
+\cas{c)}
+\explique{Soit $x\in\intff{-3}{3}$ et $y=\sqrt{9-x^{2}}$. Alors $y\geq 0$ et
+$x^{2}+y^{2}=3^{2}$ : la courbe est le demi-cercle de centre $O$ et de rayon $3$ situé
+au-dessus de l'axe des abscisses.}{rappel : le cercle de centre $O$ et de rayon $r$ a
+pour équation $x^{2}+y^{2}=r^{2}$}
+\begin{calculs}
+C &= \frac{\pi\times 3^{2}}{2} &&\justif{la moitié de l'aire d'un disque}\\
+C &= \res{\frac{9\pi}{2}} &&
+\end{calculs}
+\cas{d)}
+\explique{De même, avec $x^{2}+y^{2}=2^{2}$, $x\geq 0$ et $y\geq 0$ : la courbe est le
+quart de cercle de centre $O$ et de rayon $2$ situé dans le quart de plan
+$x\geq 0$, $y\geq 0$.}{}
+\begin{calculs}
+D &= \frac{\pi\times 2^{2}}{4} &&\justif{le quart de l'aire d'un disque}\\
+D &= \res{\pi} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Une fonction définie par morceaux]
+\cas{1)}
+\begin{minipage}[c]{0.55\linewidth}\raggedright
+On trace deux segments : de $(-2\,;5)$ à $(1\,;2)$ pour $x\longmapsto -x+3$, puis de
+$(1\,;2)$ à $(4\,;5)$ pour $x\longmapsto x+1$.
+
+\smallskip
+{\color{gray}\small Une fonction affine se trace avec deux points.}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.42\linewidth}\centering
+\begin{tikzpicture}[x=0.5cm,y=0.5cm]
+  \fill[coulCourbe!18] (-2,0)--(-2,5)--(1,2)--(4,5)--(4,0)--cycle;
+  \repere{-3}{-1}{5}{6}
+  \gradx{-2,-1,1,2,3,4} \grady{1,2,3,4,5}
+  \draw[coulCourbe,line width=1.1pt] (-2,5)--(1,2)--(4,5);
+  \draw[dashed] (1,0)--(1,2);
+\end{tikzpicture}
+\end{minipage}
+\cas{2)}
+\explique{La courbe se trace sans lever le crayon : les deux segments se rejoignent en
+$(1\,;2)$, car $-1+3=2$ et $1+1=2$. Elle reste au-dessus de l'axe des abscisses. Donc
+\res{$g$ est continue et positive sur $\intff{-2}{4}$}.}{le minimum de $g$ est $2$, atteint
+en $1$}
+\cas{3)}
+\explique{L'intégrale est l'aire du domaine coloré, formé de deux trapèzes de hauteur
+$3$ : bases $5$ et $2$ sur $\intff{-2}{1}$, bases $2$ et $5$ sur $\intff{1}{4}$.}{}
+\begin{calculs}
+\int_{-2}^{4}g(x)\dx &= \frac{(5+2)\times 3}{2}+\frac{(2+5)\times 3}{2} &&\\
+\int_{-2}^{4}g(x)\dx &= \res{21} &&\justif{en unités d'aire}
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Une cycliste qui accélère]
+\cas{1)}
+\explique{$v$ est affine, donc continue ; pour $t\in\intff{0}{2}$, $v(t)\geq 10>0$. Donc
+\res{$v$ est continue et positive sur $\intff{0}{2}$}.}{}
+\cas{2)}
+\explique{La distance parcourue est \res{$\displaystyle d=\int_{0}^{2}(10+5t)\,\mathrm{d}t$}.}{la distance
+est l'aire sous la courbe de la vitesse}
+\cas{3)}
+\explique{Cette intégrale est l'\res{aire du domaine compris entre la courbe de la vitesse,
+l'axe des abscisses et les droites d'équations $t=0$ et $t=2$}.}{c'est la phrase attendue
+pour interpréter une intégrale}
+\cas{4)}
+\explique{Le domaine est un trapèze de bases $v(0)=10$ et $v(2)=20$, de hauteur $2$.}{}
+\begin{calculs}
+d &= \frac{(10+20)\times 2}{2} &&\\
+d &= 30 &&\justif{en km : des km/h multipliés par des heures}
+\end{calculs}
+\explique{La cycliste parcourt \res{$30$~km} en deux heures.}{}
+\end{exo}
+
+\partie{Méthode des rectangles}
+
+\begin{exo}[La parabole par des rectangles]
+\cas{1)}
+\explique{$f$ est une fonction polynôme, donc continue ; $x^{2}\geq 0$ ; la fonction carré
+est croissante sur $\intfo{0}{+\infty}$. Donc \res{$f$ est continue, positive et croissante
+sur $\intff{0}{1}$}.}{}
+\cas{2)}
+\explique{$h=\dfrac{1-0}{4}=\dfrac{1}{4}$ ; les points du partage sont $0$, $\frac14$, $\frac12$,
+$\frac34$ et $1$. $f$ est croissante : $s_{4}$ prend les extrémités gauches, $S_{4}$ les
+extrémités droites.}{propriété 1}
+\begin{calculs}
+s_{4} &= \frac{1}{4}\left(0+\frac{1}{16}+\frac{4}{16}+\frac{9}{16}\right) &&\justif{$f\left(\frac14\right)=\frac{1}{16}$, $f\left(\frac12\right)=\frac{4}{16}$, $f\left(\frac34\right)=\frac{9}{16}$}\\
+s_{4} &= \frac{1}{4}\times\frac{14}{16} &&\\
+s_{4} &= \res{\frac{7}{32}} &&
+\end{calculs}
+\begin{calculs}
+S_{4} &= \frac{1}{4}\left(\frac{1}{16}+\frac{4}{16}+\frac{9}{16}+1\right) &&\justif{$f(1)=1=\frac{16}{16}$}\\
+S_{4} &= \frac{1}{4}\times\frac{30}{16} &&\\
+S_{4} &= \res{\frac{15}{32}} &&
+\end{calculs}
+\explique{Donc \res{$\dfrac{7}{32}\leq I\leq\dfrac{15}{32}$}, soit $0{,}218\leq I\leq 0{,}469$.}{la valeur exacte, $\frac13$, sera calculée en partie III}
+\cas{3)}
+\begin{calculs}
+S_{n}-s_{n} &= \frac{(b-a)\big(f(b)-f(a)\big)}{n} &&\justif{propriété 1, $f$ croissante}\\
+S_{n}-s_{n} &= \frac{(1-0)(1-0)}{n} &&\\
+S_{n}-s_{n} &= \res{\frac{1}{n}} &&
+\end{calculs}
+\cas{4)}
+\explique{$\dfrac{1}{n}\leq 0{,}01$ équivaut à $n\geq 100$ : il faut \res{au moins $100$ rectangles}.}{on
+multiplie par $100n>0$}
+\end{exo}
+
+\begin{exo}[Une fonction décroissante]
+\cas{1)}
+\explique{$x\longmapsto\e^{-x}$ est continue sur $\R$ ; $\e^{-x}>0$ ; sa dérivée
+$-\e^{-x}$ est strictement négative. Donc \res{elle est continue, positive et décroissante
+sur $\intff{0}{2}$}.}{dérivée de $\e^{ax+b}$ : $a\e^{ax+b}$}
+\cas{2)}
+\explique{$h=\dfrac{2-0}{4}=0{,}5$ ; points $0$, $0{,}5$, $1$, $1{,}5$, $2$. La fonction est
+décroissante : $S_{4}$ prend les extrémités gauches, $s_{4}$ les extrémités droites.}{les
+rôles sont échangés}
+\begin{calculs}
+S_{4} &= 0{,}5\left(\e^{0}+\e^{-0{,}5}+\e^{-1}+\e^{-1{,}5}\right) &&\\
+S_{4} &\approx \res{1{,}0988} &&\justif{calculatrice}
+\end{calculs}
+\begin{calculs}
+s_{4} &= 0{,}5\left(\e^{-0{,}5}+\e^{-1}+\e^{-1{,}5}+\e^{-2}\right) &&\\
+s_{4} &\approx \res{0{,}6664} &&
+\end{calculs}
+\cas{3)}
+\explique{Donc \res{$0{,}6664\leq J\leq 1{,}0988$} (en arrondissant $s_{4}$ par défaut et
+$S_{4}$ par excès).}{la valeur exacte est $1-\e^{-2}\approx 0{,}8647$}
+\cas{4)}
+\begin{calculs}
+S_{n}-s_{n} &= \frac{(b-a)\big(f(a)-f(b)\big)}{n} &&\justif{propriété 1, $f$ décroissante}\\
+S_{n}-s_{n} &= \res{\frac{2\left(1-\e^{-2}\right)}{n}} &&\justif{$f(0)=1$ et $f(2)=\e^{-2}$}
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Compléter un programme]
+\cas{1)}
+\explique{La fonction racine carrée est \res{croissante sur $\intfo{0}{+\infty}$}, donc sur
+$\intff{1}{4}$.}{fonction de référence}
+\cas{2)}
+\explique{La racine est croissante : le rectangle au-dessus de la courbe a pour hauteur
+l'image de l'extrémité droite $x+h$. La ligne est
+\res{\texttt{S = S + h*sqrt(x + h)}}.}{\texttt{s} utilise l'extrémité gauche \texttt{x}}
+\cas{3)}
+\explique{$s_{n}\leq K\leq S_{n}$ pour tout $n$ ; le meilleur encadrement est celui de
+$n=100$ : \res{$4{,}651\leq K\leq 4{,}682$}.}{on arrondit $s_{100}$ par défaut et $S_{100}$
+par excès}
+\cas{4)}
+\begin{calculs}
+S_{n}-s_{n} &= \frac{(4-1)\left(\sqrt{4}-\sqrt{1}\right)}{n} &&\justif{propriété 1, $f$ croissante}\\
+S_{n}-s_{n} &= \res{\frac{3}{n}} &&
+\end{calculs}
+\explique{$\dfrac{3}{n}\leq 0{,}01$ équivaut à $n\geq 300$ : il faut \res{au moins $300$ rectangles}.}{}
+\end{exo}
+
+\partie{Intégrale et primitive}
+
+\begin{exo}[Avec une primitive]
+\cas{a)}
+\begin{calculs}
+\int_{0}^{2}\left(3x^{2}-2x+1\right)\dx &= \Big[x^{3}-x^{2}+x\Big]_{0}^{2} &&\justif{une primitive de $x^{n}$ est $\frac{x^{n+1}}{n+1}$}\\
+\int_{0}^{2}\left(3x^{2}-2x+1\right)\dx &= (8-4+2)-0 &&\justif{$F(2)-F(0)$}\\
+\int_{0}^{2}\left(3x^{2}-2x+1\right)\dx &= \res{6} &&
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+\int_{1}^{4}\frac{1}{\sqrt{x}}\dx &= \Big[2\sqrt{x}\Big]_{1}^{4} &&\justif{une primitive de $\frac{1}{\sqrt{x}}$ sur $\intoo{0}{+\infty}$}\\
+\int_{1}^{4}\frac{1}{\sqrt{x}}\dx &= 2\times 2-2\times 1 &&\\
+\int_{1}^{4}\frac{1}{\sqrt{x}}\dx &= \res{2} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+\int_{1}^{\e^{2}}\frac{2}{x}\dx &= \Big[2\ln(x)\Big]_{1}^{\e^{2}} &&\justif{sur $\intoo{0}{+\infty}$}\\
+\int_{1}^{\e^{2}}\frac{2}{x}\dx &= 2\times 2-2\times 0 &&\justif{$\ln\left(\e^{2}\right)=2$, $\ln(1)=0$}\\
+\int_{1}^{\e^{2}}\frac{2}{x}\dx &= \res{4} &&
+\end{calculs}
+\cas{d)}
+\begin{calculs}
+\int_{1}^{2}\frac{1}{x^{2}}\dx &= \Big[-\frac{1}{x}\Big]_{1}^{2} &&\justif{une primitive de $\frac{1}{x^{2}}$ est $-\frac{1}{x}$}\\
+\int_{1}^{2}\frac{1}{x^{2}}\dx &= -\frac{1}{2}-(-1) &&\\
+\int_{1}^{2}\frac{1}{x^{2}}\dx &= \res{\frac{1}{2}} &&
+\end{calculs}
+\cas{e)}
+\begin{calculs}
+\int_{-1}^{1}\e^{2x}\dx &= \Big[\frac{1}{2}\e^{2x}\Big]_{-1}^{1} &&\justif{une primitive de $\e^{ax+b}$ est $\frac{1}{a}\e^{ax+b}$}\\
+\int_{-1}^{1}\e^{2x}\dx &= \res{\frac{\e^{2}-\e^{-2}}{2}} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Reconnaître une forme composée]
+\cas{a)}
+\begin{calculs}
+\int_{0}^{1}2x\,\e^{x^{2}}\dx &= \Big[\e^{x^{2}}\Big]_{0}^{1} &&\justif{forme $u'\e^{u}$ avec $u(x)=x^{2}$}\\
+\int_{0}^{1}2x\,\e^{x^{2}}\dx &= \res{\e-1} &&
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+\int_{0}^{1}\frac{x}{x^{2}+1}\dx &= \Big[\frac{1}{2}\ln\left(x^{2}+1\right)\Big]_{0}^{1} &&\justif{$\frac12\times\frac{u'}{u}$ avec $u(x)=x^{2}+1>0$}\\
+\int_{0}^{1}\frac{x}{x^{2}+1}\dx &= \frac{1}{2}\ln(2)-\frac{1}{2}\ln(1) &&\\
+\int_{0}^{1}\frac{x}{x^{2}+1}\dx &= \res{\frac{\ln(2)}{2}} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+\int_{0}^{1}(2x+1)\left(x^{2}+x\right)\dx &= \Big[\frac{1}{2}\left(x^{2}+x\right)^{2}\Big]_{0}^{1} &&\justif{forme $\frac{1}{2}\times 2u'u$ avec $u(x)=x^{2}+x$}\\
+\int_{0}^{1}(2x+1)\left(x^{2}+x\right)\dx &= \frac{1}{2}\times 2^{2}-0 &&\\
+\int_{0}^{1}(2x+1)\left(x^{2}+x\right)\dx &= \res{2} &&
+\end{calculs}
+\cas{d)}
+\begin{calculs}
+\int_{1}^{\e}\frac{\ln(x)}{x}\dx &= \Big[\frac{\big(\ln(x)\big)^{2}}{2}\Big]_{1}^{\e} &&\justif{forme $\frac{1}{2}\times 2u'u$ avec $u(x)=\ln(x)$}\\
+\int_{1}^{\e}\frac{\ln(x)}{x}\dx &= \frac{1}{2}-0 &&\\
+\int_{1}^{\e}\frac{\ln(x)}{x}\dx &= \res{\frac{1}{2}} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Remplir une citerne]
+\cas{1)}
+\explique{Au départ, $d(0)=20$ ; on cherche $t\geq 0$ tel que $d(t)=10$.}{}
+\begin{calculs}
+20\,\e^{-0{,}1t} &= 10 &&\\
+\iff \e^{-0{,}1t} &= \frac{1}{2} &&\\
+\iff -0{,}1t &= \ln\left(\frac{1}{2}\right) &&\justif{la fonction $\ln$ est définie et strictement croissante sur $\intoo{0}{+\infty}$}\\
+\iff -0{,}1t &= -\ln(2) &&\\
+\iff t &= 10\ln(2) &&
+\end{calculs}
+\explique{Le débit est divisé par deux au bout de \res{$10\ln(2)$ minutes}, soit environ
+$6{,}931$~min, c'est-à-dire \res{$6$~min $56$~s}.}{$0{,}931\times 60\approx 56$}
+\cas{2)}
+\begin{calculs}
+V(T) &= \int_{0}^{T}20\,\e^{-0{,}1t}\,\mathrm{d}t &&\\
+V(T) &= \Big[-200\,\e^{-0{,}1t}\Big]_{0}^{T} &&\justif{$20\times\frac{1}{-0{,}1}=-200$}\\
+V(T) &= -200\,\e^{-0{,}1T}+200 &&\\
+V(T) &= \res{200\left(1-\e^{-0{,}1T}\right)} &&
+\end{calculs}
+\cas{3)}
+\begin{calculs}
+V(10) &= 200\left(1-\e^{-1}\right) &&\\
+V(10) &\approx \res{126} &&\justif{en litres}
+\end{calculs}
+\begin{calculs}
+V(30) &= 200\left(1-\e^{-3}\right) &&\\
+V(30) &\approx \res{190} &&\justif{en litres}
+\end{calculs}
+\cas{4)}
+\explique{$\displaystyle\lim_{T\to+\infty}-0{,}1T=-\infty$ et $\displaystyle\lim_{X\to-\infty}\e^{X}=0$,
+donc par composition $\displaystyle\lim_{T\to+\infty}\e^{-0{,}1T}=0$, et par somme et
+produit \res{$\displaystyle\lim_{T\to+\infty}V(T)=200$}.}{}
+\explique{La citerne ne recueillera jamais plus de $200$~litres de cette averse.}{interprétation
+dans le contexte}
+\end{exo}
+
+\begin{exo}[Une fonction aire]
+\cas{1)}
+\explique{Pour $t\geq 1$, $\ln(t)\geq 0$ : $F(x)$ est l'\res{aire, en unités d'aire, du domaine
+compris entre la courbe de $\ln$, l'axe des abscisses et les droites d'équations $t=1$ et
+$t=x$}.}{$\ln$ est continue et positive sur $\intfo{1}{+\infty}$}
+\cas{2)}
+\explique{\res{$F(1)=0$}, les deux bornes étant égales. $\ln$ est continue sur
+$\intfo{1}{+\infty}$ : $F$ est la primitive de $\ln$ qui s'annule en $1$, donc
+\res{$F'(x)=\ln(x)$}.}{propriété 2}
+\cas{3)}
+\explique{Pour $x\geq 1$, $F'(x)=\ln(x)\geq 0$, et $F'(x)=0$ seulement en $1$ : \res{$F$ est
+strictement croissante sur $\intfo{1}{+\infty}$}.}{}
+\cas{4)}
+\begin{calculs}
+G'(x) &= 1\times\ln(x)+x\times\frac{1}{x}-1 &&\justif{$(uv)'=u'v+uv'$}\\
+G'(x) &= \res{\ln(x)} &&
+\end{calculs}
+\begin{calculs}
+G(1) &= 1\times 0-1+1 &&\\
+G(1) &= \res{0} &&
+\end{calculs}
+\explique{$F$ et $G$ sont deux primitives de $\ln$ sur $\intfo{1}{+\infty}$ : elles diffèrent
+d'une constante. Comme $F(1)=G(1)=0$, cette constante est nulle : \res{$G=F$}.}{chapitre 7,
+primitives d'une même fonction}
+\cas{5)}
+\begin{calculs}
+\int_{1}^{\e}\ln(t)\,\mathrm{d}t &= G(\e) &&\\
+\int_{1}^{\e}\ln(t)\,\mathrm{d}t &= \e\times 1-\e+1 &&\\
+\int_{1}^{\e}\ln(t)\,\mathrm{d}t &= \res{1} &&
+\end{calculs}
+\end{exo}
+
+\partie{Propriétés de l'intégrale}
+
+\begin{exo}[Relation de Chasles et linéarité]
+\cas{a)}
+\begin{calculs}
+\int_{-2}^{4}f(t)\,\mathrm{d}t &= \int_{-2}^{0}f(t)\,\mathrm{d}t+\int_{0}^{4}f(t)\,\mathrm{d}t &&\justif{relation de Chasles}\\
+\int_{-2}^{4}f(t)\,\mathrm{d}t &= 3+5 &&\\
+\int_{-2}^{4}f(t)\,\mathrm{d}t &= \res{8} &&
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+\int_{4}^{6}f(t)\,\mathrm{d}t &= \int_{0}^{6}f(t)\,\mathrm{d}t-\int_{0}^{4}f(t)\,\mathrm{d}t &&\justif{Chasles : $\int_{0}^{6}=\int_{0}^{4}+\int_{4}^{6}$}\\
+\int_{4}^{6}f(t)\,\mathrm{d}t &= 9-5 &&\\
+\int_{4}^{6}f(t)\,\mathrm{d}t &= \res{4} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+\int_{4}^{0}f(t)\,\mathrm{d}t &= -\int_{0}^{4}f(t)\,\mathrm{d}t &&\justif{échanger les bornes change le signe}\\
+\int_{4}^{0}f(t)\,\mathrm{d}t &= \res{-5} &&
+\end{calculs}
+\cas{d)}
+\begin{calculs}
+\int_{0}^{4}\big(2f(t)-3g(t)\big)\,\mathrm{d}t &= 2\int_{0}^{4}f(t)\,\mathrm{d}t-3\int_{0}^{4}g(t)\,\mathrm{d}t &&\justif{linéarité}\\
+\int_{0}^{4}\big(2f(t)-3g(t)\big)\,\mathrm{d}t &= 2\times 5-3\times(-2) &&\\
+\int_{0}^{4}\big(2f(t)-3g(t)\big)\,\mathrm{d}t &= \res{16} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Découper avec Chasles]
+\cas{1)}
+\explique{À gauche de $1$, $f(x)=3x-1$ tend vers $3-1=2$ ; à droite, $f(x)=x^{2}+1$ tend vers
+$1+1=2$ ; et $f(1)=2$. Donc \res{$f$ est continue en $1$}.}{les deux morceaux se
+raccordent}
+\cas{2)}
+\explique{$f$ est continue sur $\intff{0}{3}$ ; on coupe en $1$ :}{}
+\begin{calculs}
+\int_{0}^{3}f(x)\dx &= \int_{0}^{1}(3x-1)\dx+\int_{1}^{3}\left(x^{2}+1\right)\dx &&\justif{relation de Chasles}\\
+\int_{0}^{3}f(x)\dx &= \Big[\frac{3x^{2}}{2}-x\Big]_{0}^{1}+\Big[\frac{x^{3}}{3}+x\Big]_{1}^{3} &&\\
+\int_{0}^{3}f(x)\dx &= \frac{1}{2}+\left(12-\frac{4}{3}\right) &&\justif{$\frac32-1$, puis $(9+3)-\left(\frac13+1\right)$}\\
+\int_{0}^{3}f(x)\dx &= \frac{3}{6}+\frac{64}{6} &&\justif{$12-\frac43=\frac{32}{3}$}\\
+\int_{0}^{3}f(x)\dx &= \res{\frac{67}{6}} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Une intégrale nulle, une aire non nulle]
+\cas{1)}
+\begin{calculs}
+I &= \Big[\frac{x^{3}}{3}-x^{2}\Big]_{0}^{3} &&\\
+I &= (9-9)-0 &&\\
+I &= \res{0} &&
+\end{calculs}
+\cas{2)}
+\explique{$f(x)=x(x-2)$ : sur $\intff{0}{2}$, $x\geq 0$ et $x-2\leq 0$, donc \res{$f(x)\leq 0$} ;
+sur $\intff{2}{3}$, \res{$f(x)\geq 0$}.}{on factorise par $x$}
+\cas{3)}
+\explique{Sur $\intff{0}{2}$, l'aire est l'opposé de l'intégrale ; sur $\intff{2}{3}$, c'est
+l'intégrale.}{propriété 4}
+\begin{calculs}
+\int_{0}^{2}f(x)\dx &= \Big[\frac{x^{3}}{3}-x^{2}\Big]_{0}^{2} &&\\
+\int_{0}^{2}f(x)\dx &= \frac{8}{3}-4 &&\\
+\int_{0}^{2}f(x)\dx &= -\frac{4}{3} &&
+\end{calculs}
+\begin{calculs}
+\int_{2}^{3}f(x)\dx &= 0-\left(-\frac{4}{3}\right) &&\justif{$F(3)-F(2)$}\\
+\int_{2}^{3}f(x)\dx &= \frac{4}{3} &&
+\end{calculs}
+\begin{calculs}
+\mathcal{A} &= \frac{4}{3}+\frac{4}{3} &&\\
+\mathcal{A} &= \res{\frac{8}{3}} &&\justif{en unités d'aire}
+\end{calculs}
+\cas{4)}
+\explique{L'intégrale compte \res{la partie sous l'axe négativement} : $-\frac43+\frac43=0$. Les
+deux parties ont la même aire et se compensent, alors que l'aire les additionne.}{une
+intégrale est une aire algébrique}
+\end{exo}
+
+\partie{Intégration des inégalités}
+
+\begin{exo}[Encadrer par deux constantes]
+\cas{1)}
+\explique{Soit $x\in\intff{0}{2}$. Alors $0\leq x^{2}\leq 4$, donc $1\leq 1+x^{2}\leq 5$.}{la
+fonction carré est croissante sur $\intfo{0}{+\infty}$}
+\explique{La fonction inverse est décroissante sur $\intoo{0}{+\infty}$ : elle renverse l'ordre,
+donc \res{$\dfrac{1}{5}\leq\dfrac{1}{1+x^{2}}\leq 1$}.}{}
+\cas{2)}
+\explique{Les trois fonctions sont continues sur $\intff{0}{2}$ et $0\leq 2$ : par intégration
+de l'inégalité,}{propriété 5}
+\begin{calculs}
+\int_{0}^{2}\frac{1}{5}\dx &\leq I\leq\int_{0}^{2}1\dx &&
+\end{calculs}
+\explique{Donc \res{$\dfrac{2}{5}\leq I\leq 2$}.}{l'intégrale d'une constante $k$ sur $\intff{a}{b}$ vaut $k(b-a)$}
+\end{exo}
+
+\begin{exo}[Encadrer par une fonction]
+\cas{1)}
+\explique{Soit $x\in\intff{0}{1}$. La fonction exponentielle est croissante, donc
+$\e^{0}\leq\e^{x}\leq\e^{1}$, soit $1\leq\e^{x}\leq\e$. On multiplie par $x^{2}\geq 0$ :
+\res{$x^{2}\leq x^{2}\e^{x}\leq\e\times x^{2}$}, et $x^{2}\geq 0$ donne
+$0\leq x^{2}\,\e^{x}\leq\e\times x^{2}$.}{multiplier par un nombre positif garde le sens}
+\cas{2)}
+\explique{Les fonctions sont continues sur $\intff{0}{1}$ et $0\leq 1$ : par intégration de
+l'inégalité,}{propriété 5}
+\begin{calculs}
+0 &\leq J\leq\e\int_{0}^{1}x^{2}\dx &&\justif{linéarité}
+\end{calculs}
+\begin{calculs}
+\int_{0}^{1}x^{2}\dx &= \Big[\frac{x^{3}}{3}\Big]_{0}^{1} &&\\
+\int_{0}^{1}x^{2}\dx &= \frac{1}{3} &&
+\end{calculs}
+\explique{Donc \res{$0\leq J\leq\dfrac{\e}{3}$}.}{}
+\end{exo}
+
+\begin{exo}[Ranger des intégrales]
+\cas{1)}
+\explique{Soit $x\in\intff{0}{1}$. On multiplie $x\leq 1$ par $x\geq 0$, puis par $x^{2}\geq 0$ :
+$x^{2}\leq x$ et $x^{3}\leq x^{2}$. Donc \res{$x^{3}\leq x^{2}\leq x$}.}{}
+\cas{2)}
+\explique{Par intégration de l'inégalité sur $\intff{0}{1}$ :
+\res{$\displaystyle\int_{0}^{1}x^{3}\dx\leq\int_{0}^{1}x^{2}\dx\leq\int_{0}^{1}x\dx$}.}{fonctions
+continues, $0\leq 1$}
+\cas{3)}
+\explique{Sur $\intff{1}{2}$, on multiplie $x\geq 1$ par $x>0$ : $x\leq x^{2}\leq x^{3}$, donc
+\res{$\displaystyle\int_{1}^{2}x\dx\leq\int_{1}^{2}x^{2}\dx\leq\int_{1}^{2}x^{3}\dx$}.}{l'ordre est
+renversé par rapport à $\intff{0}{1}$}
+\cas{4)}
+\explique{Sur $\intff{0}{1}$ : $\int x^{3}=\frac14$, $\int x^{2}=\frac13$, $\int x=\frac12$, et
+\res{$\frac14\leq\frac13\leq\frac12$}. Sur $\intff{1}{2}$ : $\int x=\frac{4-1}{2}=\frac32$,
+$\int x^{2}=\frac{8-1}{3}=\frac73$, $\int x^{3}=\frac{16-1}{4}=\frac{15}{4}$, et
+\res{$\frac32\leq\frac73\leq\frac{15}{4}$}.}{primitives $\frac{x^{2}}{2}$, $\frac{x^{3}}{3}$,
+$\frac{x^{4}}{4}$}
+\end{exo}
+
+\partie{Aire entre deux courbes}
+
+\begin{exo}[Une parabole et une droite]
+\cas{1)}
+\explique{On étudie le signe de la différence.}{}
+\begin{calculs}
+f(x)-g(x) &= 4-x^{2}-x-2 &&\\
+f(x)-g(x) &= -x^{2}-x+2 &&\\
+f(x)-g(x) &= (x+2)(1-x) &&\justif{on développe pour vérifier : $x-x^{2}+2-2x$}
+\end{calculs}
+\explique{Sur $\intff{-2}{1}$, $x+2\geq 0$ et $1-x\geq 0$, donc $f(x)-g(x)\geq 0$ :
+\res{$\Cf$ est au-dessus de $\Cg$ sur $\intff{-2}{1}$}.}{}
+\cas{2)}
+\explique{$f$ et $g$ sont continues et $g\leq f$ sur $\intff{-2}{1}$ :}{propriété 6}
+\begin{calculs}
+\mathcal{A} &= \int_{-2}^{1}\left(-x^{2}-x+2\right)\dx &&\\
+\mathcal{A} &= \Big[-\frac{x^{3}}{3}-\frac{x^{2}}{2}+2x\Big]_{-2}^{1} &&\\
+\mathcal{A} &= \left(-\frac{1}{3}-\frac{1}{2}+2\right)-\left(\frac{8}{3}-2-4\right) &&\\
+\mathcal{A} &= \frac{7}{6}-\left(-\frac{10}{3}\right) &&\\
+\mathcal{A} &= \frac{7}{6}+\frac{20}{6} &&\\
+\mathcal{A} &= \res{\frac{9}{2}} &&\justif{en unités d'aire}
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Deux paraboles]
+\cas{1)}
+\begin{calculs}
+9-x^{2} &= 1-\frac{x^{2}}{9} &&\\
+\iff 8 &= \frac{8x^{2}}{9} &&\justif{$x^{2}-\frac{x^{2}}{9}=\frac{8x^{2}}{9}$}\\
+\iff x^{2} &= 9 &&\\
+\iff x &= -3\ \text{ou}\ x=3 &&
+\end{calculs}
+\explique{Les courbes se coupent aux points d'abscisses \res{$-3$ et $3$}.}{}
+\cas{2)}
+\begin{calculs}
+f(x)-g(x) &= 8-\frac{8x^{2}}{9} &&\\
+f(x)-g(x) &= \frac{8}{9}\left(9-x^{2}\right) &&
+\end{calculs}
+\explique{Pour $x\in\intff{-3}{3}$, $x^{2}\leq 9$, donc $f(x)-g(x)\geq 0$ : \res{$g(x)\leq f(x)$}.}{}
+\cas{3)}
+\begin{calculs}
+\mathcal{A} &= \int_{-3}^{3}\frac{8}{9}\left(9-x^{2}\right)\dx &&\justif{propriété 6}\\
+\mathcal{A} &= \frac{8}{9}\Big[9x-\frac{x^{3}}{3}\Big]_{-3}^{3} &&\\
+\mathcal{A} &= \frac{8}{9}\big(18-(-18)\big) &&\\
+\mathcal{A} &= \res{32} &&\justif{en unités d'aire}
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Une exponentielle et une droite]
+\cas{1)}
+\explique{Pour tout $x\in\intff{0}{1}$, $x\leq 1$, donc $g(x)\leq 1$ ; la fonction exponentielle
+est croissante et $x\geq 0$, donc $\e^{x}\geq\e^{0}$, soit $f(x)\geq 1$.}{$\e^{0}=1$}
+\explique{Ainsi $g(x)\leq f(x)$ : \res{$\Cf$ est au-dessus de $\Cg$ sur $\intff{0}{1}$}.}{}
+\cas{2)}
+\begin{calculs}
+\mathcal{A} &= \int_{0}^{1}\big(f(x)-g(x)\big)\dx &&\justif{$f-g\geq 0$ sur $\intff{0}{1}$}\\
+\mathcal{A} &= \int_{0}^{1}\left(\e^{x}-x\right)\dx &&\\
+\mathcal{A} &= \Big[\e^{x}-\frac{x^{2}}{2}\Big]_{0}^{1} &&\\
+\mathcal{A} &= \left(\e-\frac{1}{2}\right)-(1-0) &&\\
+\mathcal{A} &= \res{\e-\frac{3}{2}} &&\justif{environ $1{,}22$~u.a.}
+\end{calculs}
+\cas{3)}
+\explique{L'unité est de $2$~cm sur chaque axe, donc $1$~u.a.$\,=2\times 2$, soit $4$~cm$^{2}$.}{définition 1}
+\begin{calculs}
+\mathcal{A} &= 4\left(\e-\frac{3}{2}\right) &&\justif{en cm$^{2}$}\\
+\mathcal{A} &\approx \res{4{,}87\text{~cm}^{2}} &&
+\end{calculs}
+\end{exo}
+
+\besoinplace{7cm}
+\partie{Valeur moyenne d'une fonction}
+
+\begin{exo}[Calculer des valeurs moyennes]
+\cas{a)}
+\begin{calculs}
+m &= \frac{1}{3-0}\int_{0}^{3}\left(x^{2}-2x+3\right)\dx &&\justif{définition 4}\\
+m &= \frac{1}{3}\Big[\frac{x^{3}}{3}-x^{2}+3x\Big]_{0}^{3} &&\\
+m &= \frac{1}{3}\times 9 &&\justif{$9-9+9$}\\
+m &= \res{3} &&
+\end{calculs}
+\cas{b)}
+\begin{calculs}
+m &= \frac{1}{\e-1}\int_{1}^{\e}\frac{1}{x}\dx &&\\
+m &= \frac{1}{\e-1}\Big[\ln(x)\Big]_{1}^{\e} &&\\
+m &= \res{\frac{1}{\e-1}} &&
+\end{calculs}
+\cas{c)}
+\begin{calculs}
+m &= \frac{1}{\ln(2)}\int_{0}^{\ln(2)}\e^{2x}\dx &&\\
+m &= \frac{1}{\ln(2)}\Big[\frac{1}{2}\e^{2x}\Big]_{0}^{\ln(2)} &&\\
+m &= \frac{1}{\ln(2)}\times\frac{4-1}{2} &&\justif{$\e^{2\ln(2)}=\left(\e^{\ln(2)}\right)^{2}=4$}\\
+m &= \res{\frac{3}{2\ln(2)}} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Un four à pain qui refroidit]
+\cas{1)}
+\begin{calculs}
+T(0) &= 200+20 &&\\
+T(0) &= \res{220} &&\justif{en °C}
+\end{calculs}
+\begin{calculs}
+T(8) &= 200\,\e^{-2}+20 &&\\
+T(8) &\approx \res{47{,}1} &&\justif{en °C}
+\end{calculs}
+\cas{2)}
+\explique{Une primitive de $t\longmapsto 200\,\e^{-\frac{t}{4}}+20$ est
+$t\longmapsto -800\,\e^{-\frac{t}{4}}+20t$.}{$200\times\frac{1}{-\frac14}=-800$}
+\begin{calculs}
+m &= \frac{1}{8}\int_{0}^{8}T(t)\,\mathrm{d}t &&\\
+m &= \frac{1}{8}\Big[-800\,\e^{-\frac{t}{4}}+20t\Big]_{0}^{8} &&\\
+m &= \frac{1}{8}\left(-800\,\e^{-2}+160+800\right) &&\\
+m &= 120-100\,\e^{-2} &&\\
+m &\approx 106{,}5 &&
+\end{calculs}
+\explique{La température moyenne du four pendant ces $8$~heures est d'environ
+\res{$106{,}5$~°C}.}{}
+\end{exo}
+
+\begin{exo}[Atteindre la valeur moyenne]
+\cas{1)}
+\begin{calculs}
+m &= \frac{1}{2}\int_{0}^{2}\left(3x^{2}-2x+1\right)\dx &&\\
+m &= \frac{1}{2}\Big[x^{3}-x^{2}+x\Big]_{0}^{2} &&\\
+m &= \frac{1}{2}\times 6 &&\\
+m &= \res{3} &&
+\end{calculs}
+\cas{2)}
+\begin{calculs}
+3c^{2}-2c+1 &= 3 &&\\
+\iff 3c^{2}-2c-2 &= 0 &&\justif{$\Delta=4+24=28>0$}\\
+\iff c &= \frac{2-2\sqrt{7}}{6}\ \text{ou}\ c=\frac{2+2\sqrt{7}}{6} &&\\
+\iff c &= \frac{1-\sqrt{7}}{3}\ \text{ou}\ c=\frac{1+\sqrt{7}}{3} &&\justif{on simplifie par $2$}
+\end{calculs}
+\explique{$\frac{1-\sqrt{7}}{3}<0$ n'est pas dans $\intff{0}{2}$ ; \res{$c=\dfrac{1+\sqrt{7}}{3}\approx 1{,}22$}
+convient.}{$\sqrt{7}\approx 2{,}65$}
+\cas{3)}
+\explique{$f$ est positive sur $\intff{0}{2}$ (son discriminant $4-12$ est négatif) : le
+domaine sous la courbe a \res{la même aire, $6$~u.a., que le rectangle de base $\intff{0}{2}$
+et de hauteur $m=3$}.}{définition 4}
+\end{exo}
+
+\partie{Problème}
+
+\begin{exo}[La récolte de deux coopératives]
+\textbf{Partie A}
+\cas{1.}
+\explique{$L_{A}(0{,}5)=0{,}5^{2}$, donc \res{$L_{A}(0{,}5)=0{,}25$} : la moitié des exploitations,
+celles qui récoltent le moins, obtiennent $25\,\%$ de la récolte totale.}{$0{,}5$, c'est $50\,\%$}
+\cas{2.}
+\begin{calculs}
+x-L_{A}(x) &= x-x^{2} &&\\
+x-L_{A}(x) &= x(1-x) &&\justif{on factorise par $x$}
+\end{calculs}
+\explique{Pour $x\in\intff{0}{1}$, $x\geq 0$ et $1-x\geq 0$, donc $x(1-x)\geq 0$ : \res{$L_{A}(x)\leq x$}.}{produit de deux
+facteurs positifs}
+\cas{3.}
+\begin{calculs}
+G_{A} &= 2\int_{0}^{1}\left(x-x^{2}\right)\dx &&\\
+G_{A} &= 2\Big[\frac{x^{2}}{2}-\frac{x^{3}}{3}\Big]_{0}^{1} &&\justif{une primitive de $x^{n}$ est $\frac{x^{n+1}}{n+1}$}\\
+G_{A} &= 2\left(\frac{1}{2}-\frac{1}{3}\right) &&\\
+G_{A} &= \res{\frac{1}{3}} &&\justif{environ $0{,}33$}
+\end{calculs}
+\textbf{Partie B}
+\cas{4.}
+\explique{$L_{B}(0)=\dfrac{\e^{0}-1}{\e-1}$, donc \res{$L_{B}(0)=0$} ; $L_{B}(1)=\dfrac{\e-1}{\e-1}$, donc
+\res{$L_{B}(1)=1$}.}{$\e^{0}=1$}
+\begin{calculs}
+L_{B}'(x) &= \frac{1}{\e-1}\times\e^{x} &&\justif{$\frac{1}{\e-1}$ est une constante}
+\end{calculs}
+\explique{$\e^{x}>0$ et $\e-1>0$, donc $L_{B}'(x)>0$ : \res{$L_{B}$ est strictement croissante sur
+$\intff{0}{1}$}.}{$\e\approx 2{,}72$}
+\cas{5.}
+\begin{calculs}
+\int_{0}^{1}L_{B}(x)\dx &= \frac{1}{\e-1}\int_{0}^{1}\left(\e^{x}-1\right)\dx &&\justif{par linéarité}\\
+\int_{0}^{1}L_{B}(x)\dx &= \frac{1}{\e-1}\Big[\e^{x}-x\Big]_{0}^{1} &&\\
+\int_{0}^{1}L_{B}(x)\dx &= \frac{1}{\e-1}\Big((\e-1)-(1-0)\Big) &&\\
+\int_{0}^{1}L_{B}(x)\dx &= \res{\frac{\e-2}{\e-1}} &&
+\end{calculs}
+\cas{6.}
+\begin{calculs}
+G_{B} &= 2\int_{0}^{1}x\dx-2\int_{0}^{1}L_{B}(x)\dx &&\justif{par linéarité}\\
+G_{B} &= 2\times\frac{1}{2}-2\times\frac{\e-2}{\e-1} &&\justif{$\int_{0}^{1}x\dx=\Big[\frac{x^{2}}{2}\Big]_{0}^{1}$}\\
+G_{B} &= \frac{(\e-1)-2(\e-2)}{\e-1} &&\justif{même dénominateur}\\
+G_{B} &= \frac{3-\e}{\e-1} &&\\
+G_{B} &\approx \res{0{,}16} &&
+\end{calculs}
+\explique{$G_{B}<G_{A}$ : \res{la récolte est plus également répartie dans la coopérative B}.}{l'indice
+le plus proche de $0$}
+\end{exo}
+
+\end{document}

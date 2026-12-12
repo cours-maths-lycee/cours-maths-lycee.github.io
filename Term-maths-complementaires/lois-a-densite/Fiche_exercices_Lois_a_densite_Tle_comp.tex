@@ -1,0 +1,530 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.0}
+\documentclass[a4paper,10pt]{article}
+\makeatletter
+\newif\iflycee@niveaux
+\lycee@niveauxtrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.6cm}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\footnotesize Page \thepage{} / \pageref{LastPage}}
+
+\newcommand{\titrefiche}[2]{%
+  \begin{center}
+    \Large\textbf{#1}\\[2pt]
+    \large\textbf{#2}\\[2pt]
+  \end{center}
+  \vspace{0.10cm}}
+
+\setlength{\columnseprule}{0.4pt}
+\setlength{\columnsep}{15pt}
+\renewcommand{\columnseprulecolor}{\color{black!45}}
+\setlength{\multicolsep}{2pt}
+
+\newcounter{partiefiche}
+\renewcommand{\thepartiefiche}{\Roman{partiefiche}}
+\newif\ifapresbandeau
+\newcommand{\lycee@bandeau}[1]{%
+  \par\penalty-600
+  \vspace{0.08cm}%
+  \noindent\colorbox{coulPart}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \color{white}\bfseries\raggedright\strut#1\strut}}%
+  \nopagebreak\par\nopagebreak
+  \vspace{0.06cm}\nopagebreak
+  \apresbandeautrue}
+\newcommand{\partiefiche}[1]{%
+  \refstepcounter{partiefiche}%
+  \lycee@bandeau{\signet{1}{\thepartiefiche{} --- #1}\thepartiefiche{} --- #1}}
+\newcommand{\partiefichesansnum}[1]{\lycee@bandeau{\signet{1}{#1}#1}}
+
+\newcounter{exo}
+\newlength{\espaceexo}\setlength{\espaceexo}{7pt}
+\newlength{\espacetitre}\setlength{\espacetitre}{2pt}
+\newcommand{\exo}[1][\relax]{%
+  \par
+  \ifapresbandeau\apresbandeaufalse\else\penalty-150\addvspace{\espaceexo}\fi
+  \refstepcounter{exo}%
+  \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+  \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+  \ifx\relax#1\relax\else\textbf{ : #1}\fi
+  \par\nopagebreak\vspace{\espacetitre}\nopagebreak
+  \ignorespaces}
+
+\setlist[enumerate]{nosep,leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[itemize]{nosep,leftmargin=*,topsep=2pt}
+\newcommand{\choix}[3]{\par\hspace*{1em}%
+  \makebox[0.3\linewidth][l]{a) #1}\makebox[0.3\linewidth][l]{b) #2}c) #3}
+\newcommand{\deux}[2]{\par\hspace*{0.6em}%
+  \makebox[0.48\linewidth][l]{#1}#2}
+\newcommand{\trois}[3]{\par\hspace*{0.6em}%
+  \makebox[0.32\linewidth][l]{#1}\makebox[0.32\linewidth][l]{#2}#3}
+
+  \renewcommand{\exo}[1][\relax]{%
+    \ifapresbandeau\apresbandeaufalse\else\par\penalty-150\fi
+    \refstepcounter{exo}%
+    \vspace{0.05cm}%
+    \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+    \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+    \ifx\relax#1\relax\else\textbf{ : #1}\fi%
+    \par\nopagebreak
+    \ignorespaces}
+  \newcommand{\rappel}[1]{%
+    \par\vspace{0.06cm}\nopagebreak
+    \noindent\fcolorbox{black!35}{black!5}{%
+      \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+        \small\textbf{Rappel.} #1}}%
+    \par\vspace{0.06cm}\nopagebreak}
+  \setlist[enumerate]{nosep,leftmargin=*}
+  \setlist[itemize]{nosep,leftmargin=*}
+  \setlength{\multicolsep}{3pt plus 1pt minus 1pt}
+  \setlength{\premulticols}{10pt}
+  \setlength{\postmulticols}{10pt}
+  \newlist{expr}{enumerate}{1}
+  \setlist[expr]{label={\Alph*\ $=$},nosep,leftmargin=*,itemsep=0pt}
+
+\renewenvironment{center}{\par\addvspace{3pt}\centering}{\par\addvspace{3pt}}
+\formulesserrees
+\AtBeginDocument{\formulesserrees}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\setlength{\parskip}{0pt}
+
+\RequirePackage{ragged2e}
+\setlength{\RaggedRightRightskip}{0pt plus 1fil}
+\AtBeginDocument{\RaggedRight\binoppenalty=10000 \relpenalty=10000 }
+\g@addto@macro\@parboxrestore{\RaggedRight}
+\makeatother
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.7cm,headheight=12pt}
+
+\providecommand{\e}{\mathrm{e}}
+
+\newtcblisting{python}{%
+  listing only,enhanced,breakable,
+  colback=black!3,colframe=black!35,boxrule=0.5pt,arc=1pt,
+  left=6pt,right=6pt,top=2pt,bottom=2pt,
+  listing options={language=Python,basicstyle=\ttfamily\small,
+    keywordstyle=\color{coulMeth}\bfseries,columns=fullflexible,
+    keepspaces=true,showstringspaces=false,aboveskip=0pt,belowskip=0pt}}
+
+\begin{document}
+\titrefiche{Terminale maths complémentaires --- Lois à densité}{Fiche d'exercices du chapitre}
+
+\begin{multicols}{2}\raggedcolumns
+
+\partiefiche{Loi à densité}
+
+\exo[Vérifier une densité]
+Soit la fonction $f$ définie sur $\intff{0}{3}$ par $f(x)=\dfrac{2}{9}x(3-x)$.
+\begin{enumerate}
+  \item Montrer que $f$ est une densité de probabilité sur $\intff{0}{3}$.
+  \item $X$ suit la loi de densité $f$. Calculer $P(X\leq 1)$ et $P(X\geq 2)$.
+\end{enumerate}
+
+\exo[Densité ou non ?]
+Pour chaque fonction, définie sur l'intervalle indiqué, dire si c'est une densité de
+probabilité sur cet intervalle. Justifier.
+\begin{center}
+  a)~$f(x)=4x^{3}$ sur $\intff{0}{1}$ \qquad b)~$g(x)=3-x$ sur $\intff{0}{4}$\\[4pt]
+  c)~$h(x)=\dfrac{1}{5}$ sur $\intff{1}{6}$ \qquad d)~$k(x)=\dfrac{x}{4}$ sur $\intff{0}{2}$
+\end{center}
+
+\exo[Trouver la constante]
+Soit $k$ un nombre réel strictement positif et la fonction $f$ définie sur
+$\intff{1}{3}$ par $f(t)=\dfrac{k}{t^{2}}$.
+\begin{enumerate}
+  \item Déterminer $k$ pour que $f$ soit une densité de probabilité sur $\intff{1}{3}$.
+  \item $X$ suit la loi de densité $f$. Calculer $P(X\leq 2)$.
+  \item Calculer $P\left(X>\dfrac{5}{2}\right)$.
+\end{enumerate}
+
+\exo[La production d'une fromagerie]
+La production quotidienne d'une fromagerie coopérative, en tonnes, est une variable
+aléatoire $X$ qui prend ses valeurs dans $\intff{0}{10}$, de densité $f$ définie par
+$f(x)=\dfrac{3}{500}x(10-x)$.
+\begin{enumerate}
+  \item Vérifier que $f$ est une densité de probabilité sur $\intff{0}{10}$.
+  \item Calculer la probabilité que la production d'un jour soit d'au moins $8$
+        tonnes.
+  \item Calculer $P(4\leq X\leq 6)$.
+\end{enumerate}
+
+\partiefiche{Fonction de répartition et espérance}
+
+\exo[Répartition et espérance]
+Soit $X$ une variable aléatoire de densité $f$ définie sur $\intff{0}{2}$ par
+$f(x)=\dfrac{x}{2}$.
+\begin{enumerate}
+  \item Déterminer la fonction de répartition $F$ de $X$.
+  \item En déduire $P(X\leq 1)$ et $P\left(X>\dfrac{2}{3}\right)$.
+  \item Calculer $E(X)$.
+\end{enumerate}
+
+\exo[Une densité en $\frac{1}{t^{3}}$]
+Soit la fonction $f$ définie sur $\intff{1}{2}$ par $f(t)=\dfrac{8}{3t^{3}}$.
+\begin{enumerate}
+  \item Vérifier que $f$ est une densité de probabilité sur $\intff{1}{2}$.
+  \item $X$ suit la loi de densité $f$. Déterminer sa fonction de répartition $F$.
+  \item Calculer $P\left(X<\dfrac{3}{2}\right)$.
+  \item Calculer $E(X)$.
+\end{enumerate}
+
+\exo[La recharge d'un vélo électrique]
+La durée de recharge complète, en heures, de la batterie d'un vélo électrique à une
+borne publique est une variable aléatoire $T$ de densité $f$ définie sur
+$\intff{0}{4}$ par $f(t)=\dfrac{t}{8}$.
+\begin{enumerate}
+  \item Vérifier que $f$ est une densité de probabilité sur $\intff{0}{4}$.
+  \item Déterminer la fonction de répartition $F$ de $T$.
+  \item Calculer $P(T\leq 2)$ et $P(T>3)$.
+  \item Calculer $E(T)$ et l'écrire en heures et minutes.
+  \item Une recharge dure déjà depuis $2$~heures. Quelle est la probabilité qu'elle
+        dure plus de $3$~heures ?
+\end{enumerate}
+
+\partiefiche{Loi uniforme}
+
+\exo[Une livraison]
+Un colis doit être livré entre $10$~h et $16$~h, à une heure au hasard. On note $X$
+l'heure de livraison ; $X$ suit la loi uniforme sur $\intff{10}{16}$.
+\begin{enumerate}
+  \item Donner la densité de $X$.
+  \item Calculer $P(X\leq 11)$, $P(12\leq X\leq 14{,}5)$ et $P(X>15)$.
+  \item À $13$~h, le colis n'est pas arrivé. Quelle est la probabilité qu'il arrive
+        après $15$~h ?
+  \item Calculer $E(X)$ et interpréter le résultat.
+\end{enumerate}
+
+\exo[Un nombre au hasard]
+On choisit un nombre réel au hasard dans $\intff{-4}{6}$ ; on note $X$ ce nombre, qui
+suit la loi uniforme sur $\intff{-4}{6}$.
+\begin{enumerate}
+  \item Calculer $P(X<0)$, $P(-3<X<3)$ et $P(X=2)$.
+  \item Calculer la probabilité que $X$ soit supérieur ou égal à $1$, sachant qu'il
+        est inférieur ou égal à $5$.
+  \item Calculer $E(X)$.
+\end{enumerate}
+
+\exo[Simuler avec \texttt{random()}]
+En Python, \texttt{random()} renvoie un nombre $U$ qui suit la loi uniforme sur
+$\intfo{0}{1}$.
+\begin{enumerate}
+  \item Calculer $P(U<0{,}3)$ et $P(0{,}5\leq U<0{,}8)$.
+  \item On considère la fonction ci-dessous. Que simule-t-elle ? Justifier.
+\begin{python}
+def piece():
+    if random() < 0.5:
+        return "pile"
+    return "face"
+\end{python}
+  \item L'instruction \texttt{int(6 * random()) + 1} renvoie la partie entière de
+        $6U$, plus $1$. Pour quelles valeurs de $U$ renvoie-t-elle $1$ ? $6$ ? En
+        déduire que chaque face a la probabilité $\frac{1}{6}$.
+\end{enumerate}
+
+\partiefiche{Loi exponentielle}
+
+\exo[La carte électronique d'un lave-linge]
+La durée de fonctionnement sans panne, en années, de la carte électronique d'un
+lave-linge est une variable aléatoire $X$ qui suit la loi exponentielle de paramètre
+$\lambda=0{,}25$. Arrondir les probabilités au millième.
+\begin{enumerate}
+  \item Calculer $P(X\leq 2)$.
+  \item Calculer $P(X>6)$.
+  \item Calculer $P(2\leq X\leq 6)$.
+  \item Calculer $E(X)$ et interpréter le résultat.
+  \item Déterminer la durée $t$ telle que $P(X>t)=0{,}5$.
+\end{enumerate}
+
+\exo[La pompe solaire d'un village]
+Un village est alimenté en eau par une pompe solaire. Sa durée de fonctionnement sans
+panne, en mois, est une variable aléatoire $X$ qui suit une loi exponentielle de
+paramètre $\lambda$. On sait que $P(X\leq 10)=0{,}4$.
+\begin{enumerate}
+  \item Montrer que $\lambda=-\dfrac{\ln(0{,}6)}{10}$, puis en donner une valeur
+        approchée au millième.
+  \item Montrer que $P(X>20)=0{,}36$.
+  \item Calculer la durée moyenne de fonctionnement sans panne, au dixième de mois.
+  \item Déterminer la durée $t$, au mois près, telle que $P(X\leq t)=0{,}9$.
+\end{enumerate}
+
+\exo[Au guichet d'un musée]
+Le temps d'attente $X$, en minutes, au guichet d'un musée suit une loi exponentielle.
+Le temps d'attente moyen est de $12$ minutes. Arrondir les probabilités au millième.
+\begin{enumerate}
+  \item Déterminer le paramètre $\lambda$ de cette loi.
+  \item Calculer la probabilité d'attendre entre $6$ et $12$ minutes.
+  \item Calculer $P(X>15)$.
+  \item Résoudre dans $\intfo{0}{+\infty}$ l'inéquation $\e^{-t/12}<0{,}1$. En
+        déduire au bout de combien de minutes la probabilité d'attendre plus longtemps
+        devient inférieure à $0{,}1$.
+\end{enumerate}
+
+\partiefiche{Absence de mémoire, temps d'attente}
+
+\exo[Guetter un écureuil]
+Dans un parc, Inès guette les écureuils. Le temps d'attente $X$, en minutes, avant le
+passage du prochain écureuil suit la loi exponentielle de paramètre $\lambda=0{,}2$.
+Arrondir les probabilités au millième.
+\begin{enumerate}
+  \item Calculer $E(X)$ et interpréter le résultat.
+  \item Calculer $P(X>4)$.
+  \item Inès attend depuis $6$ minutes. Quelle est la probabilité qu'elle attende
+        encore plus de $4$ minutes ?
+  \item Toujours après $6$ minutes d'attente, quelle est la probabilité qu'un écureuil
+        passe dans les $3$ minutes qui suivent ?
+\end{enumerate}
+
+\exo[Un atelier de réparation de vélos]
+Dans un atelier associatif, la durée $X$, en heures, d'une réparation suit la loi
+exponentielle de paramètre $\lambda=0{,}5$. Arrondir les probabilités au millième.
+\begin{enumerate}
+  \item Calculer $P(X>2)$.
+  \item Une réparation dure déjà depuis $3$~heures. Quelle est la probabilité qu'elle
+        dure plus de $5$~heures en tout ?
+  \item On suppose maintenant que la durée $Y$ d'une réparation suit la loi uniforme
+        sur $\intff{0}{6}$. Calculer $P(Y>2)$, puis $P_{\{Y>3\}}(Y>5)$. Que
+        remarque-t-on ?
+\end{enumerate}
+
+\exo[L'iode 131 en médecine]
+L'iode 131 sert à soigner certaines maladies de la thyroïde. La durée de vie $X$, en
+jours, d'un noyau d'iode 131 suit une loi exponentielle de paramètre $\lambda$. Sa
+demi-vie est de $8$ jours : $P(X>8)=\dfrac{1}{2}$.
+\begin{enumerate}
+  \item Montrer que $\lambda=\dfrac{\ln(2)}{8}$, puis en donner une valeur approchée
+        au millième.
+  \item Montrer que $P(X>24)=\dfrac{1}{8}$. Interpréter pour un échantillon de très
+        nombreux noyaux.
+  \item Calculer la durée de vie moyenne d'un noyau, au dixième de jour.
+  \item Au bout de combien de jours entiers reste-t-il moins de $1\,\%$ des noyaux
+        d'un échantillon ?
+\end{enumerate}
+
+\partiefichesansnum{Problème}
+
+\exo[La borne de recharge rapide]
+Sur une aire d'autoroute, le temps d'attente $X$, en minutes, d'un conducteur avant
+qu'une borne de recharge rapide se libère suit une loi exponentielle. L'attente moyenne
+est de $10$ minutes. Arrondir les probabilités au millième.
+\begin{enumerate}
+  \item Déterminer le paramètre $\lambda$ de cette loi.
+  \item Calculer la probabilité d'attendre au plus $5$ minutes.
+  \item Une conductrice attend depuis $10$ minutes. Quelle est la probabilité qu'elle
+        attende encore plus de $5$ minutes ?
+  \item Déterminer la durée $t$, à la minute près, telle que $90\,\%$ des conducteurs
+        attendent moins que $t$.
+  \item On considère le programme ci-dessous. Quelle valeur
+        \texttt{moyenne(10000)} renvoie-t-elle à peu près ? Justifier.
+\begin{python}
+from random import random
+from math import log
+
+def moyenne(n):
+    s = 0
+    for i in range(n):
+        s = s + (-log(1 - random()) / 0.1)
+    return s / n
+\end{python}
+  \item Un jour, $20$ conducteurs arrivent à la borne, de façon indépendante. On admet
+        que $P(X>15)\approx 0{,}223$, et on note $Y$ le nombre de conducteurs qui
+        attendent plus de $15$ minutes. Justifier que $Y$ suit une loi binomiale, puis
+        calculer $E(Y)$ et l'interpréter.
+\end{enumerate}
+
+\end{multicols}
+
+\end{document}

@@ -1,0 +1,765 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.0}
+\documentclass[a4paper,10pt]{article}
+\makeatletter
+\newif\iflycee@niveaux
+\lycee@niveauxtrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.6cm}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\footnotesize Page \thepage{} / \pageref{LastPage}}
+
+\newcommand{\titrefiche}[2]{%
+  \begin{center}
+    \Large\textbf{#1}\\[2pt]
+    \large\textbf{#2}\\[2pt]
+  \end{center}
+  \vspace{0.10cm}}
+
+\setlength{\columnseprule}{0.4pt}
+\setlength{\columnsep}{15pt}
+\renewcommand{\columnseprulecolor}{\color{black!45}}
+\setlength{\multicolsep}{2pt}
+
+\newcounter{partiefiche}
+\renewcommand{\thepartiefiche}{\Roman{partiefiche}}
+\newif\ifapresbandeau
+\newcommand{\lycee@bandeau}[1]{%
+  \par\penalty-600
+  \vspace{0.08cm}%
+  \noindent\colorbox{coulPart}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \color{white}\bfseries\raggedright\strut#1\strut}}%
+  \nopagebreak\par\nopagebreak
+  \vspace{0.06cm}\nopagebreak
+  \apresbandeautrue}
+\newcommand{\partiefiche}[1]{%
+  \refstepcounter{partiefiche}%
+  \lycee@bandeau{\signet{1}{\thepartiefiche{} --- #1}\thepartiefiche{} --- #1}}
+\newcommand{\partiefichesansnum}[1]{\lycee@bandeau{\signet{1}{#1}#1}}
+
+\newcounter{exo}
+\newlength{\espaceexo}\setlength{\espaceexo}{7pt}
+\newlength{\espacetitre}\setlength{\espacetitre}{2pt}
+\newcommand{\exo}[1][\relax]{%
+  \par
+  \ifapresbandeau\apresbandeaufalse\else\penalty-150\addvspace{\espaceexo}\fi
+  \refstepcounter{exo}%
+  \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+  \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+  \ifx\relax#1\relax\else\textbf{ : #1}\fi
+  \par\nopagebreak\vspace{\espacetitre}\nopagebreak
+  \ignorespaces}
+
+\setlist[enumerate]{nosep,leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[itemize]{nosep,leftmargin=*,topsep=2pt}
+\newcommand{\choix}[3]{\par\hspace*{1em}%
+  \makebox[0.3\linewidth][l]{a) #1}\makebox[0.3\linewidth][l]{b) #2}c) #3}
+\newcommand{\deux}[2]{\par\hspace*{0.6em}%
+  \makebox[0.48\linewidth][l]{#1}#2}
+\newcommand{\trois}[3]{\par\hspace*{0.6em}%
+  \makebox[0.32\linewidth][l]{#1}\makebox[0.32\linewidth][l]{#2}#3}
+
+  \renewcommand{\exo}[1][\relax]{%
+    \ifapresbandeau\apresbandeaufalse\else\par\penalty-150\fi
+    \refstepcounter{exo}%
+    \vspace{0.05cm}%
+    \noindent\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}%
+    \textbf{\color{coulExo}\underline{Exercice \theexo}}%
+    \ifx\relax#1\relax\else\textbf{ : #1}\fi%
+    \par\nopagebreak
+    \ignorespaces}
+  \newcommand{\rappel}[1]{%
+    \par\vspace{0.06cm}\nopagebreak
+    \noindent\fcolorbox{black!35}{black!5}{%
+      \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+        \small\textbf{Rappel.} #1}}%
+    \par\vspace{0.06cm}\nopagebreak}
+  \setlist[enumerate]{nosep,leftmargin=*}
+  \setlist[itemize]{nosep,leftmargin=*}
+  \setlength{\multicolsep}{3pt plus 1pt minus 1pt}
+  \setlength{\premulticols}{10pt}
+  \setlength{\postmulticols}{10pt}
+  \newlist{expr}{enumerate}{1}
+  \setlist[expr]{label={\Alph*\ $=$},nosep,leftmargin=*,itemsep=0pt}
+
+\renewenvironment{center}{\par\addvspace{3pt}\centering}{\par\addvspace{3pt}}
+\formulesserrees
+\AtBeginDocument{\formulesserrees}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\setlength{\parskip}{0pt}
+
+\RequirePackage{ragged2e}
+\setlength{\RaggedRightRightskip}{0pt plus 1fil}
+\AtBeginDocument{\RaggedRight\binoppenalty=10000 \relpenalty=10000 }
+\g@addto@macro\@parboxrestore{\RaggedRight}
+\makeatother
+\usepackage{tkz-tab}
+\geometry{top=0.8cm,bottom=1.3cm,left=1cm,right=1cm,footskip=0.7cm,headheight=12pt}
+
+\newcommand{\e}{\mathrm{e}}
+
+\newtcblisting{python}{%
+  listing only,enhanced,breakable,
+  colback=black!3,colframe=black!35,boxrule=0.5pt,arc=1pt,
+  left=6pt,right=6pt,top=2pt,bottom=2pt,
+  listing options={language=Python,basicstyle=\ttfamily\small,
+    keywordstyle=\color{coulMeth}\bfseries,columns=fullflexible,
+    keepspaces=true,showstringspaces=false,aboveskip=0pt,belowskip=0pt}}
+
+\begin{document}
+\titrefiche{Terminale maths complémentaires --- Dérivation, convexité, continuité}{Fiche d'exercices du chapitre}
+
+\begin{multicols}{2}
+
+\partiefiche{Rappels sur la dérivation}
+
+\exo[Lire des nombres dérivés et des tangentes]
+On donne la courbe $\Cf$ d'une fonction $f$ définie sur $\intff{-1}{4}$, et ses
+tangentes aux points d'abscisses $0$, $1$ et $3$ (en pointillés).
+\begin{center}
+\begin{tikzpicture}[x=0.55cm,y=0.55cm]
+  \repere{-2}{-2}{5}{4}
+  \gradx{-1,1,2,3,4} \grady{-1,1,2,3}
+  \draw[coulCourbeB,dashed,line width=0.8pt] (-1.2,-1.4)--(1.2,3.4) (-0.5,2)--(2.5,2)
+    (1.2,1.8)--(4.6,-1.6);
+  \draw[coulCourbe,line width=1.1pt]
+    (-1,-1) .. controls (-0.67,-0.33) and (-0.33,0.33) .. (0,1)
+            .. controls (0.33,1.67) and (0.67,2) .. (1,2)
+            .. controls (1.67,2) and (2.33,0.67) .. (3,0)
+            .. controls (3.33,-0.33) and (3.67,-0.67) .. (4,-1);
+  \path (0,1) node[croix]{} (1,2) node[croix]{} (3,0) node[croix]{};
+  \node[coulCourbe,font=\footnotesize] at (-0.9,0.4) {$\Cf$};
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}
+  \item Lire $f(0)$, $f(1)$ et $f(3)$.
+  \item Lire $f'(0)$, $f'(1)$ et $f'(3)$.
+  \item En déduire une équation de chacune des tangentes $(T_{0})$, $(T_{1})$ et $(T_{3})$.
+\end{enumerate}
+
+\exo[Calculer des dérivées]
+Calculer la dérivée de chaque fonction, et l'écrire sous forme factorisée quand c'est
+possible.
+\begin{enumerate}[label=\alph*)]
+  \item $f$ définie sur $\R$ par $f(x)=\left(x^{2}-3\right)\e^{x}$.
+  \item $g$ définie sur $\intoo{-\frac{3}{2}}{+\infty}$ par $g(x)=\dfrac{4x-1}{2x+3}$.
+  \item $h$ définie sur $\R$ par $h(x)=\dfrac{5}{x^{2}+1}$.
+  \item $k$ définie sur $\R$ par $k(x)=x\e^{-3x}$.
+  \item $m$ définie sur $\intoo{-1}{+\infty}$ par $m(x)=\dfrac{\e^{x}}{x+1}$.
+\end{enumerate}
+
+\exo[Tangentes à une courbe]
+Soit la fonction $f$ définie sur $\R$ par $f(x)=(x+3)\e^{-x}$, de courbe $\Cf$.
+\begin{enumerate}
+  \item Montrer que, pour tout $x\in\R$, $f'(x)=(-x-2)\e^{-x}$.
+  \item Déterminer une équation de la tangente $(T_{0})$ à $\Cf$ au point d'abscisse $0$.
+  \item La tangente $(T_{0})$ passe-t-elle par le point $A(2\,;-1)$ ?
+  \item En quel point la courbe $\Cf$ admet-elle une tangente horizontale ? Donner ses
+        coordonnées exactes.
+\end{enumerate}
+
+\partiefiche{Dérivées de $f(ax+b)$, de $u^{2}$ et de $\e^{u}$}
+
+\exo[Dériver $f(ax+b)$, $u^{2}$ et $\e^{u}$]
+Calculer la dérivée de chaque fonction, sous forme factorisée, $m$ sur
+$\intoo{-3}{+\infty}$, les autres sur $\R$.
+\begin{multicols}{2}
+\begin{enumerate}[label=\alph*),itemsep=4pt]
+  \item $f(x)=(3x+1)^{2}$
+  \item $g(x)=(1-2x)^{2}$
+  \item $h(x)=\left(x^{2}+3\right)^{2}$
+  \item $k(x)=\e^{-2x+1}$
+  \item $m(x)=\sqrt{2x+6}$
+  \item $p(x)=\e^{x^{2}-3x}$
+\end{enumerate}
+\end{multicols}
+
+\exo[Avec $\e^{u}$]
+Pour chaque fonction, définie sur $\R$, calculer la dérivée sous forme factorisée.
+\begin{multicols}{2}
+\begin{enumerate}[label=\alph*),itemsep=4pt]
+  \item $f(x)=\e^{2x}-5$
+  \item $g(x)=8\,\e^{-0{,}25x}$
+  \item $h(x)=x\,\e^{-2x}$
+  \item $k(x)=\e^{-x^{2}+3x}$
+  \item $m(x)=(3x+1)\,\e^{-0{,}5x}$
+  \item $p(x)=5\,\e^{2-x^{2}}$
+\end{enumerate}
+\end{multicols}
+
+\exo[Une racine et sa tangente]
+Soit la fonction $f$ définie sur $\intoo{-\frac{9}{4}}{+\infty}$ par
+$f(x)=\sqrt{4x+9}$, de courbe $\Cf$.
+\begin{enumerate}
+  \item Calculer $f'(x)$.
+  \item Calculer $f(4)$ et $f'(4)$.
+  \item Donner une équation de la tangente $(T_{4})$ à $\Cf$ au point d'abscisse $4$.
+  \item En déduire une valeur approchée de $f(4{,}1)$, puis la comparer avec la
+        calculatrice.
+\end{enumerate}
+
+\partiefiche{Dérivée seconde}
+
+\exo[Calculer des dérivées secondes]
+Calculer la dérivée seconde de chaque fonction, et l'écrire sous forme factorisée quand
+c'est possible.
+\begin{enumerate}[label=\alph*)]
+  \item $f$ définie sur $\R$ par $f(x)=x^{4}-2x^{3}+x-5$.
+  \item $g$ définie sur $\R$ par $g(x)=\e^{3x}+x^{2}$.
+  \item $h$ définie sur $\R$ par $h(x)=(x+1)\e^{2x}$.
+  \item $k$ définie sur $\intoo{0}{+\infty}$ par $k(x)=\dfrac{1}{x}$.
+  \item $m$ définie sur $\R$ par $m(x)=x\e^{-x}$.
+\end{enumerate}
+
+\exo[Dérivée et dérivée seconde]
+Soit la fonction $f$ définie sur $\R$ par $f(x)=\left(x^{2}+1\right)\e^{-x}$.
+\begin{enumerate}
+  \item Montrer que, pour tout $x\in\R$, $f'(x)=-(x-1)^{2}\e^{-x}$.
+  \item En déduire le sens de variation de $f$ sur $\R$.
+  \item Montrer que, pour tout $x\in\R$, $f''(x)=(x-1)(x-3)\e^{-x}$.
+  \item Étudier les variations de $f'$ sur $\R$.
+\end{enumerate}
+
+\exo[Le démarrage d'un tramway]
+Au démarrage, la distance parcourue par un tramway, en mètres, est modélisée par la
+fonction $d$ définie sur $\intff{0}{10}$ par $d(t)=-0{,}2t^{3}+3t^{2}$, où $t$ est le
+temps en secondes. Sa vitesse est $v(t)=d'(t)$, en m/s, et son accélération est
+$a(t)=d''(t)$, en m/s$^{2}$.
+\begin{enumerate}
+  \item Calculer $v(t)$ et $a(t)$.
+  \item À quel instant l'accélération est-elle nulle ?
+  \item Étudier les variations de $v$ sur $\intff{0}{10}$. Quelle est la vitesse
+        maximale du tramway ?
+\end{enumerate}
+
+\partiefiche{Fonctions convexes, fonctions concaves}
+
+\exo[Lire la convexité sur trois courbes]
+On donne la courbe $\Cf$ d'une fonction $f$, la courbe $\mathcal{C}_{g'}$ de la
+\textbf{dérivée} d'une fonction $g$ et la courbe $\mathcal{C}_{h''}$ de la
+\textbf{dérivée seconde} d'une fonction $h$.
+\begin{center}
+\begin{tikzpicture}[x=0.4cm,y=0.4cm]
+  \repere{-1}{-1}{5}{5}
+  \gradx{1,2,3,4} \grady{1,2,3,4}
+  \draw[coulCourbe,line width=1.1pt]
+    (0,0) .. controls (1.2,0) and (1.67,1) .. (2,2)
+          .. controls (2.33,3) and (2.8,4) .. (4,4);
+  \node[coulCourbe,font=\footnotesize] at (4.4,3.2) {$\Cf$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[x=0.4cm,y=0.4cm]
+  \repere{-3}{-4}{4}{2}
+  \gradx{-2,-1,1,2,3} \grady{-3,-2,-1,1}
+  \draw[coulCourbe,line width=1.1pt]
+    (-2,-3) .. controls (-1.33,-1) and (-0.67,1) .. (0,1)
+            .. controls (0.67,1) and (1.33,-0.11) .. (2,-1)
+            .. controls (2.33,-1.44) and (2.67,-2.33) .. (3,-3);
+  \node[coulCourbe,font=\footnotesize] at (3.3,-1.2) {$\mathcal{C}_{g'}$};
+\end{tikzpicture}
+
+\medskip
+\begin{tikzpicture}[x=0.4cm,y=0.4cm]
+  \repere{-4}{-3}{4}{3}
+  \gradx{-3,-2,-1,1,2,3} \grady{-2,-1,1,2}
+  \draw[coulCourbe,line width=1.1pt]
+    (-3,-2) .. controls (-2.67,-1.17) and (-2.33,-0.44) .. (-2,0)
+            .. controls (-1.33,0.89) and (-0.67,2) .. (0,2)
+            .. controls (0.67,2) and (1.33,0.89) .. (2,0)
+            .. controls (2.33,-0.44) and (2.67,-1.17) .. (3,-2);
+  \node[coulCourbe,font=\footnotesize] at (1.6,2.6) {$\mathcal{C}_{h''}$};
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}
+  \item Sur quels intervalles $f$ semble-t-elle convexe ? concave ?
+  \item Sur quels intervalles $g$ est-elle convexe ? concave ? Justifier.
+  \item Sur quels intervalles $h$ est-elle convexe ? concave ? Justifier.
+\end{enumerate}
+
+\exo[Du tableau de signes à la courbe]
+Une fonction $f$, deux fois dérivable sur $\intff{-3}{5}$, a une dérivée seconde dont le
+signe est donné par le tableau suivant.
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+  \tkzTabInit[lgt=1.6,espcl=1.8]{$x$/0.8,$f''(x)$/0.8}{$-3$,$-1$,$3$,$5$}
+  \tkzTabLine{,+,z,-,z,+,}
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}
+  \item Déterminer la convexité de $f$ et les abscisses des points d'inflexion de sa
+        courbe.
+  \item Donner les variations de $f'$ sur $\intff{-3}{5}$.
+  \item Est-il possible que $f'(-3)=2$ et $f'(-1)=0$ ? que $f'(-1)=1$ et $f'(3)=-2$ ?
+  \item Sachant que $f(-1)=2$, $f(3)=-2$, $f'(-1)=1$ et $f'(3)=-2$, tracer dans un
+        repère une courbe pouvant représenter $f$.
+\end{enumerate}
+
+\exo[Étudier la convexité]
+Étudier la convexité de chaque fonction sur son ensemble de définition.
+\begin{enumerate}[label=\alph*)]
+  \item $f$ définie sur $\R$ par $f(x)=x^{3}-6x^{2}+2x-1$.
+  \item $g$ définie sur $\R$ par $g(x)=x^{4}-6x^{2}+1$.
+  \item $h$ définie sur $\R$ par $h(x)=\e^{-2x}+3x$.
+  \item $k$ définie sur $\R$ par $k(x)=(2-x)\e^{x}$.
+  \item $m$ définie sur $\intoo{0}{+\infty}$ par $m(x)=x+\dfrac{4}{x}$.
+\end{enumerate}
+
+\partiefiche{Point d'inflexion}
+
+\exo[Chercher les points d'inflexion]
+Pour chaque fonction, définie sur $\R$, déterminer les coordonnées des éventuels points
+d'inflexion de sa courbe.
+\begin{enumerate}[label=\alph*)]
+  \item $f(x)=x^{3}-3x^{2}+4$
+  \item $g(x)=-x^{3}+6x^{2}-9x+2$
+  \item $h(x)=x^{4}-4x^{3}$
+  \item $k(x)=x^{4}+2x^{2}$
+\end{enumerate}
+
+\exo[Des panneaux solaires dans une commune]
+Une commune aide ses habitants à installer des panneaux solaires. On note $t$ le nombre
+d'années écoulées depuis le lancement de l'aide, avec $t\in\intff{0}{10}$. Le nombre de
+foyers équipés, en dizaines, est alors modélisé par
+$N(t)=\dfrac{40}{1+\e^{4-t}}$.
+\begin{enumerate}
+  \item Montrer que, pour tout $t\in\intff{0}{10}$,
+        $N'(t)=\dfrac{40\e^{4-t}}{\left(1+\e^{4-t}\right)^{2}}$, et en déduire le sens
+        de variation de $N$.
+  \item On admet que, pour tout $t\in\intff{0}{10}$,
+        $N''(t)=\dfrac{40\e^{4-t}\left(\e^{4-t}-1\right)}{\left(1+\e^{4-t}\right)^{3}}$.
+        Étudier la convexité de $N$ sur $\intff{0}{10}$.
+  \item Montrer que la courbe de $N$ admet un point d'inflexion, dont on donnera les
+        coordonnées.
+  \item Interpréter ce résultat pour le nombre de foyers équipés.
+\end{enumerate}
+
+\exo[Deux points d'inflexion]
+Soit la fonction $f$ définie sur $\R$ par $f(x)=x^{2}\e^{-x}$.
+\begin{enumerate}
+  \item Montrer que, pour tout $x\in\R$, $f'(x)=\left(2x-x^{2}\right)\e^{-x}$, puis que
+        $f''(x)=\left(x^{2}-4x+2\right)\e^{-x}$.
+  \item Étudier la convexité de $f$ sur $\R$.
+  \item En déduire que la courbe de $f$ admet deux points d'inflexion, dont on donnera
+        les abscisses exactes.
+\end{enumerate}
+
+\partiefiche{Continuité}
+
+\exo[Le tarif d'un parking]
+Dans un parking, on paie $2$~€ par heure commencée : jusqu'à $1$~h, on paie $2$~€ ; de
+plus de $1$~h jusqu'à $2$~h, $4$~€, et ainsi de suite. On note $P(t)$ le prix payé, en
+euros, pour une durée de $t$ heures, avec $t\in\intof{0}{4}$.
+\begin{enumerate}
+  \item Donner $P(0{,}5)$, $P(1)$, $P(1{,}5)$ et $P(2)$.
+  \item Représenter la fonction $P$ dans un repère.
+  \item Déterminer $\lim\limits_{t\to 1^{-}}P(t)$ et $\lim\limits_{t\to 1^{+}}P(t)$.
+  \item La fonction $P$ est-elle continue en $1$ ? Justifier par une phrase complète.
+  \item Sur quels intervalles la fonction $P$ est-elle continue ?
+\end{enumerate}
+
+\exo[Choisir un paramètre]
+\begin{enumerate}
+  \item Soit $a$ un nombre réel et $f$ la fonction définie sur $\R$ par
+        $f(x)=x^{2}+1$ si $x<2$, et $f(x)=ax-3$ si $x\geq 2$. Déterminer $a$ pour que
+        $f$ soit continue en $2$.
+  \item Soit $b$ un nombre réel et $g$ la fonction définie sur $\R$ par
+        $g(x)=\e^{x}$ si $x\leq 0$, et $g(x)=x+b$ si $x>0$. Déterminer $b$ pour que $g$
+        soit continue sur $\R$.
+\end{enumerate}
+
+\exo[Lire la continuité sur des courbes]
+On donne les courbes $\Cf$, $\Cg$ et $\mathcal{C}_{h}$ de trois fonctions $f$, $g$ et $h$
+définies sur $\intff{-2}{3}$.
+\begin{center}
+\begin{tikzpicture}[x=0.32cm,y=0.32cm]
+  \repere{-2}{-1}{3}{4}
+  \gradx{-1,1,2} \grady{1,2,3}
+  \draw[coulCourbe,line width=1.1pt]
+    (-2,3) .. controls (-1.33,1.67) and (-0.67,1) .. (0,1)
+           .. controls (1,1) and (2,2) .. (3,4);
+  \node[coulCourbe,font=\footnotesize] at (-1.2,3.4) {$\Cf$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[x=0.32cm,y=0.32cm]
+  \repere{-2}{-1}{3}{4}
+  \gradx{-1,1,2} \grady{1,2,3}
+  \draw[coulCourbe,line width=1.1pt] (-2,0)--(1,3);
+  \draw[coulCourbe,line width=1.1pt] (1,1)--(3,2);
+  \path[coulCourbe] (1,1) node[croix]{};
+  \node[coulCourbe,font=\footnotesize] at (-1.2,1.6) {$\Cg$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[x=0.32cm,y=0.32cm]
+  \repere{-2}{-1}{3}{4}
+  \gradx{-1,1,2} \grady{1,2,3}
+  \draw[coulCourbe,line width=1.1pt] (-2,4)--(1,1)--(3,3);
+  \node[coulCourbe,font=\footnotesize] at (2.4,3.9) {$\mathcal{C}_{h}$};
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}
+  \item Pour chaque fonction, dire si elle semble continue sur $\intff{-2}{3}$, en
+        justifiant par une phrase complète.
+  \item Lire $g(1)$, puis $\lim\limits_{x\to 1^{-}}g(x)$ et $\lim\limits_{x\to 1^{+}}g(x)$.
+  \item Sur quels intervalles la fonction $g$ est-elle continue ?
+\end{enumerate}
+
+\partiefiche{Théorème des valeurs intermédiaires}
+
+\exo[Compter les solutions sur un tableau]
+Une fonction $f$, continue sur $\intff{-3}{5}$, a le tableau de variations suivant.
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+  \tkzTabInit[lgt=1.4,espcl=1.8]{$x$/0.8,$f(x)$/1.6}{$-3$,$1$,$3$,$5$}
+  \tkzTabVar{-/$2$,+/$6$,-/$-2$,+/$4$}
+\end{tikzpicture}
+\end{center}
+Déterminer, en justifiant, le nombre de solutions de chaque équation sur
+$\intff{-3}{5}$.
+\begin{enumerate}[label=\alph*)]
+  \item $f(x)=0$
+  \item $f(x)=5$
+  \item $f(x)=3$
+  \item $f(x)=-3$
+\end{enumerate}
+
+\exo[Une solution unique sur $\R$]
+Soit la fonction $f$ définie sur $\R$ par $f(x)=x^{3}+x-3$.
+\begin{enumerate}
+  \item Étudier les variations de $f$ et ses limites en $-\infty$ et en $+\infty$.
+  \item Montrer que l'équation $f(x)=0$ admet une unique solution $\alpha$ sur $\R$.
+  \item Donner un encadrement de $\alpha$ d'amplitude $10^{-2}$.
+  \item En déduire le signe de $f(x)$ selon les valeurs de $x$.
+\end{enumerate}
+
+\exo[Avec une exponentielle]
+Soit la fonction $f$ définie sur $\R$ par $f(x)=\e^{x}+x-2$.
+\begin{enumerate}
+  \item Déterminer les limites de $f$ en $-\infty$ et en $+\infty$.
+  \item Étudier le sens de variation de $f$ sur $\R$.
+  \item Montrer que l'équation $f(x)=0$ admet une unique solution $\alpha$, et que
+        $0<\alpha<1$.
+  \item Donner un encadrement de $\alpha$ d'amplitude $10^{-2}$, puis le signe de $f(x)$
+        selon les valeurs de $x$.
+\end{enumerate}
+
+\partiefiche{Méthode de dichotomie}
+
+\exo[Dichotomie avec une boucle « pour »]
+On cherche la solution de l'équation $\e^{x}=3$.
+\begin{enumerate}
+  \item Justifier que cette équation admet une unique solution $\alpha$ dans
+        $\intff{1}{2}$.
+  \item On considère le programme suivant.
+\begin{python}
+from math import exp
+
+def dichotomie(n):
+    a = 1
+    b = 2
+    for i in range(n):
+        m = (a + b) / 2
+        if exp(m) > 3:
+            b = m
+        else:
+            a = m
+    return a, b
+\end{python}
+        Faire tourner l'appel \texttt{dichotomie(4)} à la main, en notant à chaque
+        passage les valeurs de $m$, $a$ et $b$.
+  \item Que renvoie \texttt{dichotomie(4)} ? Interpréter.
+  \item Combien de passages faut-il pour un encadrement de $\alpha$ d'amplitude au plus
+        $10^{-3}$ ?
+\end{enumerate}
+
+\exo[Compléter un programme]
+Soit la fonction $f$ définie sur $\R$ par $f(x)=x^{3}+x-3$ ; on admet que l'équation
+$f(x)=0$ a une unique solution $\alpha$ dans $\intff{1}{2}$.
+\begin{enumerate}
+  \item Compléter le programme pour que \texttt{dichotomie(a, b, e)} renvoie un
+        encadrement de $\alpha$ d'amplitude au plus \texttt{e}.
+\begin{python}
+def f(x):
+    return x**3 + x - 3
+
+def dichotomie(a, b, e):
+    while .......... :
+        m = (a + b) / 2
+        if f(a) * f(m) <= 0:
+            b = ..........
+        else:
+            a = ..........
+    return a, b
+\end{python}
+  \item Que renvoie \texttt{dichotomie(1, 2, 0.1)} ? Détailler les étapes.
+\end{enumerate}
+
+\exo[Balayage ou dichotomie ?]
+Soit la fonction $g$ définie sur $\R$ par $g(x)=x^{3}+3x-1$.
+\begin{enumerate}
+  \item Montrer que l'équation $g(x)=0$ admet une unique solution $\alpha$ dans
+        $\intff{0}{1}$.
+  \item Par balayage au pas de $0{,}1$ (tableau de valeurs de la calculatrice), donner un
+        encadrement de $\alpha$ d'amplitude $0{,}1$.
+  \item Un balayage au pas de $0{,}01$ sur $\intff{0}{1}$ demande jusqu'à $100$ calculs
+        d'images. Combien de passages de la dichotomie, en partant de $\intff{0}{1}$,
+        suffisent pour une amplitude au plus $0{,}01$ ?
+\end{enumerate}
+
+\partiefiche{Problèmes concrets}
+
+\exo[Le vol d'une montgolfière]
+Une montgolfière décolle d'un village de montagne à 10~h~50. On note $t$ le temps écoulé
+depuis le décollage, en heures, avec $t\in\intff{0}{5}$. L'altitude de la montgolfière,
+en centaines de mètres, est alors $f(t)=\dfrac{8t+6}{t^{2}+1}$.
+\begin{enumerate}
+  \item À quelle altitude se trouve le village ?
+  \item Montrer que $f'(t)=\dfrac{-4(2t-1)(t+2)}{(t^{2}+1)^{2}}$.
+  \item Étudier le signe de $f'(t)$ sur $\intff{0}{5}$, puis dresser le tableau de
+        variations de $f$.
+  \item À quelle heure la montgolfière commence-t-elle à perdre de l'altitude ? Quelle
+        est alors son altitude ?
+  \item À quelle heure revient-elle à l'altitude du village ?
+\end{enumerate}
+
+\exo[Des bactéries et un antibiotique]
+Un antibiotique est ajouté à un milieu de culture. On note $t$ le temps écoulé depuis
+l'ajout, en heures, avec $t\in\intff{0}{8}$. Le nombre de bactéries, en milliers, est
+alors $N(t)=t^{3}-12t^{2}+36t+10$. La
+vitesse de croissance de la population, en milliers de bactéries par heure, est
+$N'(t)$.
+\begin{enumerate}
+  \item Calculer $N(0)$ et interpréter le résultat.
+  \item Montrer que $N'(t)=3(t-2)(t-6)$.
+  \item Dresser le tableau de variations de $N$ sur $\intff{0}{8}$.
+  \item Calculer $N'(0)$ et $N'(4)$, puis interpréter ces deux nombres.
+  \item Montrer que $N(t)-10=t(t-6)^{2}$. Le nombre de bactéries peut-il descendre
+        sous sa valeur de départ ?
+\end{enumerate}
+
+\exo[Le coût moyen d'un artisan]
+Un artisan fabrique $x$ lampes par mois, avec $x\in\intff{5}{50}$. Le coût moyen d'une
+lampe, en euros, est alors $M(x)=x+\dfrac{400}{x}$.
+\begin{enumerate}
+  \item Calculer $M(10)$ et interpréter le résultat.
+  \item Montrer que $M'(x)=\dfrac{(x-20)(x+20)}{x^{2}}$.
+  \item Dresser le tableau de variations de $M$. Combien de lampes faut-il fabriquer
+        pour que le coût moyen soit le plus bas ? Quel est-il ?
+  \item Vrai ou faux ? Justifier. \og Le coût moyen est d'au plus $50$~\euro{} dès
+        que l'artisan fabrique entre $10$ et $40$ lampes. \fg
+  \item Vrai ou faux ? Justifier. \og La tangente à la courbe de $M$ au point
+        d'abscisse $10$ est parallèle à la droite d'équation $y=-2x+1$. \fg
+\end{enumerate}
+
+\partiefichesansnum{Problème}
+
+\exo[Le coût d'un jus de pomme]
+Une coopérative fruitière produit du jus de pomme. On note $x$ la quantité produite en
+une semaine, en milliers de litres, avec $x\in\intff{0}{8}$. Le coût de production, en
+centaines d'euros, est alors $C(x)=x^{3}-6x^{2}+15x+10$. Le coût marginal est $C'(x)$.
+\begin{enumerate}
+  \item Calculer $C(0)$ et interpréter le résultat.
+  \item Calculer $C'(x)$, montrer que $C'(x)>0$ pour tout $x\in\intff{0}{8}$, puis en
+        déduire le sens de variation de $C$.
+  \item Étudier la convexité de $C$ sur $\intff{0}{8}$, puis montrer que sa courbe admet
+        un point d'inflexion, dont on donnera les coordonnées.
+  \item Pour quelle production le coût marginal est-il le plus faible ? Que vaut-il ?
+  \item La coopérative dispose de $10\,000$~\euro{} par semaine. Montrer que l'équation
+        $C(x)=100$ admet une unique solution dans $\intff{0}{8}$, vérifier que c'est $6$,
+        puis interpréter.
+\end{enumerate}
+
+\end{multicols}
+
+\end{document}

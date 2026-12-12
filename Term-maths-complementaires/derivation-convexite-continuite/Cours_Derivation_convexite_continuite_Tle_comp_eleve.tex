@@ -1,0 +1,1186 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\def\lyceeversion{1.0}
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\ifeleve
+\elevefalse
+\elevetrue
+
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\newcommand{\res}[1]{#1}
+\geometry{top=2cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage{tkz-tab}
+
+\newcounter{partiecours}
+\renewcommand{\thepartiecours}{\Roman{partiecours}}
+\newcommand{\partiecours}[1]{%
+  \refstepcounter{partiecours}%
+  \Needspace*{8\baselineskip}%
+  \bigskip
+  \noindent\begin{tcolorbox}[enhanced,colback=coulPart,colframe=coulPart,
+      boxrule=0pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+      before skip=6pt,after skip=10pt]
+    \color{white}\bfseries\large \thepartiecours{} --- #1%
+    \signet[partie-\arabic{partiecours}]{1}{\thepartiecours{} --- #1}
+  \end{tcolorbox}%
+  \addcontentsline{toc}{section}{\thepartiecours{} --- #1}%
+}
+
+\newtcolorbox{boitecours}[3][]{%
+  enhanced,breakable,
+  colback=white,colframe=#2,coltitle=white,
+  fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=#2,arc=2pt,boxrule=0pt},
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  title={#3},#1}
+
+\newcounter{methode}
+\newenvironment{definitionbox}[1][Définition]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulDef}{#1}}{\end{boitecours}}
+\newenvironment{proprietebox}[1][Propriété]%
+  {\begin{boitecours}[phantom={\signet{2}{#1}}]{coulProp}{#1}}{\end{boitecours}}
+\newenvironment{methodebox}[1][Méthode]{\stepcounter{methode}%
+  \begin{boitecours}[phantom={\signet[methode-\arabic{methode}]{2}{#1}}]{coulMeth}{#1}}%
+  {\end{boitecours}}
+
+\newcommand{\etape}[1]{\par\smallskip\textbf{\color{coulMeth}#1}\par\nobreak\smallskip}
+\newcommand{\enonce}[1]{\emph{#1}\par\smallskip}
+\newcommand{\reponse}[1]{\par\smallskip
+  {\footnotesize\itshape\color{black!55}Réponses : #1}}
+\newcommand{\demo}[1]{\textbf{\color{coulMeth}Démonstration.} #1}
+\newcommand{\afaire}[1]{%
+  \par\smallskip
+  \noindent{\small\color{coulExo}$\blacktriangleright$\ \textbf{À faire :}
+    fiche d'exercices du chapitre, #1.}\par\smallskip}
+
+\newenvironment{calculs}{\setlength{\jot}{5pt}\@fleqntrue\@mathmargin\retraitcalculs
+  \setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}%
+  \setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}%
+  \csname alignat*\endcsname{2}}%
+  {\csname endalignat*\endcsname}
+\newcommand{\rem}[1]{\text{\small\itshape\color{black!60}#1}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.57\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.40\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\calc}[1]{\par\smallskip\textbf{\color{coulExo}#1}\par\nobreak}
+
+\newtcolorbox{remarquebox}[1][Remarque]{%
+  enhanced,breakable,colback=white,colframe=coulRem,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulRem}#1}\par\smallskip}}
+
+\newtcolorbox{demobox}[1][Démonstration]{%
+  enhanced,breakable,colback=white,colframe=coulProp,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulProp}#1}\par\smallskip}}
+
+\newtcolorbox{exemplebox}[1][Exemple]{%
+  enhanced,breakable,colback=white,colframe=coulEx,
+  boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\color{coulEx}#1}\par\smallskip}}
+
+\pgfplotsset{
+  repere/.style={
+    axis lines=middle,
+    axis line style={-{Stealth[length=2.4mm]},thick},
+    every axis x label/.style={at={(ticklabel* cs:1.0)},anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1.0)},anchor=south},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    major grid style={grille},
+    minor tick num=0,
+    tick align=inside,
+    clip mode=individual,
+  },
+}
+\tikzset{
+  courbe/.style={coulCourbe,line width=1.1pt,smooth},
+  courbeB/.style={coulCourbeB,line width=1.1pt,smooth},
+  courbeC/.style={coulCourbeC,line width=1.1pt,smooth},
+}
+
+\newlist{etapes}{enumerate}{1}
+\setlist[etapes]{label=\textbf{\arabic*.},leftmargin=*,itemsep=1pt,topsep=2pt}
+
+\newlist{expressions}{enumerate}{1}
+\setlist[expressions]{label={\Alph*\ $=$},leftmargin=*,itemsep=3pt,topsep=3pt}
+
+\newcounter{exo}
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\newtcolorbox{exercice}[1][]{%
+  enhanced,breakable,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt},
+  phantom={\signet{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+  \RequirePackage{comment}
+  \excludecomment{correction}
+  \renewcommand{\reponse}[1]{}
+  \newcommand{\autableau}{\hfill{\footnotesize\mdseries\itshape\color{black!45}(au tableau)}}
+  \newcommand{\etapeexemples}{%
+    \par\smallskip\textbf{\color{coulMeth}Exemples}\autableau\par\nobreak\smallskip}
+  \newcommand{\etapetableau}[1]{%
+    \par\smallskip\textbf{\color{coulMeth}#1}\autableau\par\nobreak\smallskip}
+  \newtcolorbox{exempletableau}[1][Exemple]{%
+    enhanced,breakable,colback=white,colframe=coulEx,
+    boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,
+    left=8pt,right=6pt,top=4pt,bottom=4pt,
+    before skip=5pt,after skip=5pt,
+    before upper={\textbf{\color{coulEx}#1}\autableau\par\smallskip}}
+
+\RequirePackage{comment}
+\excludecomment{correctionavj}
+
+\newcommand{\coursEntete}{}
+\newcommand{\coursNiveau}{}
+\newcommand{\coursTitre}{}
+\newcommand{\coursSurTitre}{}
+\newcommand{\coursSousTitre}{}
+
+\newcommand{\enteteCours}[1]{\renewcommand{\coursEntete}{#1}}
+\newcommand{\chapitrecours}[2]{\enteteCours{Chapitre #1 --- #2}}
+\newcommand{\niveaucours}[1]{\renewcommand{\coursNiveau}{#1}}
+\newcommand{\titrecours}[3][]{%
+  \renewcommand{\coursTitre}{#2}%
+  \renewcommand{\coursSurTitre}{#1}%
+  \renewcommand{\coursSousTitre}{#3}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{coulPart}\textbf{\coursEntete}}
+\fancyhead[R]{\footnotesize\color{coulPart}\textbf{\coursNiveau}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}
+
+\setlength{\parskip}{2pt}
+
+\newcommand{\lycee@mentioneleve}{\\[2pt]{\small\itshape Version élève}}
+\AtBeginDocument{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.72\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.6pt,arc=3pt,halign=center,top=10pt,bottom=10pt]
+      \hyphenpenalty=10000\exhyphenpenalty=10000
+      \ifx\coursSurTitre\empty
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[4pt]
+      \else
+        {\Huge\bfseries\color{coulPart} \coursTitre}\\[3pt]
+        {\Large\bfseries\color{coulPart} \coursSurTitre}\\[5pt]
+      \fi
+      {\normalsize \coursSousTitre}%
+      \lycee@mentioneleve
+    \end{tcolorbox}
+  \end{center}%
+}
+
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+
+\usetikzlibrary{decorations.text}
+\definecolor{lycee@metal}{HTML}{1F4E79}
+\definecolor{lycee@manche}{HTML}{8A5A2B}
+\definecolor{lycee@etincelle}{HTML}{F28C28}
+\newcommand{\lycee@pluriel}[2]{#1 #2\ifnum#1>1 s\fi}
+\newcommand{\lycee@sceau}{%
+  \edef\lycee@bas{\lycee@pluriel{\lyceerelectures}{relecture} et
+    \lycee@pluriel{\lyceerodages}{rodage}}%
+  \begin{tikzpicture}[line join=round]
+    \fill[coulPart!10,draw=coulPart,line width=.8pt] (0:2.2)
+      \foreach \i in {1,...,71}{ -- (\i*5:{isodd(\i)?2.1:2.2}) } -- cycle;
+    \draw[coulPart,line width=1.2pt] (0,0) circle (1.93);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.85);
+    \draw[coulPart,line width=.4pt] (0,0) circle (1.2);
+    \path[decorate,decoration={text along path,text align=center,
+        text={|\fontsize{9.5}{11}\selectfont\bfseries\color{coulPart}|TEST{\'E} AVEC MES {\'E}L{\`E}VES}}]
+      (180:1.45) arc (180:0:1.45);
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8.5}{10}\noexpand\selectfont\noexpand\color{coulPart}|\lycee@bas}}]
+      (195:1.68) arc (195:345:1.68);
+    \begin{scope}[x=.25mm,y=-.25mm]
+      \begin{scope}[shift={(-32,-40)}]%
+        \fill[lycee@metal] (23,31) rectangle (41,49);
+        \draw[lycee@etincelle,line width=.5pt,line cap=round]
+          (20,30)--(15,27) (19,34)--(14,35) (44,30)--(49,27) (45,34)--(50,35);
+        \fill[lycee@manche,rounded corners=.3mm] (38,24.6) rectangle (60,27.6);
+        \fill[lycee@metal,rounded corners=.4mm] (25,20) rectangle (39,31);
+        \fill[lycee@etincelle,rounded corners=.2mm] (25,20) rectangle (28,31);
+      \end{scope}
+    \end{scope}
+    \ifdefined\lyceesceauplusieurs\def\lycee@annee{Ann{\'e}es~:}\else
+      \def\lycee@annee{Ann{\'e}e}\fi
+    \path[decorate,decoration={text along path,text align=center,
+        text/.expanded={|\noexpand\fontsize{8}{10}\noexpand\selectfont\noexpand\color{coulPart}|%
+          \unexpanded\expandafter{\lycee@annee} \unexpanded\expandafter{\lyceesceauannees}}}]
+      (95:1.08) arc (95:445:1.08);
+  \end{tikzpicture}}
+\AtEndDocument{\ifdefined\lyceesceauannees
+  \par\besoinplace{5cm}\vspace{1.5em}%
+  \begin{center}\lycee@sceau\end{center}\fi}
+\makeatother
+
+\chapitrecours{4}{Dérivation, convexité, continuité}
+\niveaucours{Terminale maths complémentaires}
+\titrecours{DÉRIVATION, CONVEXITÉ, CONTINUITÉ}{Cours --- Terminale maths complémentaires}
+
+\begin{document}
+
+\newcommand{\e}{\mathrm{e}}
+
+\newtcblisting{python}{%
+  listing only,enhanced,breakable,
+  colback=black!3,colframe=black!35,boxrule=0.5pt,arc=1pt,
+  left=6pt,right=6pt,top=2pt,bottom=2pt,
+  listing options={language=Python,basicstyle=\ttfamily\small,
+    keywordstyle=\color{coulMeth}\bfseries,columns=fullflexible,
+    keepspaces=true,showstringspaces=false,aboveskip=0pt,belowskip=0pt}}
+
+\begin{remarquebox}[Durée du chapitre]
+À titre indicatif, ce chapitre est prévu pour un volume de $10$~h d'enseignement
+(environ trois semaines et demie à $3$~h). Une partie importante des exercices est à
+faire en autonomie.
+\end{remarquebox}
+
+\partiecours{Rappels sur la dérivation}
+
+En première, on a appris à dériver les fonctions usuelles et leurs sommes, produits et
+quotients, puis à s'en servir pour les tangentes et les variations. Ces outils servent
+dans tout le chapitre : on les rassemble ici.
+
+\begin{proprietebox}[Propriété 1 --- Dérivées des fonctions usuelles et opérations]
+\begin{minipage}[t]{0.52\linewidth}\centering
+\renewcommand{\arraystretch}{2.4}\setlength{\tabcolsep}{8pt}
+\begin{tabular}[t]{|c|c|c|}
+\hline
+$f(x)$ & $f'(x)$ & dérivable sur\\ \hline
+$k$ (constante) & $0$ & $\R$\\ \hline
+$x^{n}$ ($n\in\Ns$) & $nx^{n-1}$ & $\R$\\ \hline
+$\dfrac{1}{x}$ & $-\dfrac{1}{x^{2}}$ & $\intoo{-\infty}{0}$, $\intoo{0}{+\infty}$\\ \hline
+$\sqrt{x}$ & $\dfrac{1}{2\sqrt{x}}$ & $\intoo{0}{+\infty}$\\ \hline
+$\e^{x}$ & $\e^{x}$ & $\R$\\ \hline
+$\e^{ax+b}$ & $a\e^{ax+b}$ & $\R$\\ \hline
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\linewidth}\centering
+\renewcommand{\arraystretch}{2.4}\setlength{\tabcolsep}{12pt}
+\begin{tabular}[t]{|c|c|}
+\hline
+fonction & dérivée\\ \hline
+$u+v$ & $u'+v'$\\ \hline
+$ku$ ($k\in\R$) & $ku'$\\ \hline
+$uv$ & $u'v+uv'$\\ \hline
+$\dfrac{1}{v}$ & $-\dfrac{v'}{v^{2}}$\\ \hline
+$\dfrac{u}{v}$ & $\dfrac{u'v-uv'}{v^{2}}$\\ \hline
+\end{tabular}
+\end{minipage}
+
+\smallskip
+Dans le second tableau, $u$ et $v$ sont dérivables sur un intervalle $I$, et $v$ ne
+s'annule pas sur $I$ pour $\frac{1}{v}$ et $\frac{u}{v}$.
+\end{proprietebox}
+
+\begin{proprietebox}[Propriété 2 --- Tangente et sens de variation]
+Soit $f$ une fonction dérivable sur un intervalle $I$ et $a\in I$.
+\begin{itemize}
+  \item La tangente $(T_{a})$ à $\Cf$ au point d'abscisse $a$ a pour équation
+        $y=f'(a)(x-a)+f(a)$.
+  \item Si $f'(x)>0$ pour tout $x\in I$, sauf peut-être en des valeurs isolées où
+        $f'(x)=0$, alors $f$ est strictement croissante sur $I$ ; si $f'(x)<0$ dans les
+        mêmes conditions, $f$ est strictement décroissante sur $I$.
+\end{itemize}
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 1 --- Calculer une dérivée]
+\etapeexemples
+Calculer la dérivée de chaque fonction, et l'écrire sous forme factorisée.
+\begin{questions}[label=\alph*)]
+  \item La fonction $f$ définie sur $\R$ par $f(x)=(2x-3)\e^{x}$.
+  \item La fonction $g$ définie sur $\intoo{2}{+\infty}$ par $g(x)=\dfrac{3x+1}{x-2}$.
+  \item La fonction $h$ définie sur $\R$ par $h(x)=x^{2}\e^{-x}$.
+  \item La fonction $k$ définie sur $\intfo{0}{+\infty}$ par $k(x)=(x-3)\sqrt{x}$, sur
+        $\intoo{0}{+\infty}$.
+\end{questions}
+
+\etape{À vous de jouer}
+Calculer la dérivée de chaque fonction, et l'écrire sous forme factorisée.
+\begin{questions}[label=\alph*)]
+  \item La fonction $f$ définie sur $\R$ par $f(x)=(3x+2)\e^{x}$.
+  \item La fonction $g$ définie sur $\intoo{-1}{+\infty}$ par $g(x)=\dfrac{2x-5}{x+1}$.
+  \item La fonction $h$ définie sur $\R$ par $h(x)=x^{2}\e^{-2x}$.
+  \item La fonction $k$ définie sur $\intfo{0}{+\infty}$ par $k(x)=(x-6)\sqrt{x}$, sur
+        $\intoo{0}{+\infty}$.
+\end{questions}
+
+\end{methodebox}
+
+\begin{remarquebox}[Réflexe : la dérivée sous forme factorisée]
+On dérive presque toujours pour étudier le signe de $f'(x)$ (variations), puis celui de
+$f''(x)$ (convexité). Ce signe se lit facteur par facteur : on donne donc chaque
+dérivée \textbf{sous forme factorisée}.
+\begin{itemize}
+  \item On factorise par l'exponentielle : $\e^{u(x)}>0$, le signe est celui de l'autre
+        facteur.
+  \item On ne développe pas le dénominateur $v^{2}$ d'un quotient : c'est un carré,
+        positif.
+  \item On met en facteur ce qui peut l'être (nombre, $x$, identité remarquable).
+\end{itemize}
+Ainsi, dans l'exemple c), $h'(x)=x(2-x)\e^{-x}$ : comme $\e^{-x}>0$, $h'(x)$ a le signe
+de $x(2-x)$, qui s'annule en $0$ et en $2$.
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 2 --- Déterminer une équation d'une tangente]
+\etapeexemples
+\begin{questions}[label=\alph*)]
+  \item Soit la fonction $f$ définie sur $\R$ par $f(x)=(2x-3)\e^{x}$ ; on a
+        $f'(x)=(2x-1)\e^{x}$. Déterminer une équation de la tangente $(T_{0})$ à
+        $\Cf$ au point d'abscisse $0$.
+  \item Soit la fonction $g$ définie sur $\intoo{2}{+\infty}$ par
+        $g(x)=\dfrac{3x+1}{x-2}$ ; on a $g'(x)=\dfrac{-7}{(x-2)^{2}}$. Déterminer une
+        équation de la tangente $(T_{3})$ à $\Cg$ au point d'abscisse $3$.
+\end{questions}
+
+\etape{À vous de jouer}
+\begin{questions}[label=\alph*)]
+  \item Soit la fonction $f$ définie sur $\R$ par $f(x)=(3x+2)\e^{x}$ ; on a
+        $f'(x)=(3x+5)\e^{x}$. Déterminer une équation de la tangente $(T_{0})$ à
+        $\Cf$ au point d'abscisse $0$.
+  \item Soit la fonction $g$ définie sur $\intoo{-1}{+\infty}$ par
+        $g(x)=\dfrac{2x-5}{x+1}$ ; on a $g'(x)=\dfrac{7}{(x+1)^{2}}$. Déterminer une
+        équation de la tangente $(T_{1})$ à $\Cg$ au point d'abscisse $1$.
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 1 à 3}
+
+\besoinplace{12cm}
+\partiecours{Dérivées de $f(ax+b)$, de $u^{2}$ et de $\e^{u}$}
+
+En première, on a dérivé $\e^{ax+b}$ : on garde l'exponentielle et on multiplie par
+$a$. La même idée vaut pour toute fonction de la forme $f(ax+b)$, et pour $u^{2}$ et
+$\e^{u}$, où $u$ est une fonction : on dérive « l'extérieur » en gardant l'intérieur,
+puis on multiplie par la dérivée de l'intérieur.
+
+\begin{proprietebox}[Propriété 3 --- Dérivées de $f(ax+b)$, de $u^{2}$ et de $\e^{u}$ (admis)]
+Soit $a$ et $b$ deux nombres réels, et $u$ une fonction dérivable sur un intervalle $I$.
+\begin{center}
+\renewcommand{\arraystretch}{2.4}\setlength{\tabcolsep}{12pt}
+\begin{tabular}{|c|c|c|}
+\hline
+fonction & dérivée & exemple\\ \hline
+$x\mapsto f(ax+b)$ & $x\mapsto a\,f'(ax+b)$ & $\left(\sqrt{3x+1}\right)'=\dfrac{3}{2\sqrt{3x+1}}$\\ \hline
+$u^{2}$ & $2u'u$ & $\left(\left(x^{2}+1\right)^{2}\right)'=2\times 2x\times\left(x^{2}+1\right)$\\ \hline
+$\e^{u}$ & $u'\e^{u}$ & $\left(\e^{x^{2}}\right)'=2x\,\e^{x^{2}}$\\ \hline
+\end{tabular}
+\end{center}
+Pour $f(ax+b)$, il faut que $ax+b$ reste là où $f$ est dérivable : pour la racine carrée,
+$ax+b>0$.
+\end{proprietebox}
+
+\begin{remarquebox}[Démonstration pour $u^{2}$]
+\begin{calculs}
+(u^{2})' &= (u\times u)' &\qquad& \rem{$u^{2}$ est un produit}\\
+(u^{2})' &= u'u+uu' &\qquad& \rem{$u'v+uv'$, avec $v=u$}\\
+(u^{2})' &= 2u'u &&
+\end{calculs}
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 3 --- Dériver $f(ax+b)$, $u^{2}$ et $\e^{u}$]
+\etapeexemples
+Calculer la dérivée de chaque fonction, sous forme factorisée, $g$ sur
+$\intoo{-\frac{1}{3}}{+\infty}$, les autres sur $\R$.
+\begin{questions}[label=\alph*)]
+  \item $f(x)=(2x+5)^{2}$
+  \item $g(x)=\sqrt{3x+1}$
+  \item $h(x)=\left(x^{2}+1\right)^{2}$
+  \item $k(x)=\e^{x^{2}-2x}$
+  \item $m(x)=x\,\e^{-2x}$
+\end{questions}
+
+\etape{À vous de jouer}
+Calculer la dérivée de chaque fonction, sous forme factorisée, $g$ sur
+$\intoo{-\frac{4}{5}}{+\infty}$, les autres sur $\R$.
+\begin{center}
+$f(x)=(3x-2)^{2}$ \qquad $g(x)=\sqrt{5x+4}$ \qquad $h(x)=\left(x^{2}-2\right)^{2}$\\[4pt]
+$k(x)=\e^{x^{2}+4x}$ \qquad $m(x)=x\,\e^{-3x}$
+\end{center}
+
+\end{methodebox}
+
+\afaire{exercices 4 à 6}
+
+\partiecours{Dérivée seconde}
+
+La dérivée $f'$ est elle-même une fonction : on peut, à son tour, la dériver. Son
+signe dira comment varie $f'$, c'est-à-dire comment « tourne » la courbe de $f$
+(partie~IV).
+
+\begin{definitionbox}[Définition 1 --- Dérivée seconde]
+Soit $f$ une fonction dérivable sur un intervalle $I$, dont la dérivée $f'$ est
+dérivable sur $I$. On dit que $f$ est \textbf{deux fois dérivable} sur $I$ ; la dérivée
+de $f'$ s'appelle la \textbf{dérivée seconde} de $f$, notée $f''$ :
+\begin{center}
+$f''(x)=\left(f'\right)'(x)$ pour tout $x\in I$.
+\end{center}
+\end{definitionbox}
+
+\begin{methodebox}[Méthode 4 --- Calculer une dérivée seconde]
+\etapeexemples
+Calculer $f''(x)$ et $g''(x)$ pour tout $x\in\R$.
+\begin{questions}[label=\alph*)]
+  \item La fonction $f$ définie sur $\R$ par $f(x)=2x^{3}-9x^{2}+4$.
+  \item La fonction $g$ définie sur $\R$ par $g(x)=(x+2)\e^{-x}$.
+\end{questions}
+
+\etape{À vous de jouer}
+Calculer $f''(x)$ et $g''(x)$ pour tout $x\in\R$.
+\begin{questions}[label=\alph*)]
+  \item La fonction $f$ définie sur $\R$ par $f(x)=x^{3}+3x^{2}-2x+1$.
+  \item La fonction $g$ définie sur $\R$ par $g(x)=(x-1)\e^{-x}$.
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 7 à 9}
+
+\partiecours{Fonctions convexes, fonctions concaves}
+
+Une \textbf{corde} d'une courbe est un segment qui relie deux de ses points. Certaines
+courbes sont « tournées vers le haut », comme un bol : chaque corde passe au-dessus de
+la courbe. D'autres sont « tournées vers le bas », comme une voûte.
+
+\begin{definitionbox}[Définition 2 --- Fonction convexe, fonction concave]
+\begin{minipage}[c]{0.55\linewidth}\raggedright
+Soit $f$ une fonction définie sur un intervalle $I$.
+\begin{itemize}
+  \item $f$ est \textbf{convexe} sur $I$ si, pour tous points $A$ et $B$ de $\Cf$
+        d'abscisses dans $I$, la courbe est située \textbf{en dessous} de la corde
+        $[AB]$ entre $A$ et $B$.
+  \item $f$ est \textbf{concave} sur $I$ si, pour tous points $A$ et $B$ de $\Cf$
+        d'abscisses dans $I$, la courbe est située \textbf{au-dessus} de la corde
+        $[AB]$ entre $A$ et $B$.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.42\linewidth}\centering
+\begin{tikzpicture}[x=0.42cm,y=0.42cm]
+  \draw[-{Stealth[length=1.6mm]}] (0,0)--(6.3,0);
+  \draw[-{Stealth[length=1.6mm]}] (0,0)--(0,4.3);
+  \draw[coulCourbe,line width=1.1pt,domain=0.3:5.8,samples=60] plot (\x,{0.25*(\x-3)*(\x-3)+0.5});
+  \draw[coulCourbeB,line width=0.9pt] (1,1.5)--(5.5,2.0625);
+  \path[coulCourbeB] (1,1.5) node[croix]{} node[above left,font=\footnotesize]{$A$}
+    (5.5,2.0625) node[croix]{} node[below right,font=\footnotesize]{$B$};
+  \node[font=\footnotesize] at (3,-0.7) {convexe};
+\end{tikzpicture}\hspace{0.4cm}%
+\begin{tikzpicture}[x=0.42cm,y=0.42cm]
+  \draw[-{Stealth[length=1.6mm]}] (0,0)--(6.3,0);
+  \draw[-{Stealth[length=1.6mm]}] (0,0)--(0,4.3);
+  \draw[coulCourbe,line width=1.1pt,domain=0.3:5.8,samples=60] plot (\x,{-0.25*(\x-3)*(\x-3)+3.5});
+  \draw[coulCourbeB,line width=0.9pt] (1,2.5)--(5.5,1.9375);
+  \path[coulCourbeB] (1,2.5) node[croix]{} node[below left,font=\footnotesize]{$A$}
+    (5.5,1.9375) node[croix]{} node[below left,font=\footnotesize]{$B$};
+  \node[font=\footnotesize] at (3,-0.7) {concave};
+\end{tikzpicture}
+\end{minipage}
+\end{definitionbox}
+
+\begin{proprietebox}[Théorème 1 --- Convexité d'une fonction deux fois dérivable (admis)]
+Soit $f$ une fonction deux fois dérivable sur un intervalle $I$. Les quatre affirmations
+suivantes sont équivalentes :
+\begin{center}
+$f$ est convexe sur $I$ \quad$\iff$\quad $\Cf$ est au-dessus de toutes ses tangentes sur
+$I$\\[3pt]
+$\iff$\quad $f'$ est croissante sur $I$ \quad$\iff$\quad $f''(x)\geq 0$ pour tout
+$x\in I$.
+\end{center}
+De même : $f$ concave sur $I$ $\iff$ $\Cf$ en dessous de ses tangentes $\iff$ $f'$
+décroissante sur $I$ $\iff$ $f''(x)\leq 0$ pour tout $x\in I$.
+
+\smallskip
+Fonctions de référence : $x\mapsto x^{2}$ et $x\mapsto\e^{x}$ sont convexes sur $\R$ ;
+$x\mapsto x^{3}$ est concave sur $\intof{-\infty}{0}$ et convexe sur
+$\intfo{0}{+\infty}$ ; $x\mapsto\frac{1}{x}$ est concave sur $\intoo{-\infty}{0}$ et
+convexe sur $\intoo{0}{+\infty}$ ; $x\mapsto\sqrt{x}$ est concave sur
+$\intfo{0}{+\infty}$.
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 5 --- Lire la convexité sur un graphique]
+\etapeexemples
+\begin{minipage}[c]{0.48\linewidth}\centering
+\begin{tikzpicture}[x=0.5cm,y=0.5cm]
+  \repere{-3}{-1}{3}{4}
+  \gradx{-2,-1,1,2} \grady{1,2,3}
+  \draw[coulCourbe,line width=1.1pt]
+    (-2,1) .. controls (-1.67,2) and (-1.33,3) .. (-1,3)
+           .. controls (-0.67,3) and (-0.33,2.33) .. (0,2)
+           .. controls (0.33,1.67) and (0.67,1) .. (1,1)
+           .. controls (1.33,1) and (1.67,2) .. (2,3);
+  \node[coulCourbe,font=\footnotesize] at (2.5,3.6) {$\Cf$};
+\end{tikzpicture}
+
+{\small a) Courbe $\Cf$ d'une fonction $f$ définie sur $\intff{-2}{2}$.}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.48\linewidth}\centering
+\begin{tikzpicture}[x=0.5cm,y=0.5cm]
+  \repere{-2}{-2}{4}{4}
+  \gradx{-1,1,2,3} \grady{-1,1,2,3}
+  \draw[coulCourbe,line width=1.1pt]
+    (-1,3) .. controls (-0.67,1.67) and (-0.33,0.67) .. (0,0)
+           .. controls (0.33,-0.67) and (0.67,-1) .. (1,-1)
+           .. controls (1.33,-1) and (1.67,-0.67) .. (2,0)
+           .. controls (2.33,0.67) and (2.67,1.67) .. (3,3);
+  \node[coulCourbe,font=\footnotesize] at (3.6,3.4) {$\mathcal{C}_{g'}$};
+\end{tikzpicture}
+
+{\small b) Courbe $\mathcal{C}_{g'}$ de la \textbf{dérivée} $g'$ d'une fonction $g$
+définie sur $\intff{-1}{3}$.}
+\end{minipage}
+
+\smallskip
+Dans chaque cas, conjecturer les intervalles sur lesquels la fonction ($f$, puis $g$)
+est convexe ou concave.
+
+\etape{À vous de jouer}
+\begin{minipage}[c]{0.48\linewidth}\centering
+\begin{tikzpicture}[x=0.5cm,y=0.5cm]
+  \repere{-3}{-1}{3}{4}
+  \gradx{-2,-1,1,2} \grady{1,2,3}
+  \draw[coulCourbe,line width=1.1pt]
+    (-2,3) .. controls (-1.67,2) and (-1.33,1) .. (-1,1)
+           .. controls (-0.67,1) and (-0.33,1.67) .. (0,2)
+           .. controls (0.33,2.33) and (0.67,3) .. (1,3)
+           .. controls (1.33,3) and (1.67,2) .. (2,1);
+  \node[coulCourbe,font=\footnotesize] at (2.5,3.6) {$\Cf$};
+\end{tikzpicture}
+
+{\small a) Courbe $\Cf$ d'une fonction $f$ définie sur $\intff{-2}{2}$.}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.48\linewidth}\centering
+\begin{tikzpicture}[x=0.5cm,y=0.5cm]
+  \repere{-2}{-3}{4}{3}
+  \gradx{-1,1,2,3} \grady{-2,-1,1,2}
+  \draw[coulCourbe,line width=1.1pt]
+    (-1,-2) .. controls (-0.67,-0.67) and (-0.33,0.33) .. (0,1)
+            .. controls (0.33,1.67) and (0.67,2) .. (1,2)
+            .. controls (1.33,2) and (1.67,1.67) .. (2,1)
+            .. controls (2.33,0.33) and (2.67,-0.67) .. (3,-2);
+  \node[coulCourbe,font=\footnotesize] at (3.6,-2.6) {$\mathcal{C}_{g'}$};
+\end{tikzpicture}
+
+{\small b) Courbe $\mathcal{C}_{g'}$ de la \textbf{dérivée} $g'$ d'une fonction $g$
+définie sur $\intff{-1}{3}$.}
+\end{minipage}
+
+\smallskip
+Dans chaque cas, conjecturer les intervalles sur lesquels la fonction ($f$, puis $g$)
+est convexe ou concave.
+
+\end{methodebox}
+
+\begin{methodebox}[Méthode 6 --- Étudier la convexité par le signe de la dérivée seconde]
+\etapeexemples
+Étudier la convexité de chaque fonction sur $\R$.
+\begin{questions}[label=\alph*)]
+  \item La fonction $g$ définie sur $\R$ par $g(x)=(x+2)\e^{-x}$, dont la dérivée
+        seconde est $g''(x)=x\e^{-x}$ (méthode~4).
+  \item La fonction $h$ définie sur $\R$ par $h(x)=\e^{-x^{2}}$.
+\end{questions}
+
+\etape{À vous de jouer}
+Étudier la convexité de chaque fonction sur $\R$.
+\begin{questions}[label=\alph*)]
+  \item La fonction $g$ définie sur $\R$ par $g(x)=(x-1)\e^{-x}$, dont la dérivée
+        seconde est $g''(x)=(x-3)\e^{-x}$.
+  \item La fonction $h$ définie sur $\R$ par $h(x)=\e^{-2x^{2}}$.
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 10 à 12}
+
+\partiecours{Point d'inflexion}
+
+Là où une fonction passe de concave à convexe (ou l'inverse), la courbe change de côté
+par rapport à ses tangentes : elle traverse la tangente en ce point.
+
+\begin{definitionbox}[Définition 3 --- Point d'inflexion]
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+Soit $f$ une fonction dérivable sur un intervalle $I$, et $A$ un point de $\Cf$
+d'abscisse $a\in I$. On dit que $A$ est un \textbf{point d'inflexion} de $\Cf$ si la
+courbe \textbf{traverse} sa tangente en $A$ : en ce point, $f$ change de convexité.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.55cm,y=0.55cm]
+  \draw[-{Stealth[length=1.6mm]}] (-3.2,0)--(3.4,0) node[below left]{$x$};
+  \draw[-{Stealth[length=1.6mm]}] (0,-3.2)--(0,3.4) node[below left]{$y$};
+  \draw[coulCourbeB,dashed,line width=0.8pt] (-3,-1.2)--(3,1.2);
+  \draw[coulCourbe,line width=1.1pt,domain=-2.9:2.9,samples=60] plot (\x,{0.1*\x*\x*\x+0.4*\x});
+  \path (0,0) node[croix]{} node[above left,font=\footnotesize]{$A$};
+  \node[coulCourbe,font=\footnotesize] at (2.2,3.1) {$\Cf$};
+  \node[coulCourbeB,font=\footnotesize] at (2.9,0.6) {$(T_{0})$};
+\end{tikzpicture}
+\end{minipage}
+\end{definitionbox}
+
+\begin{proprietebox}[Propriété 4 --- Point d'inflexion et dérivée seconde (admis)]
+Soit $f$ une fonction deux fois dérivable sur un intervalle $I$ et $a\in I$. Si $f''$
+\textbf{s'annule en changeant de signe} en $a$, alors le point de $\Cf$ de coordonnées
+$\bigl(a\,;f(a)\bigr)$ est un point d'inflexion.
+
+\smallskip
+Il faut le changement de signe : pour $f(x)=x^{4}$, $f''(x)=12x^{2}$ s'annule en $0$
+sans changer de signe, et $f$ est convexe sur $\R$ (pas d'inflexion).
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 7 --- Déterminer un point d'inflexion]
+\etapeexemples
+Une entreprise fabrique des vélos électriques, jusqu'à $1\,000$ par mois. Le coût de
+fabrication de $x$ centaines de vélos, en milliers d'euros, est modélisé par la fonction
+$C$ définie sur $\intff{0}{10}$ par $C(x)=0{,}02x^{3}-0{,}3x^{2}+2x+10$.
+\begin{questions}[label=\alph*)]
+  \item Étudier la convexité de $C$ sur $\intff{0}{10}$.
+  \item En déduire que la courbe de $C$ admet un point d'inflexion, dont on donnera les
+        coordonnées.
+  \item Interpréter ce résultat pour l'entreprise.
+\end{questions}
+
+\etape{À vous de jouer}
+Une entreprise fabrique des panneaux solaires, jusqu'à $2\,000$ par mois. Le coût de
+fabrication de $x$ centaines de panneaux, en milliers d'euros, est modélisé par la
+fonction $C$ définie sur $\intff{0}{20}$ par $C(x)=0{,}01x^{3}-0{,}3x^{2}+4x+20$.
+\begin{questions}[label=\alph*)]
+  \item Étudier la convexité de $C$ sur $\intff{0}{20}$.
+  \item En déduire que la courbe de $C$ admet un point d'inflexion, dont on donnera les
+        coordonnées.
+  \item Interpréter ce résultat pour l'entreprise.
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 13 à 15}
+
+\partiecours{Continuité}
+
+Un réservoir se remplit d'eau : son volume passe de $0$ à $100$ litres sans « sauter »
+de valeur. Le prix d'un colis, lui, saute d'un tarif au suivant quand la masse dépasse
+$2$~kg. La continuité distingue ces deux comportements.
+
+\smallskip
+Exemple : soit la fonction $f$ définie sur $\R$ par $f(x)=x^{2}$. On a $f(1{,}9)=3{,}61$ ;
+$f(1{,}99)=3{,}960\,1$ et $f(1{,}999)=3{,}996\,001$ : quand $x$ s'approche de $2$,
+$f(x)$ s'approche de $4$, qui est $f(2)$. Pas de saut en $2$.
+
+\begin{definitionbox}[Définition 4 --- Fonction continue]
+\begin{minipage}[c]{0.55\linewidth}\raggedright
+\textbf{Intuitivement :} une fonction est continue sur un intervalle si sa courbe s'y
+trace \textbf{sans lever le crayon}.
+
+\smallskip
+Soit $f$ une fonction définie sur un intervalle $I$ et $a\in I$. On dit que $f$ est
+\textbf{continue en $a$} si $f(x)$ se rapproche de $f(a)$ quand $x$ se rapproche de $a$,
+c'est-à-dire si $\lim\limits_{x\to a}f(x)=f(a)$ : la courbe ne fait pas de saut en $a$.
+Elle est \textbf{continue sur $I$} si elle est continue en tout nombre réel de $I$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.42\linewidth}\centering
+\begin{tikzpicture}[x=0.4cm,y=0.4cm]
+  \draw[-{Stealth[length=1.6mm]}] (0,0)--(5.4,0);
+  \draw[-{Stealth[length=1.6mm]}] (0,0)--(0,4.4);
+  \draw[coulCourbe,line width=1.1pt,domain=0.3:5,samples=40] plot (\x,{0.12*\x*\x+0.4*\x+0.5});
+  \draw[dotted] (2.5,0)--(2.5,2.25);
+  \path (2.5,2.25) node[croix]{};
+  \node[below,font=\footnotesize] at (2.5,0) {$a$};
+  \node[font=\footnotesize,align=center] at (2.7,-1.4) {continue en $a$};
+\end{tikzpicture}\hspace{0.3cm}%
+\begin{tikzpicture}[x=0.4cm,y=0.4cm]
+  \draw[-{Stealth[length=1.6mm]}] (0,0)--(5.4,0);
+  \draw[-{Stealth[length=1.6mm]}] (0,0)--(0,4.4);
+  \draw[coulCourbe,line width=1.1pt] (0.3,0.6)--(2.5,1.5);
+  \draw[coulCourbe,line width=1.1pt] (2.5,3)--(5,3.8);
+  \draw[dotted] (2.5,0)--(2.5,3);
+  \path (2.5,3) node[croix]{};
+  \node[below,font=\footnotesize] at (2.5,0) {$a$};
+  \node[font=\footnotesize,align=center] at (2.7,-1.4) {pas continue en $a$};
+\end{tikzpicture}
+\end{minipage}
+\end{definitionbox}
+
+\begin{proprietebox}[Propriété 5 --- Fonctions continues (admis)]
+\begin{itemize}
+  \item Les fonctions polynômes et la fonction exponentielle sont continues sur $\R$ ; la fonction inverse est continue sur
+        $\intoo{-\infty}{0}$ et sur $\intoo{0}{+\infty}$ ; la fonction racine carrée est
+        continue sur $\intfo{0}{+\infty}$.
+  \item Une somme, un produit ou un quotient (dont le dénominateur ne s'annule pas) de
+        fonctions continues est une fonction continue.
+  \item \textbf{Une fonction dérivable sur un intervalle $I$ est continue sur $I$.} La
+        réciproque est fausse : la fonction racine carrée est continue en $0$, mais pas
+        dérivable en $0$ (tangente verticale).
+\end{itemize}
+Convention : dans un tableau de variations, une flèche oblique signifie que la fonction
+est continue et strictement monotone sur l'intervalle.
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 8 --- Étudier la continuité d'une fonction définie par morceaux]
+\etapeexemples
+\begin{minipage}[c]{0.58\linewidth}\raggedright
+Soit la fonction $f$ définie sur $\R$ par
+\begin{center}
+$f(x)=\begin{cases}x+1 & \text{si } x<1\\ x^{2}-4x+5 & \text{si } 1\leq x<3\\
+x-4 & \text{si } x\geq 3\end{cases}$
+\end{center}
+La fonction $f$ est-elle continue en $1$ ? en $3$ ? sur $\R$ ?
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[x=0.45cm,y=0.45cm]
+  \repere{-2}{-2}{5}{3}
+  \gradx{-1,1,2,3,4} \grady{-1,1,2}
+  \draw[coulCourbe,line width=1.1pt] (-2,-1)--(1,2);
+  \draw[coulCourbe,line width=1.1pt]
+    (1,2) .. controls (1.33,1.33) and (1.67,1) .. (2,1)
+          .. controls (2.33,1) and (2.67,1.33) .. (3,2);
+  \draw[coulCourbe,line width=1.1pt] (3,-1)--(5,1);
+  \path[coulCourbe] (3,-1) node[croix]{};
+  \node[coulCourbe,font=\footnotesize] at (-1.2,1.5) {$\Cf$};
+\end{tikzpicture}
+\end{minipage}
+
+\etape{À vous de jouer}
+Soit la fonction $g$ définie sur $\R$ par
+\begin{center}
+$g(x)=\begin{cases}-x+3 & \text{si } x<1\\ x^{2}-2x+3 & \text{si } 1\leq x<3\\
+x+1 & \text{si } x\geq 3\end{cases}$
+\end{center}
+La fonction $g$ est-elle continue en $1$ ? en $3$ ? sur $\R$ ?
+
+\end{methodebox}
+
+\afaire{exercices 16 à 18}
+
+\partiecours{Théorème des valeurs intermédiaires}
+
+Une randonneuse part d'un refuge à $1\,200$~m d'altitude et arrive à un col à
+$2\,000$~m : à un moment au moins, elle est passée par l'altitude $1\,500$~m, puisque son
+altitude varie sans sauter de valeur. Elle a pu y passer plusieurs fois, si le
+sentier monte et descend.
+
+\begin{proprietebox}[Théorème 2 --- Théorème des valeurs intermédiaires (admis)]
+\begin{minipage}[c]{0.55\linewidth}\raggedright
+Soit $f$ une fonction \textbf{continue} sur un intervalle $\intff{a}{b}$. Pour tout
+nombre réel $k$ compris entre $f(a)$ et $f(b)$, il existe \textbf{au moins}
+un nombre réel $c\in\intff{a}{b}$ tel que $f(c)=k$.
+
+\smallskip
+Autrement dit, l'équation $f(x)=k$ admet au moins une solution dans $\intff{a}{b}$. Sur
+le schéma, elle en a trois.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.42\linewidth}\centering
+\begin{tikzpicture}[x=1cm,y=0.8cm]
+  \draw[-{Stealth[length=1.6mm]}] (0,0)--(4.5,0) node[below left]{$x$};
+  \draw[-{Stealth[length=1.6mm]}] (0,0)--(0,4.2) node[below left]{$y$};
+  \draw[dashed,black!60] (0,2.15)--(4.2,2.15);
+  \draw[dotted] (0,1.6875)--(0.5,1.6875) (0.5,0)--(0.5,1.6875)
+                (0,3.7)--(4,3.7) (4,0)--(4,3.7);
+  \draw[coulCourbe,line width=1.1pt,domain=0.5:4,samples=80] plot (\x,{0.3*\x*\x*\x-1.8*\x*\x+3.2*\x+0.5});
+  \foreach \c/\n in {0.91/1,1.87/2,3.22/3}{
+    \draw[dotted,red] (\c,0)--(\c,2.15);
+    \path[red] (\c,0) node[croix]{} node[below,font=\footnotesize]{$c_{\n}$};}
+  \node[below,font=\footnotesize] at (0.5,0) {$a$};
+  \node[below,font=\footnotesize] at (4,0) {$b$};
+  \node[left,font=\footnotesize] at (0,1.6875) {$f(a)$};
+  \node[left,font=\footnotesize] at (0,2.15) {$k$};
+  \node[left,font=\footnotesize] at (0,3.7) {$f(b)$};
+\end{tikzpicture}
+\end{minipage}
+\end{proprietebox}
+
+\begin{proprietebox}[Théorème 3 --- Corollaire : fonction continue strictement monotone (admis)]
+Soit $f$ une fonction \textbf{continue} et \textbf{strictement monotone} sur
+$\intff{a}{b}$. Pour tout nombre réel $k$ compris entre $f(a)$ et $f(b)$, l'équation
+$f(x)=k$ admet une \textbf{unique} solution dans $\intff{a}{b}$.
+
+\smallskip
+Ce corollaire reste vrai sur un intervalle ouvert ou semi-ouvert, comme
+$\intfo{a}{+\infty}$ ou $\intoo{-\infty}{b}$ : on remplace $f(a)$ ou $f(b)$ par la
+limite de $f$ à la borne ouverte. Cas fréquent : $k=0$, quand $f$ change de signe.
+\end{proprietebox}
+
+\begin{methodebox}[Méthode 9 --- Montrer qu'une équation a une unique solution, l'encadrer]
+\etapeexemples
+Soit la fonction $f$ définie sur $\R$ par $f(x)=x^{3}-3x^{2}+1$.
+\begin{questions}[label=\alph*)]
+  \item Montrer que l'équation $f(x)=0$ admet une unique solution $\alpha$ dans
+        $\intff{2}{4}$.
+  \item À l'aide de la calculatrice, donner un encadrement de $\alpha$ d'amplitude
+        $10^{-2}$.
+\end{questions}
+
+\etape{À vous de jouer}
+Soit la fonction $g$ définie sur $\R$ par $g(x)=x^{3}-6x^{2}+5$.
+\begin{questions}[label=\alph*)]
+  \item Montrer que l'équation $g(x)=0$ admet une unique solution $\alpha$ dans
+        $\intff{4}{6}$.
+  \item À l'aide de la calculatrice, donner un encadrement de $\alpha$ d'amplitude
+        $10^{-2}$.
+\end{questions}
+
+\end{methodebox}
+
+\begin{methodebox}[Méthode 10 --- Déterminer le nombre de solutions d'une équation]
+\etapeexemples
+\begin{minipage}[c]{0.5\linewidth}\raggedright
+Soit la fonction $f$ définie sur $\R$ par $f(x)=(x+1)\e^{-x}$. On admet son tableau de
+variations ci-contre. Déterminer le nombre de solutions sur $\R$ de chaque équation.
+\begin{questions}[label=\alph*)]
+  \item $f(x)=\frac{1}{2}$
+  \item $f(x)=-1$
+\end{questions}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}\centering
+\begin{tikzpicture}[scale=0.85]
+  \tkzTabInit[lgt=1.6,espcl=2.2]{$x$/0.8,$f(x)$/1.6}{$-\infty$,$0$,$+\infty$}
+  \tkzTabVar{-/$-\infty$,+/$1$,-/$0$}
+\end{tikzpicture}
+\end{minipage}
+
+\etape{À vous de jouer}
+\begin{minipage}[c]{0.5\linewidth}\raggedright
+Soit la fonction $g$ définie sur $\R$ par $g(x)=(1-x)\e^{x}$. On admet son tableau de
+variations ci-contre. Déterminer le nombre de solutions sur $\R$ de chaque équation.
+\begin{questions}[label=\alph*)]
+  \item $g(x)=\frac{1}{2}$
+  \item $g(x)=-1$
+\end{questions}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}\centering
+\begin{tikzpicture}[scale=0.85]
+  \tkzTabInit[lgt=1.6,espcl=2.2]{$x$/0.8,$g(x)$/1.6}{$-\infty$,$0$,$+\infty$}
+  \tkzTabVar{-/$0$,+/$1$,-/$-\infty$}
+\end{tikzpicture}
+\end{minipage}
+
+\end{methodebox}
+
+\afaire{exercices 19 à 21}
+
+\partiecours{Méthode de dichotomie}
+
+Le théorème des valeurs intermédiaires dit qu'une solution existe, sans la donner. La
+\textbf{dichotomie} (« couper en deux ») l'encadre de plus en plus finement : si $f$ est
+continue et change de signe sur $\intff{a}{b}$, on calcule $f$ au milieu
+$m=\frac{a+b}{2}$, et on garde la moitié où $f$ change encore de signe. À chaque étape,
+l'amplitude de l'encadrement est divisée par $2$.
+
+\begin{remarquebox}[Algorithme de dichotomie en Python]
+\begin{minipage}[t]{0.46\linewidth}\vspace{0pt}
+\begin{python}
+def f(x):
+    return x**3 - 3*x**2 + 1
+
+def dichotomie(a, b, e):
+    while b - a > e:
+        m = (a + b) / 2
+        if f(a) * f(m) <= 0:
+            b = m
+        else:
+            a = m
+    return a, b
+\end{python}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\linewidth}\vspace{0pt}\raggedright
+La boucle tourne tant que l'amplitude $b-a$ dépasse la précision \texttt{e}.
+
+\smallskip
+Si $f(a)\times f(m)\leq 0$, $f(a)$ et $f(m)$ sont de signes contraires (ou l'un est
+nul) : la solution est dans $\intff{a}{m}$, on remplace $b$ par $m$. Sinon, elle est
+dans $\intff{m}{b}$, on remplace $a$ par $m$.
+
+\smallskip
+La fonction renvoie les bornes d'un encadrement de la solution.
+\end{minipage}
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 11 --- Encadrer une solution par dichotomie]
+\etapeexemples
+On reprend la fonction $f$ définie sur $\R$ par $f(x)=x^{3}-3x^{2}+1$ et le programme
+ci-dessus. L'équation $f(x)=0$ a une unique solution $\alpha$ dans $\intff{2}{4}$, et
+$f(2)=-3$.
+\begin{questions}[label=\alph*)]
+  \item Faire tourner à la main l'appel \texttt{dichotomie(2, 4, 0.25)} : donner les
+        valeurs successives de $a$, $b$ et $m$, puis ce que renvoie la fonction.
+  \item Combien de passages dans la boucle faut-il pour obtenir un encadrement
+        d'amplitude au plus $10^{-2}$ ?
+\end{questions}
+
+\etape{À vous de jouer}
+On remplace la première fonction du programme par la fonction $g$ définie sur $\R$ par
+$g(x)=x^{3}-6x^{2}+5$ (\texttt{return x**3 - 6*x**2 + 5}). L'équation $g(x)=0$ a une
+unique solution $\alpha$ dans $\intff{4}{6}$, et $g(4)=-27$.
+\begin{questions}[label=\alph*)]
+  \item Faire tourner à la main l'appel \texttt{dichotomie(4, 6, 0.25)} : donner les
+        valeurs successives de $a$, $b$ et $m$, puis ce que renvoie la fonction.
+  \item Combien de passages dans la boucle faut-il pour obtenir un encadrement
+        d'amplitude au plus $10^{-3}$ ?
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 22 à 24}
+
+\partiecours{Problèmes concrets}
+
+\begin{remarquebox}[Lire une fonction dans un contexte]
+Quand $f(t)$ est une grandeur (altitude, concentration, nombre de personnes…) à
+l'instant $t$ :
+\begin{itemize}
+  \item $f(0)$ est la valeur \textbf{au départ} ;
+  \item $f'(t)$ est la \textbf{vitesse} à laquelle la grandeur varie à l'instant $t$
+        (en km/h si $f(t)$ est en km et $t$ en heures) ;
+  \item le maximum de $f$ donne la plus grande valeur, et l'instant où elle est atteinte.
+\end{itemize}
+En économie, si $C(x)$ est le coût de production de $x$ unités, $C'(x)$ s'appelle le
+\textbf{coût marginal} : il mesure à peu près le coût d'une unité de plus.
+
+\smallskip
+Une durée en heures se convertit en minutes : $0{,}75$~h $=0{,}75\times 60$~min $=45$~min.
+\end{remarquebox}
+
+\begin{methodebox}[Méthode 12 --- Étudier une fonction dans un contexte]
+\etapeexemples
+On injecte un médicament à un patient à 8~h~45. On note $t$ le temps écoulé depuis
+l'injection, en heures, avec $t\in\intff{0}{8}$. La concentration du médicament dans le
+sang, en mg/L, est alors
+\[
+  C(t)=\frac{180t}{4t^{2}+9}
+\]
+\begin{questions}[label=\alph*)]
+  \item Calculer $C(0)$ et interpréter le résultat.
+  \item Montrer que $C'(t)=\dfrac{180(9-4t^{2})}{(4t^{2}+9)^{2}}$.
+  \item Étudier le signe de $C'(t)$ sur $\intff{0}{8}$, puis dresser le tableau de
+        variations de $C$.
+  \item À quelle heure la concentration est-elle maximale ? Que vaut-elle ?
+  \item Le médicament agit quand la concentration est d'au moins $9$~mg/L. Pendant
+        combien de temps agit-il ?
+\end{questions}
+
+\etape{À vous de jouer}
+Un festival de musique ouvre ses portes à 18~h. On note $t$ le temps écoulé depuis
+18~h, en heures, avec $t\in\intff{0}{4}$. Le nombre de spectateurs présents, en milliers,
+est alors
+\[
+  N(t)=\frac{50t}{4t^{2}+25}
+\]
+\begin{questions}
+  \item Calculer $N(0)$ et interpréter le résultat.
+  \item Montrer que $N'(t)=\dfrac{50(25-4t^{2})}{(4t^{2}+25)^{2}}$.
+  \item Étudier le signe de $N'(t)$ sur $\intff{0}{4}$, puis dresser le tableau de
+        variations de $N$.
+  \item À quelle heure y a-t-il le plus de spectateurs ? Combien ?
+  \item La buvette ouvre un second comptoir quand il y a au moins $2\,000$ spectateurs.
+        Pendant combien de temps reste-t-il ouvert ?
+\end{questions}
+
+\end{methodebox}
+
+\afaire{exercices 25 à 27, puis le problème 28}
+
+\end{document}
