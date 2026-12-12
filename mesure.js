@@ -14,7 +14,8 @@
    chacun de ses appareils (et navigateurs) ; #avec-mesure rétablit la mesure.
 
    Événements (nom : données)
-   - pdf, tex : fichier (lien ouvert depuis le site) ; anki : fichier (paquet de cartes
+   - pdf, tex : fichier (lien ouvert depuis le site) ; word, libreoffice : fichier (.docx,
+     .odt de « Pour les enseignants », scripts/tex2office.py) ; anki : fichier (paquet de cartes
      flash téléchargé, .apkg ou .txt : page du chapitre, du niveau, des cartes)
    - ouverture AVJ, ouverture corrigé, ouverture fiche, ouverture réponses,
      ouverture IA : page, ancre (methode-N, exercice-N), exo (identifiant), methode
@@ -211,14 +212,15 @@
     return d;
   }
 
-  // clics : PDF et .tex, marteau, IA, cœur, index
+  // clics : PDF, .tex, .docx et .odt, marteau, IA, cœur, index
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
     var a = t.closest('a[href]');
-    if (a && /\.(pdf|tex)(#|$)/i.test(a.getAttribute('href'))) {
+    if (a && /\.(pdf|tex|docx|odt)(#|$)/i.test(a.getAttribute('href'))) {
       var nom = a.getAttribute('href').split('#')[0];
-      track(/\.tex$/i.test(nom) ? 'tex' : 'pdf', {fichier: nom.split('/').pop()});
+      var ext = nom.split('.').pop().toLowerCase();
+      track({tex: 'tex', docx: 'word', odt: 'libreoffice'}[ext] || 'pdf', {fichier: nom.split('/').pop()});
       return;
     }
     if (a && /-anki\.(apkg|txt)(#|$)/i.test(a.getAttribute('href'))) {
