@@ -38,7 +38,7 @@
    (15 s par défaut, retenue), le temps de lancer l'enregistrement et de se placer, puis
    s'efface en fondu ; un clic sur le carton l'efface tout de suite. Pendant et après, le menu
    et le pointeur sont invisibles, jusqu'au premier mouvement de la souris.
-   Carton de fin (barre d'espace ou bouton « Fin ») : « À toi de jouer ! », la correction sur le site,
+   Carton de fin (barre d'espace ou bouton « Fin ») : « C'est à toi de jouer ! », la correction sur le site,
    la devise ; apparaît en fondu et reste jusqu'à un clic ou un nouvel appui sur Espace.
    Raccourcis clavier (hors champ de saisie) : P entre dans le mode ou le quitte, M affiche ou
    masque le menu, ← et → changent de partie (cours), T lance le titre vidéo ; la liste : bouton ⌨.
@@ -637,11 +637,11 @@
       s.appendChild(parts.titre);
       reperes.appendChild(s);
     }
-    el('p', 'carton-titre', 'À toi de jouer !');
-    el('p', 'carton-consigne', 'Fais ces exemples, puis vérifie la correction sur');
+    el('p', 'carton-titre', 'C\'est à toi de jouer !');
+    el('p', 'carton-consigne', 'Fais les exercices de la méthode, puis vérifie la correction sur');
     el('p', 'carton-site', 'faire-des-maths.fr');
     el('div', 'carton-filet');
-    el('p', 'carton-devise', 'Bonne journée, le travail paie toujours !');
+    el('p', 'carton-devise', 'Bonne journée !');
     carton.appendChild(cadre);
     carton.onclick = function () { effacerTitre(false); };
     document.body.appendChild(carton);
