@@ -1,0 +1,828 @@
+% Luc Destombe --- licence CC BY-NC-SA 4.0
+% https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+% Fichier autonome : compiler avec pdflatex, deux fois (signets, nombre de pages).
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+\newif\iflycee@unecolonne
+\lycee@unecolonnetrue
+\newif\iflycee@cm
+\newif\iflycee@palatino
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french]{babel}
+\RequirePackage{etoolbox}
+
+\newcommand{\ShorthandsOff}{\@ifundefined{shorthandoff}{}{\shorthandoff{;:!?}}}
+\newcommand{\ShorthandsOn}{\@ifundefined{shorthandon}{}{\shorthandon{;:!?}}}
+\ShorthandsOff
+\AtBeginDocument{\ShorthandsOn}
+\AtBeginEnvironment{tikzpicture}{\ShorthandsOff}
+
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+
+\RequirePackage{amsmath,amssymb}
+\iflycee@cm\else\RequirePackage{fourier}\fi
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\begingroup\catcode`\_=\active \catcode`\^=\active
+\global\let_\sb \global\let^\sp
+\endgroup
+\AtBeginDocument{\catcode`\_=12 \mathcode`\_="8000
+  \catcode`\^=12 \mathcode`\^="8000 }
+\newlength{\retraitcalculs}
+\setlength{\retraitcalculs}{2em}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,babel,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\definecolor{coulDef}{HTML}{1F4E79}
+\definecolor{coulProp}{HTML}{7030A0}
+\definecolor{coulRem}{HTML}{C55A11}
+\definecolor{coulEx}{HTML}{2E7D32}
+\definecolor{coulExo}{HTML}{B03A2E}
+\definecolor{coulPart}{HTML}{1F4E79}
+\definecolor{coulMeth}{HTML}{1B6E4F}
+\definecolor{coulCourbe}{HTML}{0B5ED7}
+\definecolor{coulCourbeB}{HTML}{C00000}
+\definecolor{coulCourbeC}{HTML}{2E7D32}
+\definecolor{coulGrille}{HTML}{8C8C8C}
+\definecolor{coulRep}{HTML}{1B6E4F}
+\definecolor{coulBar}{HTML}{2E7D32}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rs}{\mathbb{R}^{*}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ns}{\mathbb{N}^{*}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\approx}{\simeq}
+\newcommand{\vect}[1]{\overrightarrow{#1}}
+\newcommand{\norme}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\intervalle}[2]{\left[#1\,;#2\right]}
+\RequirePackage{cancel}
+\renewcommand{\CancelColor}{\color{coulExo}}
+\newcommand{\fois}[1]{\times{\color{coulExo}#1}}
+\newcommand{\barre}[1]{\cancel{#1}}
+\newlength{\lycee@eqh}\newlength{\lycee@eqd}
+\newsavebox{\lycee@eqa}\newsavebox{\lycee@eqb}\newsavebox{\lycee@eqc}
+\newcommand{\lycee@eqcol}[1]{\hbox{$\renewcommand{\arraystretch}{1.35}%
+  \begin{array}[t]{@{}>{\displaystyle}r@{}>{\displaystyle{}}l@{}}#1\end{array}$}}
+\newcommand{\lycee@eqmesure}[1]{%
+  \ifdim\ht#1>\lycee@eqh\setlength{\lycee@eqh}{\ht#1}\fi
+  \ifdim\dp#1>\lycee@eqd\setlength{\lycee@eqd}{\dp#1}\fi}
+\newcommand{\lycee@eqtrait}{\hspace{1.2em}ou\hspace{1.2em}}
+\newcommand{\lycee@eqiff}{$\iff$\hspace{0.8em}}
+\newcommand{\eqproduit}[2]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B=0 \iff A=0$ ou $B=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\endgroup\par\smallskip}
+\newcommand{\eqproduittrois}[3]{\par\smallskip\noindent C'est une équation produit :
+  $A\times B\times C=0 \iff A=0$ ou $B=0$ ou $C=0$.\par\nopagebreak\smallskip
+  \begingroup\setlength{\lycee@eqh}{0pt}\setlength{\lycee@eqd}{0pt}%
+  \setbox\lycee@eqa=\lycee@eqcol{#1}\setbox\lycee@eqb=\lycee@eqcol{#2}\setbox\lycee@eqc=\lycee@eqcol{#3}%
+  \lycee@eqmesure\lycee@eqa\lycee@eqmesure\lycee@eqb\lycee@eqmesure\lycee@eqc%
+  \noindent\hspace*{\retraitcalculs}\lycee@eqiff\usebox\lycee@eqa\lycee@eqtrait\usebox\lycee@eqb\lycee@eqtrait\usebox\lycee@eqc\endgroup
+  \par\smallskip}
+
+\tikzset{grille/.style={coulGrille,line width=0.4pt}}
+\newcommand{\quadrillage}[4]{\draw[grille,step=1] (#1,#2) grid (#3,#4);}
+\tikzset{
+  croix/.style={cross out,draw,line width=0.6pt,inner sep=0pt,minimum size=4pt},
+  croixdroite/.style={croix,rotate=45,line width=0.8pt},
+}
+\newcommand{\pt}[3]{\path (#1) node[croix]{} node[#2,font=\small,inner sep=2.5pt]{$#3$};}
+
+\newcommand{\lycee@repere}[4]{%
+  \draw[grille,step=1] (#1,#2) grid (#3,#4);
+  \draw[-{Stealth[length=2mm]},thick] (#1,0)--({#3+0.4},0) node[below left=-1pt]{$x$};
+  \draw[-{Stealth[length=2mm]},thick] (0,#2)--(0,{#4+0.4}) node[below left=-1pt]{$y$};
+  \node[below left,font=\scriptsize,inner sep=1.5pt] at (0,0) {$0$};}
+\newcommand{\lycee@gradx}[1]{\foreach \k/\l in {#1}{%
+  \draw (\k,0.07)--(\k,-0.07) node[below,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@grady}[1]{\foreach \k/\l in {#1}{%
+  \draw (0.07,\k)--(-0.07,\k) node[left,font=\scriptsize,inner sep=1.5pt]{$\l$};}}
+\newcommand{\lycee@intff}[2]{\left[#1\,;#2\right]}
+\newcommand{\lycee@intfo}[2]{\left[#1\,;#2\right[}
+\newcommand{\lycee@intof}[2]{\left]#1\,;#2\right]}
+\newcommand{\lycee@intoo}[2]{\left]#1\,;#2\right[}
+\newcommand{\lycee@ens}[1]{\left\{#1\right\}}
+\AtBeginDocument{%
+  \providecommand{\repere}{\lycee@repere}%
+  \providecommand{\gradx}{\lycee@gradx}%
+  \providecommand{\grady}{\lycee@grady}%
+  \providecommand{\Cf}{\mathcal{C}\sb{f}}%
+  \providecommand{\Cg}{\mathcal{C}\sb{g}}%
+  \providecommand{\intff}{\lycee@intff}%
+  \providecommand{\intfo}{\lycee@intfo}%
+  \providecommand{\intof}{\lycee@intof}%
+  \providecommand{\intoo}{\lycee@intoo}%
+  \providecommand{\ens}{\lycee@ens}}
+
+\newlist{questions}{enumerate}{3}
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{label=\textbullet,leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\besoinplace}[1]{\par\penalty\@M\begingroup
+  \dimen@=#1\relax\dimen@ii=\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+
+\newcommand{\lycee@pied}{\thepage/\pageref{LastPage}}
+\newcommand{\entete}[2]{%
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{coulPart}\textbf{#1}}%
+  \fancyhead[R]{\footnotesize\color{coulPart}\textbf{#2}}%
+  \fancyfoot[C]{\footnotesize\lycee@pied}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{%
+    \color{coulPart!40}\leaders\hrule height \headrulewidth\hfill}}}
+
+\RequirePackage{ccicons}
+\newcommand{\lycee@licence}{{\scriptsize\color{gray}%
+  \copyright\ Luc Destombe --- \ccbyncsa\ CC BY-NC-SA 4.0}}
+\newif\iflycee@licence \lycee@licencetrue
+\newcommand{\sanslicence}{\lycee@licencefalse}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin+\textwidth\relax
+    \llap{\raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@licence}}}}}\fi}
+
+\newcommand{\lycee@site}{faire-des-maths.fr}
+\newcommand{\lycee@version}{{\scriptsize\color{gray}\lycee@site
+  \ifdefined\lyceeversion\ --- Version~\lyceeversion\fi}}
+\AtBeginDocument{\iflycee@licence\AddToHookNext{shipout/foreground}{%
+  \put(0,0){\rlap{\kern\dimexpr1in+\hoffset+\oddsidemargin\relax
+    \raisebox{-\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+      +\textheight+\footskip\relax}{\lycee@version}}}}\fi}
+
+\newcommand{\formulesserrees}{%
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+\setlength{\parindent}{0pt}
+
+\RequirePackage[implicit=false,hidelinks,pdfencoding=auto,psdextra,bookmarksopen,
+  bookmarksopenlevel=1,pdfcreator={},pdfproducer={}]{hyperref}
+\RequirePackage{bookmark}
+\hypersetup{pdfauthor={Luc Destombe},pdfkeywords={CC BY-NC-SA 4.0}}
+\newcounter{lycee@signet}
+\newcommand{\signet}[3][]{\stepcounter{lycee@signet}%
+  \edef\lycee@dest{\if\relax\detokenize{#1}\relax
+    signet.\arabic{lycee@signet}\else#1\fi}%
+  \hypertarget{\lycee@dest}{}\bookmark[level=#2,dest=\lycee@dest]{#3}}
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\N{N}\def\Z{Z}\def\Q{Q}\def\vect#1{#1}\def\Cf{Cf}\def\Cg{Cg}\def\fois#1{×#1}%
+  \def\barre#1{#1}\def\intervalle#1#2{[#1;#2]}\def\intff#1#2{[#1;#2]}%
+  \def\textsuperscript#1{#1}\def\dfrac#1#2{#1/#2}\def\frac#1#2{#1/#2}%
+  \def\vec#1{#1⃗}}%
+\RequirePackage[official]{eurosym}
+
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.8pt,arc=2pt,
+  left=6pt,right=6pt,top=8pt,bottom=5pt,
+  before skip=9pt,after skip=4pt,
+  coltitle=white,fonttitle=\bfseries\small,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+\newcounter{exo}
+\newtcolorbox{exercice}[1][]{exercice corrige,
+  phantom={\signet[exercice-\arabic{exo}]{2}{Exercice \arabic{exo}}},
+  title={Exercice \theexo\ifx\relax#1\relax\else{} --- #1\fi}}
+\newenvironment{exo}[1][\relax]{\refstepcounter{exo}\begin{exercice}[#1]}{\end{exercice}}
+
+\geometry{top=1.8cm,bottom=1cm,left=1cm,right=1cm,headheight=14pt,footskip=0.6cm}
+\renewcommand{\lycee@pied}{\thepage}
+
+\renewcommand{\theexo}{\ifnum\value{exo}<10 0\fi\arabic{exo}}
+\tcbset{exercice corrige/.style={
+  enhanced,breakable,before upper=\raggedright,
+  colback=white,colframe=coulExo,
+  boxrule=0.9pt,arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=6pt,
+  before skip=8pt,after skip=6pt,
+  coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=8pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=coulExo,arc=2pt,boxrule=0pt}}}
+
+\newcommand{\entetefiche}[2]{%
+  \begin{center}
+    \begin{tcolorbox}[enhanced,width=0.92\linewidth,colback=white,colframe=coulPart,
+        boxrule=1.4pt,arc=3pt,halign=center,top=6pt,bottom=6pt]
+      {\large\bfseries\color{coulPart} CORRIGÉ --- FICHE D'EXERCICES}\\[3pt]
+      {\normalsize\bfseries #1}\\[2pt]
+      {\normalsize #2}
+    \end{tcolorbox}
+  \end{center}}
+
+\newcounter{partie}
+\newcommand{\partie}[1]{%
+  \stepcounter{partie}%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}\Roman{partie} --- #1\signet{1}{\Roman{partie} --- #1}
+  \end{tcolorbox}}
+\newcommand{\partiesansnum}[1]{%
+  \besoinplace{8\baselineskip}\vspace{4pt}%
+  \begin{tcolorbox}[enhanced,colback=coulPart!8,colframe=coulPart,boxrule=0pt,
+      leftrule=3pt,arc=0pt,left=6pt,right=4pt,top=3pt,bottom=3pt,
+      before skip=6pt,after skip=2pt]
+    \bfseries\color{coulPart}#1\signet{1}{#1}
+  \end{tcolorbox}}
+
+\setlist[questions,1]{label=\arabic*\textdegree),leftmargin=*,itemsep=3pt,topsep=3pt}
+\setlist[questions,2]{label=\alph*),leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlist[questions,3]{label=\roman*),leftmargin=*,itemsep=1pt,topsep=1pt}
+\newlist{expr}{enumerate}{1}
+\setlist[expr]{label={\Alph*\ $=$},leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\newcommand{\res}[1]{{\color{coulRep}#1}}
+\newcommand{\rem}[1]{\par\smallskip{\small\itshape\color{black!60}$\rightarrow$ #1}}
+\newenvironment{calculs}{\par\smallskip\noindent$\displaystyle\begin{aligned}[t]}%
+  {\end{aligned}$\par\smallskip}
+\newcommand{\justif}[1]{\quad\text{\small\itshape\color{black!60}#1}}
+\newcommand{\cas}[1]{\par\smallskip\noindent\textbf{\color{coulExo}#1}\vadjust{\nobreak}}
+\newcommand{\explique}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{0.6\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.37\linewidth}\raggedright\leavevmode
+    {\small\itshape\color{black!60}#2}\end{minipage}\par}
+
+\setlength{\parskip}{2pt}
+
+\makeatother
+\geometry{top=1.8cm,bottom=1.6cm,left=1.8cm,right=1.8cm,headheight=14pt,footskip=30pt}
+\entete{Chapitre 9 --- Lois à densité --- corrigé}{Terminale maths complémentaires}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{4pt}
+
+\let\casligne\cas
+\renewcommand{\cas}[1]{\casligne{#1}\par\nopagebreak}
+
+\providecommand{\e}{\mathrm{e}}
+
+\begin{document}
+
+\entetefiche{Chapitre 9 --- Lois à densité}{Terminale maths complémentaires}
+
+\partie{Loi à densité}
+
+\begin{exo}[Vérifier une densité]
+\cas{1.}
+\explique{$f$ est une fonction polynôme : elle est continue sur $\intff{0}{3}$. Pour
+$x\in\intff{0}{3}$, $x\geq 0$ et $3-x\geq 0$, donc $f(x)\geq 0$.}{continue et positive}
+\explique{On développe : $f(x)=\frac{2}{3}x-\frac{2}{9}x^{2}$, de primitive
+$F(x)=\frac{1}{3}x^{2}-\frac{2}{27}x^{3}$.}{une primitive de $x^{n}$ est
+$\frac{x^{n+1}}{n+1}$}
+\begin{calculs}
+I &= \int_{0}^{3} f(x)\,\mathrm{d}x &&\\
+I &= F(3)-F(0) &&\\
+I &= \frac{1}{3}\times 9-\frac{2}{27}\times 27-0 &&\\
+I &= 1 &&
+\end{calculs}
+\explique{\res{$f$ est une densité de probabilité} sur $\intff{0}{3}$.}{continue,
+positive, d'intégrale $1$}
+\cas{2.}
+\begin{calculs}
+P(X\leq 1) &= F(1)-F(0) &&\justif{$X$ prend ses valeurs dans $\intff{0}{3}$}\\
+P(X\leq 1) &= \frac{1}{3}-\frac{2}{27} &&\\
+P(X\leq 1) &= \frac{9}{27}-\frac{2}{27} &&\justif{même dénominateur}\\
+P(X\leq 1) &= \res{\frac{7}{27}} &&
+\end{calculs}
+\begin{calculs}
+P(X\geq 2) &= F(3)-F(2) &&\\
+P(X\geq 2) &= 1-\left(\frac{4}{3}-\frac{16}{27}\right) &&\\
+P(X\geq 2) &= 1-\frac{20}{27} &&\justif{$\frac{4}{3}=\frac{36}{27}$}\\
+P(X\geq 2) &= \res{\frac{7}{27}} &&
+\end{calculs}
+\explique{Les deux probabilités sont égales : la courbe de $f$ est symétrique par rapport à
+la droite d'équation $x=1{,}5$.}{remarque}
+\end{exo}
+
+\begin{exo}[Densité ou non ?]
+\cas{a)}
+\explique{$f$ est continue et positive sur $\intff{0}{1}$, et
+$\int_{0}^{1}4x^{3}\,\mathrm{d}x=\Big[x^{4}\Big]_{0}^{1}=1$ : \res{$f$ est une
+densité}.}{trois conditions}
+\cas{b)}
+\explique{$g(4)=3-4=-1<0$ : $g$ n'est pas positive sur $\intff{0}{4}$, \res{ce n'est pas
+une densité}.}{une seule condition manque}
+\cas{c)}
+\explique{$h$ est constante et positive, et
+$\int_{1}^{6}\frac{1}{5}\,\mathrm{d}x=\frac{6-1}{5}=1$ : \res{$h$ est une densité}.}{c'est
+la loi uniforme sur $\intff{1}{6}$}
+\cas{d)}
+\explique{$k$ est continue et positive, mais
+$\int_{0}^{2}\frac{x}{4}\,\mathrm{d}x=\Big[\frac{x^{2}}{8}\Big]_{0}^{2}=\frac{1}{2}\neq 1$ :
+\res{ce n'est pas une densité}.}{l'aire totale doit valoir $1$}
+\end{exo}
+
+\begin{exo}[Trouver la constante]
+\cas{1.}
+\explique{$f$ est continue et positive sur $\intff{1}{3}$ car $k>0$. Une primitive de
+$\frac{k}{t^{2}}$ est $-\frac{k}{t}$.}{la dérivée de $\frac{1}{t}$ est $-\frac{1}{t^{2}}$}
+\begin{calculs}
+\int_{1}^{3}\frac{k}{t^{2}}\,\mathrm{d}t &= \Big[-\frac{k}{t}\Big]_{1}^{3} &&\\
+\int_{1}^{3}\frac{k}{t^{2}}\,\mathrm{d}t &= -\frac{k}{3}+k &&\\
+\int_{1}^{3}\frac{k}{t^{2}}\,\mathrm{d}t &= \frac{2k}{3} &&
+\end{calculs}
+\explique{On veut que cette intégrale vaille $1$ :}{}
+\begin{calculs}
+\frac{2k}{3} &= 1 &&\\
+\iff k &= \frac{3}{2} &&\justif{on multiplie par $\frac{3}{2}$}
+\end{calculs}
+\explique{\res{$k=\frac{3}{2}$}, et $f(t)=\frac{3}{2t^{2}}$.}{}
+\cas{2.}
+\begin{calculs}
+P(X\leq 2) &= \Big[-\frac{3}{2t}\Big]_{1}^{2} &&\\
+P(X\leq 2) &= -\frac{3}{4}+\frac{3}{2} &&\\
+P(X\leq 2) &= \res{\frac{3}{4}} &&
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+P\left(X>\frac{5}{2}\right) &= \Big[-\frac{3}{2t}\Big]_{\frac{5}{2}}^{3} &&\justif{$X$ prend
+ses valeurs dans $\intff{1}{3}$}\\
+P\left(X>\frac{5}{2}\right) &= -\frac{1}{2}+\frac{3}{5} &&\justif{$\frac{3}{2\times\frac{5}{2}}=\frac{3}{5}$}\\
+P\left(X>\frac{5}{2}\right) &= \res{\frac{1}{10}} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[La production d'une fromagerie]
+\cas{1.}
+\explique{$f$ est une fonction polynôme, donc continue ; pour $x\in\intff{0}{10}$,
+$x\geq 0$ et $10-x\geq 0$, donc $f(x)\geq 0$.}{continue et positive}
+\explique{$f(x)=\frac{3}{50}x-\frac{3}{500}x^{2}$, de primitive
+$F(x)=\frac{3}{100}x^{2}-\frac{1}{500}x^{3}$.}{}
+\begin{calculs}
+I &= F(10)-F(0) &&\\
+I &= \frac{3}{100}\times 100-\frac{1}{500}\times 1\,000 &&\\
+I &= 3-2 &&\\
+I &= 1 &&
+\end{calculs}
+\explique{\res{$f$ est une densité de probabilité} sur $\intff{0}{10}$.}{}
+\cas{2.}
+\begin{calculs}
+P(X\geq 8) &= F(10)-F(8) &&\\
+P(X\geq 8) &= 1-\left(0{,}03\times 64-0{,}002\times 512\right) &&\\
+P(X\geq 8) &= 1-(1{,}92-1{,}024) &&\\
+P(X\geq 8) &= \res{0{,}104} &&
+\end{calculs}
+\explique{La production atteint au moins $8$ tonnes un peu plus d'un jour sur dix.}{}
+\cas{3.}
+\begin{calculs}
+P(4\leq X\leq 6) &= F(6)-F(4) &&\\
+P(4\leq X\leq 6) &= (1{,}08-0{,}432)-(0{,}48-0{,}128) &&\\
+P(4\leq X\leq 6) &= 0{,}648-0{,}352 &&\\
+P(4\leq X\leq 6) &= \res{0{,}296} &&
+\end{calculs}
+\end{exo}
+
+\partie{Fonction de répartition et espérance}
+
+\begin{exo}[Répartition et espérance]
+\cas{1.}
+\begin{calculs}
+F(x) &= \int_{0}^{x}\frac{t}{2}\,\mathrm{d}t &&\justif{pour $x\in\intff{0}{2}$}\\
+F(x) &= \Big[\frac{t^{2}}{4}\Big]_{0}^{x} &&\\
+F(x) &= \res{\frac{x^{2}}{4}} &&
+\end{calculs}
+\cas{2.}
+\begin{calculs}
+P(X\leq 1) &= F(1) &&\\
+P(X\leq 1) &= \res{\frac{1}{4}} &&
+\end{calculs}
+\begin{calculs}
+P\left(X>\frac{2}{3}\right) &= 1-F\left(\frac{2}{3}\right) &&\justif{événement contraire}\\
+P\left(X>\frac{2}{3}\right) &= 1-\frac{4}{9}\times\frac{1}{4} &&\\
+P\left(X>\frac{2}{3}\right) &= \res{\frac{8}{9}} &&
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+E(X) &= \int_{0}^{2} t\times\frac{t}{2}\,\mathrm{d}t &&\justif{$E(X)=\int_{a}^{b}t\,f(t)\,\mathrm{d}t$}\\
+E(X) &= \Big[\frac{t^{3}}{6}\Big]_{0}^{2} &&\\
+E(X) &= \frac{8}{6} &&\\
+E(X) &= \res{\frac{4}{3}} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Une densité en $\frac{1}{t^{3}}$]
+\cas{1.}
+\explique{$f$ est continue et positive sur $\intff{1}{2}$ (quotient de nombres
+positifs). On écrit $f(t)=\frac{8}{3}t^{-3}$ : une primitive est
+$\frac{8}{3}\times\frac{t^{-2}}{-2}=-\frac{4}{3t^{2}}$.}{une primitive de $t^{n}$ est
+$\frac{t^{n+1}}{n+1}$, $n\neq -1$}
+\begin{calculs}
+I &= \Big[-\frac{4}{3t^{2}}\Big]_{1}^{2} &&\\
+I &= -\frac{4}{12}+\frac{4}{3} &&\\
+I &= -\frac{1}{3}+\frac{4}{3} &&\\
+I &= 1 &&
+\end{calculs}
+\explique{\res{$f$ est une densité de probabilité} sur $\intff{1}{2}$.}{}
+\cas{2.}
+\begin{calculs}
+F(x) &= \Big[-\frac{4}{3t^{2}}\Big]_{1}^{x} &&\justif{pour $x\in\intff{1}{2}$}\\
+F(x) &= \res{\frac{4}{3}-\frac{4}{3x^{2}}} &&
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+P\left(X<\frac{3}{2}\right) &= F\left(\frac{3}{2}\right) &&\justif{$P(X=\frac{3}{2})=0$}\\
+P\left(X<\frac{3}{2}\right) &= \frac{4}{3}-\frac{4}{3}\times\frac{4}{9} &&\justif{$\frac{1}{(3/2)^{2}}=\frac{4}{9}$}\\
+P\left(X<\frac{3}{2}\right) &= \frac{36}{27}-\frac{16}{27} &&\\
+P\left(X<\frac{3}{2}\right) &= \res{\frac{20}{27}} &&\justif{environ $0{,}741$}
+\end{calculs}
+\cas{4.}
+\begin{calculs}
+E(X) &= \int_{1}^{2} t\times\frac{8}{3t^{3}}\,\mathrm{d}t &&\\
+E(X) &= \int_{1}^{2}\frac{8}{3t^{2}}\,\mathrm{d}t &&\\
+E(X) &= \Big[-\frac{8}{3t}\Big]_{1}^{2} &&\\
+E(X) &= -\frac{4}{3}+\frac{8}{3} &&\\
+E(X) &= \res{\frac{4}{3}} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[La recharge d'un vélo électrique]
+\cas{1.}
+\explique{$f$ est continue et positive sur $\intff{0}{4}$, et
+$\int_{0}^{4}\frac{t}{8}\,\mathrm{d}t=\Big[\frac{t^{2}}{16}\Big]_{0}^{4}=1$ : \res{$f$ est
+une densité}.}{}
+\cas{2.}
+\begin{calculs}
+F(x) &= \Big[\frac{t^{2}}{16}\Big]_{0}^{x} &&\justif{pour $x\in\intff{0}{4}$}\\
+F(x) &= \res{\frac{x^{2}}{16}} &&
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+P(T\leq 2) &= F(2) &&\\
+P(T\leq 2) &= \res{\frac{1}{4}} &&
+\end{calculs}
+\begin{calculs}
+P(T>3) &= 1-F(3) &&\\
+P(T>3) &= 1-\frac{9}{16} &&\\
+P(T>3) &= \res{\frac{7}{16}} &&
+\end{calculs}
+\cas{4.}
+\begin{calculs}
+E(T) &= \int_{0}^{4}\frac{t^{2}}{8}\,\mathrm{d}t &&\\
+E(T) &= \Big[\frac{t^{3}}{24}\Big]_{0}^{4} &&\\
+E(T) &= \frac{64}{24} &&\\
+E(T) &= \frac{8}{3} &&
+\end{calculs}
+\explique{$\frac{8}{3}$~h $=2$~h $+\frac{2}{3}$~h, soit \res{$2$~h~$40$~min} en moyenne.}{$\frac{2}{3}\times 60=40$}
+\cas{5.}
+\explique{On cherche $P_{\{T>2\}}(T>3)$ ; l'événement $\{T>3\}$ est inclus dans
+$\{T>2\}$.}{probabilité conditionnelle}
+\begin{calculs}
+P_{\{T>2\}}(T>3) &= \frac{P(T>3)}{P(T>2)} &&\justif{$P_{A}(B)=\frac{P(A\cap B)}{P(A)}$}\\
+P_{\{T>2\}}(T>3) &= \frac{7}{16}\times\frac{4}{3} &&\justif{$P(T>2)=1-\frac{1}{4}=\frac{3}{4}$}\\
+P_{\{T>2\}}(T>3) &= \res{\frac{7}{12}} &&\justif{environ $0{,}583$}
+\end{calculs}
+\end{exo}
+
+\partie{Loi uniforme}
+
+\begin{exo}[Une livraison]
+\cas{1.}
+\explique{La densité est la fonction constante $f(x)=\frac{1}{16-10}=\res{\frac{1}{6}}$ sur
+$\intff{10}{16}$.}{$\frac{1}{b-a}$}
+\cas{2.}
+\begin{calculs}
+P(X\leq 11) &= \frac{11-10}{6} &&\justif{$\frac{d-c}{b-a}$}\\
+P(X\leq 11) &= \res{\frac{1}{6}} &&
+\end{calculs}
+\begin{calculs}
+P(12\leq X\leq 14{,}5) &= \frac{14{,}5-12}{6} &&\\
+P(12\leq X\leq 14{,}5) &= \frac{2{,}5}{6} &&\\
+P(12\leq X\leq 14{,}5) &= \res{\frac{5}{12}} &&\justif{on multiplie en haut et en bas par $2$}
+\end{calculs}
+\begin{calculs}
+P(X>15) &= \frac{16-15}{6} &&\\
+P(X>15) &= \res{\frac{1}{6}} &&
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+P_{\{X>13\}}(X>15) &= \frac{P(X>15)}{P(X>13)} &&\justif{$\{X>15\}$ est inclus dans $\{X>13\}$}\\
+P_{\{X>13\}}(X>15) &= \frac{1}{6}\times\frac{6}{3} &&\justif{$P(X>13)=\frac{3}{6}$}\\
+P_{\{X>13\}}(X>15) &= \res{\frac{1}{3}} &&
+\end{calculs}
+\cas{4.}
+\begin{calculs}
+E(X) &= \frac{10+16}{2} &&\justif{$\frac{a+b}{2}$}\\
+E(X) &= \res{13} &&
+\end{calculs}
+\explique{Sur un grand nombre de livraisons, le colis arrive en moyenne à $13$~h.}{}
+\end{exo}
+
+\begin{exo}[Un nombre au hasard]
+\cas{1.}
+\explique{La longueur de $\intff{-4}{6}$ est $10$.}{$b-a$}
+\begin{calculs}
+P(X<0) &= \frac{0-(-4)}{10} &&\\
+P(X<0) &= \res{\frac{2}{5}} &&
+\end{calculs}
+\begin{calculs}
+P(-3<X<3) &= \frac{3-(-3)}{10} &&\\
+P(-3<X<3) &= \res{\frac{3}{5}} &&
+\end{calculs}
+\explique{\res{$P(X=2)=0$} : une valeur isolée a une probabilité nulle.}{propriété 1 du cours}
+\cas{2.}
+\begin{calculs}
+P_{\{X\leq 5\}}(X\geq 1) &= \frac{P(1\leq X\leq 5)}{P(X\leq 5)} &&\justif{$P_{A}(B)=\frac{P(A\cap B)}{P(A)}$}\\
+P_{\{X\leq 5\}}(X\geq 1) &= \frac{4}{10}\times\frac{10}{9} &&\justif{$P(X\leq 5)=\frac{9}{10}$}\\
+P_{\{X\leq 5\}}(X\geq 1) &= \res{\frac{4}{9}} &&
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+E(X) &= \frac{-4+6}{2} &&\\
+E(X) &= \res{1} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Simuler avec \texttt{random()}]
+\cas{1.}
+\begin{calculs}
+P(U<0{,}3) &= \frac{0{,}3-0}{1} &&\justif{longueur de $\intfo{0}{0{,}3}$}\\
+P(U<0{,}3) &= \res{0{,}3} &&
+\end{calculs}
+\begin{calculs}
+P(0{,}5\leq U<0{,}8) &= 0{,}8-0{,}5 &&\\
+P(0{,}5\leq U<0{,}8) &= \res{0{,}3} &&
+\end{calculs}
+\cas{2.}
+\explique{La fonction renvoie \texttt{"pile"} lorsque $U<0{,}5$, ce qui arrive avec la
+probabilité $0{,}5$, et \texttt{"face"} sinon : elle simule \res{le lancer d'une pièce
+équilibrée}.}{loi de Bernoulli de paramètre $0{,}5$}
+\cas{3.}
+\explique{L'instruction renvoie $1$ lorsque la partie entière de $6U$ vaut $0$,
+c'est-à-dire $0\leq 6U<1$, soit \res{$0\leq U<\frac{1}{6}$}.}{on divise par $6$}
+\explique{Elle renvoie $6$ lorsque la partie entière de $6U$ vaut $5$, c'est-à-dire
+$5\leq 6U<6$, soit \res{$\frac{5}{6}\leq U<1$}.}{}
+\explique{De même, elle renvoie $k$ lorsque $\frac{k-1}{6}\leq U<\frac{k}{6}$, un
+intervalle de longueur $\frac{1}{6}$ : chaque face a la probabilité \res{$\frac{1}{6}$}.}{loi
+uniforme : probabilité = longueur}
+\end{exo}
+
+\partie{Loi exponentielle}
+
+\begin{exo}[La carte électronique d'un lave-linge]
+\cas{1.}
+\begin{calculs}
+P(X\leq 2) &= 1-\e^{-0{,}25\times 2} &&\justif{$P(X\leq t)=1-\e^{-\lambda t}$}\\
+P(X\leq 2) &= 1-\e^{-0{,}5} &&\\
+P(X\leq 2) &\approx \res{0{,}393} &&
+\end{calculs}
+\cas{2.}
+\begin{calculs}
+P(X>6) &= \e^{-0{,}25\times 6} &&\justif{$P(X>t)=\e^{-\lambda t}$}\\
+P(X>6) &= \e^{-1{,}5} &&\\
+P(X>6) &\approx \res{0{,}223} &&
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+P(2\leq X\leq 6) &= \left(1-\e^{-1{,}5}\right)-\left(1-\e^{-0{,}5}\right) &&\justif{$P(X\leq 6)-P(X\leq 2)$}\\
+P(2\leq X\leq 6) &= \e^{-0{,}5}-\e^{-1{,}5} &&\\
+P(2\leq X\leq 6) &\approx \res{0{,}383} &&
+\end{calculs}
+\cas{4.}
+\begin{calculs}
+E(X) &= \frac{1}{0{,}25} &&\justif{$E(X)=\frac{1}{\lambda}$}\\
+E(X) &= \res{4} &&
+\end{calculs}
+\explique{Sur un grand nombre de lave-linge, la carte fonctionne en moyenne $4$ ans sans
+panne.}{}
+\cas{5.}
+\explique{On résout dans $\intfo{0}{+\infty}$ :}{$P(X>t)=\e^{-0{,}25t}$}
+\begin{calculs}
+\e^{-0{,}25t} &= 0{,}5 &&\\
+\iff -0{,}25t &= \ln(0{,}5) &&\justif{on applique $\ln$}\\
+\iff t &= \frac{\ln(0{,}5)}{-0{,}25} &&\\
+\iff t &= 4\ln(2) &&\justif{$\ln(0{,}5)=-\ln(2)$}
+\end{calculs}
+\explique{\res{$t=4\ln(2)\approx 2{,}77$ ans} : la moitié des cartes tombent en panne avant
+cette durée.}{}
+\end{exo}
+
+\begin{exo}[La pompe solaire d'un village]
+\cas{1.}
+\explique{$P(X\leq 10)=1-\e^{-10\lambda}$ ; on résout $1-\e^{-10\lambda}=0{,}4$ :}{propriété
+5 du cours}
+\begin{calculs}
+1-\e^{-10\lambda} &= 0{,}4 &&\\
+\iff \e^{-10\lambda} &= 0{,}6 &&\\
+\iff -10\lambda &= \ln(0{,}6) &&\justif{on applique $\ln$}\\
+\iff \lambda &= -\frac{\ln(0{,}6)}{10} &&
+\end{calculs}
+\explique{\res{$\lambda=-\frac{\ln(0{,}6)}{10}\approx 0{,}051$}.}{$\ln(0{,}6)<0$, donc
+$\lambda>0$}
+\cas{2.}
+\begin{calculs}
+P(X>20) &= \e^{-20\lambda} &&\\
+P(X>20) &= \e^{2\ln(0{,}6)} &&\justif{$-20\lambda=2\ln(0{,}6)$}\\
+P(X>20) &= \left(\e^{\ln(0{,}6)}\right)^{2} &&\justif{$\e^{2a}=\left(\e^{a}\right)^{2}$}\\
+P(X>20) &= 0{,}6^{2} &&\\
+P(X>20) &= \res{0{,}36} &&
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+E(X) &= \frac{1}{\lambda} &&\\
+E(X) &= -\frac{10}{\ln(0{,}6)} &&\\
+E(X) &\approx \res{19{,}6} &&
+\end{calculs}
+\explique{La pompe fonctionne en moyenne environ $19{,}6$ mois sans panne.}{}
+\cas{4.}
+\explique{$P(X\leq t)=0{,}9$ équivaut à $P(X>t)=0{,}1$ :}{événement contraire}
+\begin{calculs}
+\e^{-\lambda t} &= 0{,}1 &&\\
+\iff -\lambda t &= \ln(0{,}1) &&\\
+\iff t &= \frac{\ln(0{,}1)}{-\lambda} &&\\
+\iff t &= \frac{10\ln(0{,}1)}{\ln(0{,}6)} &&\justif{$-\lambda=\frac{\ln(0{,}6)}{10}$}
+\end{calculs}
+\explique{\res{$t\approx 45$ mois} (environ $45{,}08$).}{}
+\end{exo}
+
+\begin{exo}[Au guichet d'un musée]
+\cas{1.}
+\explique{$E(X)=\frac{1}{\lambda}=12$, donc \res{$\lambda=\frac{1}{12}$}.}{$E(X)=\frac{1}{\lambda}$}
+\cas{2.}
+\begin{calculs}
+P(6\leq X\leq 12) &= \e^{-\frac{6}{12}}-\e^{-\frac{12}{12}} &&\justif{$P(X\leq 12)-P(X\leq 6)$}\\
+P(6\leq X\leq 12) &= \e^{-0{,}5}-\e^{-1} &&\\
+P(6\leq X\leq 12) &\approx \res{0{,}239} &&
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+P(X>15) &= \e^{-\frac{15}{12}} &&\\
+P(X>15) &= \e^{-1{,}25} &&\\
+P(X>15) &\approx \res{0{,}287} &&
+\end{calculs}
+\cas{4.}
+\begin{calculs}
+\e^{-t/12} &< 0{,}1 &&\\
+\iff -\frac{t}{12} &< \ln(0{,}1) &&\justif{$\ln$ est strictement croissante}\\
+\iff t &> -12\ln(0{,}1) &&\justif{on multiplie par $-12<0$ : le sens change}\\
+\iff t &> 12\ln(10) &&\justif{$\ln(0{,}1)=-\ln(10)$}
+\end{calculs}
+\explique{$S=\res{\intoo{12\ln(10)}{+\infty}}$, avec $12\ln(10)\approx 27{,}6$. La
+probabilité d'attendre plus de $t$ minutes, $\e^{-t/12}$, devient inférieure à $0{,}1$
+au-delà d'environ \res{$27{,}6$ minutes}.}{}
+\end{exo}
+
+\partie{Absence de mémoire, temps d'attente}
+
+\begin{exo}[Guetter un écureuil]
+\cas{1.}
+\begin{calculs}
+E(X) &= \frac{1}{0{,}2} &&\justif{$E(X)=\frac{1}{\lambda}$}\\
+E(X) &= \res{5} &&
+\end{calculs}
+\explique{Un écureuil passe en moyenne toutes les $5$ minutes.}{}
+\cas{2.}
+\begin{calculs}
+P(X>4) &= \e^{-0{,}2\times 4} &&\\
+P(X>4) &= \e^{-0{,}8} &&\\
+P(X>4) &\approx \res{0{,}449} &&
+\end{calculs}
+\cas{3.}
+\explique{Elle a déjà attendu $6$ minutes : $X>6$ ; elle attend encore plus de $4$
+minutes : $X>6+4$.}{on traduit}
+\begin{calculs}
+P_{\{X>6\}}(X>10) &= P(X>4) &&\justif{absence de mémoire, $t=6$ et $h=4$}\\
+P_{\{X>6\}}(X>10) &\approx \res{0{,}449} &&
+\end{calculs}
+\cas{4.}
+\begin{calculs}
+P_{\{X>6\}}(X\leq 9) &= 1-P_{\{X>6\}}(X>9) &&\justif{événement contraire}\\
+P_{\{X>6\}}(X\leq 9) &= 1-P(X>3) &&\justif{absence de mémoire, $h=3$}\\
+P_{\{X>6\}}(X\leq 9) &= 1-\e^{-0{,}6} &&\\
+P_{\{X>6\}}(X\leq 9) &\approx \res{0{,}451} &&
+\end{calculs}
+\end{exo}
+
+\begin{exo}[Un atelier de réparation de vélos]
+\cas{1.}
+\begin{calculs}
+P(X>2) &= \e^{-0{,}5\times 2} &&\\
+P(X>2) &= \e^{-1} &&\\
+P(X>2) &\approx \res{0{,}368} &&
+\end{calculs}
+\cas{2.}
+\begin{calculs}
+P_{\{X>3\}}(X>5) &= P(X>2) &&\justif{absence de mémoire, $t=3$ et $h=2$}\\
+P_{\{X>3\}}(X>5) &\approx \res{0{,}368} &&
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+P(Y>2) &= \frac{6-2}{6} &&\justif{loi uniforme sur $\intff{0}{6}$}\\
+P(Y>2) &= \res{\frac{2}{3}} &&
+\end{calculs}
+\begin{calculs}
+P_{\{Y>3\}}(Y>5) &= \frac{P(Y>5)}{P(Y>3)} &&\justif{$\{Y>5\}$ est inclus dans $\{Y>3\}$}\\
+P_{\{Y>3\}}(Y>5) &= \frac{1}{6}\times\frac{6}{3} &&\\
+P_{\{Y>3\}}(Y>5) &= \res{\frac{1}{3}} &&
+\end{calculs}
+\explique{Avec la loi uniforme, $P_{\{Y>3\}}(Y>5)\neq P(Y>2)$ : les $3$ heures déjà passées
+changent la suite. \res{La loi uniforme n'est pas sans mémoire}, la loi exponentielle
+l'est.}{on compare avec 2.}
+\end{exo}
+
+\begin{exo}[L'iode 131 en médecine]
+\cas{1.}
+\begin{calculs}
+\e^{-8\lambda} &= \frac{1}{2} &&\justif{$P(X>8)=\e^{-8\lambda}$}\\
+\iff -8\lambda &= \ln\left(\frac{1}{2}\right) &&\\
+\iff -8\lambda &= -\ln(2) &&\\
+\iff \lambda &= \frac{\ln(2)}{8} &&
+\end{calculs}
+\explique{\res{$\lambda=\frac{\ln(2)}{8}\approx 0{,}087$}.}{}
+\cas{2.}
+\begin{calculs}
+P(X>24) &= \e^{-24\times\frac{\ln(2)}{8}} &&\\
+P(X>24) &= \e^{-3\ln(2)} &&\\
+P(X>24) &= \frac{1}{\e^{3\ln(2)}} &&\\
+P(X>24) &= \frac{1}{2^{3}} &&\justif{$\e^{3\ln(2)}=\left(\e^{\ln(2)}\right)^{3}$}\\
+P(X>24) &= \res{\frac{1}{8}} &&
+\end{calculs}
+\explique{Au bout de $24$ jours, soit trois demi-vies, il reste environ \res{un huitième
+des noyaux} d'un échantillon : la moitié, puis le quart, puis le huitième.}{interprétation}
+\cas{3.}
+\begin{calculs}
+E(X) &= \frac{1}{\lambda} &&\\
+E(X) &= \frac{8}{\ln(2)} &&\\
+E(X) &\approx \res{11{,}5} &&
+\end{calculs}
+\explique{Un noyau vit en moyenne environ $11{,}5$ jours.}{}
+\cas{4.}
+\explique{La proportion de noyaux restants au bout de $t$ jours est $P(X>t)=\e^{-\lambda t}$.
+On résout dans $\intfo{0}{+\infty}$ :}{}
+\begin{calculs}
+\e^{-\lambda t} &< 0{,}01 &&\\
+\iff -\lambda t &< \ln(0{,}01) &&\justif{$\ln$ est strictement croissante}\\
+\iff t &> \frac{\ln(0{,}01)}{-\lambda} &&\justif{on divise par $-\lambda<0$ : le sens change}\\
+\iff t &> \frac{8\ln(100)}{\ln(2)} &&\justif{$\ln(0{,}01)=-\ln(100)$}
+\end{calculs}
+\explique{$\frac{8\ln(100)}{\ln(2)}\approx 53{,}2$ : il reste moins de $1\,\%$ des noyaux à
+partir de \res{$54$ jours}.}{premier entier qui convient}
+\end{exo}
+
+\partie{Problème}
+
+\begin{exo}[La borne de recharge rapide]
+\cas{1.}
+\explique{$E(X)=\frac{1}{\lambda}=10$, donc \res{$\lambda=0{,}1$}.}{}
+\cas{2.}
+\begin{calculs}
+P(X\leq 5) &= 1-\e^{-0{,}1\times 5} &&\\
+P(X\leq 5) &= 1-\e^{-0{,}5} &&\\
+P(X\leq 5) &\approx \res{0{,}393} &&
+\end{calculs}
+\cas{3.}
+\begin{calculs}
+P_{\{X>10\}}(X>15) &= P(X>5) &&\justif{absence de mémoire, $t=10$ et $h=5$}\\
+P_{\{X>10\}}(X>15) &= \e^{-0{,}5} &&\\
+P_{\{X>10\}}(X>15) &\approx \res{0{,}607} &&
+\end{calculs}
+\cas{4.}
+\explique{On cherche $t$ tel que $P(X\leq t)=0{,}9$, c'est-à-dire $P(X>t)=0{,}1$ :}{événement contraire}
+\begin{calculs}
+\e^{-0{,}1t} &= 0{,}1 &&\\
+\iff -0{,}1t &= \ln(0{,}1) &&\\
+\iff t &= \frac{\ln(0{,}1)}{-0{,}1} &&\\
+\iff t &= 10\ln(10) &&
+\end{calculs}
+\explique{$10\ln(10)\approx 23{,}03$ : \res{$90\,\%$ des conducteurs attendent moins de
+$23$ minutes} environ.}{}
+\cas{5.}
+\explique{Chaque passage dans la boucle ajoute à \texttt{s} un temps d'attente simulé de
+loi exponentielle de paramètre $0{,}1$ (remarque de la partie V du cours). La fonction
+renvoie la moyenne de $n$ temps simulés.}{on lit le programme}
+\explique{Sur $10\,000$ simulations, cette moyenne est proche de l'espérance :
+\texttt{moyenne(10000)} renvoie \res{environ $10$}.}{$E(X)=\frac{1}{0{,}1}$}
+\cas{6.}
+\explique{Chaque conducteur est une épreuve de Bernoulli de succès « attendre plus de $15$
+minutes », de probabilité $p\approx 0{,}223$, répétée $20$ fois de façon identique et
+indépendante ; $Y$ compte les succès : \res{$Y$ suit la loi binomiale
+$\mathcal{B}(20\,;0{,}223)$}.}{épreuve, répétition, nombre de succès}
+\begin{calculs}
+E(Y) &= 20\times 0{,}223 &&\justif{$E(Y)=np$}\\
+E(Y) &= \res{4{,}46} &&
+\end{calculs}
+\explique{En moyenne, $4$ à $5$ conducteurs par jour attendent plus de $15$ minutes.}{interprétation}
+\end{exo}
+
+\end{document}
