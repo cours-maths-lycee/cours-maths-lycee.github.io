@@ -30,18 +30,18 @@
    classe sur les parties précédentes (réactiver) ; en fin de partie, jusqu'à celle-ci. Liens
    discrets, en petit à droite, affichés seulement dans ce mode ; ils ouvrent le tableau de bord
    de cartes-flash-enseignants.html (chapitre et parties cochés) dans un nouvel onglet.
-   Titre vidéo (capsules des méthodes, filmées au téléphone devant le tableau, sans montage) :
-   seulement pour l'auteur du site, reconnu à son espace « Mes classes » (fonction auteur). Le bouton
-   du menu (ou T) met la méthode lue en haut de l'écran (la première dont le titre est visible,
-   sinon celle qui occupe le haut), puis la couvre d'un carton plein écran, noir sur blanc :
-   niveau, chapitre, partie, titre de la méthode, adresse du site. Il reste la durée réglée
-   (15 s par défaut, retenue), le temps de lancer l'enregistrement et de se placer, puis
-   s'efface en fondu ; un clic sur le carton l'efface tout de suite. Pendant et après, le menu
-   et le pointeur sont invisibles, jusqu'au premier mouvement de la souris.
+   Repères vidéo (capsules des méthodes, filmées devant le tableau sur le vrai site) : seulement
+   pour l'auteur du site, reconnu à son espace « Mes classes » (fonction auteur). Le bouton du menu
+   (ou T) met la méthode lue en haut de l'écran (la première dont le titre est visible, sinon celle
+   qui occupe le haut), puis pose par-dessus six repères pour le post-traitement
+   (video_projection.py : place du tableau ; le titre est dans le générique). Ils restent la durée
+   réglée (15 s par défaut, retenue), le temps de lancer l'enregistrement et de se placer, puis
+   disparaissent d'un coup ; un clic les efface tout de suite. Pendant et après, le menu et le
+   pointeur sont invisibles, jusqu'au premier mouvement de la souris.
    Carton de fin (barre d'espace ou bouton « Fin ») : « C'est à toi de jouer ! », la correction sur le site,
    la devise ; apparaît en fondu et reste jusqu'à un clic ou un nouvel appui sur Espace.
    Raccourcis clavier (hors champ de saisie) : P entre dans le mode ou le quitte, M affiche ou
-   masque le menu, ← et → changent de partie (cours), T lance le titre vidéo ; la liste : bouton ⌨.
+   masque le menu, ← et → changent de partie (cours), T affiche les repères vidéo ; la liste : bouton ⌨.
    Styles : tex2html.css (html.presentateur). Les boutons ne sont créés qu'ici :
    sans script, rien ne change. */
 (function () {
@@ -528,9 +528,40 @@
     ySouris = e.clientY;
   });
 
+  /* Repères vidéo (T) : la méthode lue en haut de l'écran, puis six repères (type ArUco) par-dessus
+     la page, le temps de lancer l'enregistrement et de se placer ; ils disparaissent d'un coup
+     (pas de fondu : une image a ses repères ou ne les a pas). Le post-traitement y lit la place du
+     tableau (scripts/video_projection.py), puis prend la première image sans repères pour le
+     générique. Repères de l'écran 0 de scripts/video_reperes.py (codes ci-dessous, côté 200 et
+     marge 20 dans une scène 1920 × 1080 posée au centre de l'écran) : ne jamais les changer, les
+     vidéos déjà tournées ne se liraient plus (test_site.py vérifie l'accord avec le script). */
+  var REPERES_CODES = [13476, 25993, 59283, 17960, 29771, 11210];
+  var REPERES_PLACES = [[20, 20], [20, 440], [20, 860], [1700, 20], [1700, 440], [1700, 860]];
+  var REPERES_COTE = 200, REPERES_BLANC = 34;   // bord blanc autour d'un repère (une case)
+  function svgReperes(l, h) {
+    var e = Math.min(l / 1920, h / 1080), ox = (l - 1920 * e) / 2, oy = (h - 1080 * e) / 2;
+    var c = REPERES_COTE * e, k = c / 6, b = REPERES_BLANC * e, parts = [];
+    REPERES_CODES.forEach(function (code, n) {
+      var x = ox + REPERES_PLACES[n][0] * e, y = oy + REPERES_PLACES[n][1] * e;
+      parts.push('<rect x="' + (x - b) + '" y="' + (y - b) + '" width="' + (c + 2 * b) + '" height="'
+        + (c + 2 * b) + '" fill="#fff"/><rect x="' + x + '" y="' + y + '" width="' + c + '" height="' + c
+        + '" fill="#000"/>');
+      for (var i = 0; i < 4; i++) {
+        for (var j = 0; j < 4; j++) {
+          if ((code >> (15 - (4 * i + j))) & 1) {
+            parts.push('<rect x="' + (x + (j + 1) * k) + '" y="' + (y + (i + 1) * k) + '" width="' + (k + 0.3)
+              + '" height="' + (k + 0.3) + '" fill="#fff"/>');
+          }
+        }
+      }
+    });
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + l + '" height="' + h + '" viewBox="0 0 '
+      + l + ' ' + h + '" shape-rendering="crispEdges">' + parts.join('') + '</svg>';
+  }
+
   function lancerTitre() {
     if (!avant || !boutonTitre) return;
-    noter('titre vidéo');
+    noter('repères vidéo');
     effacerTitre(true);
     var bloc = blocLu();
     if (bloc) {
@@ -538,68 +569,14 @@
       window.scrollBy({top: -30, behavior: 'instant'});
     }
     carton = document.createElement('div');
-    carton.className = 'presentateur-carton';
-    var cadre = document.createElement('div');
-    cadre.className = 'carton-cadre';
-    function el(balise, classe, contenu) {
-      var e = document.createElement(balise);
-      e.className = classe;
-      if (typeof contenu === 'string') e.textContent = contenu;
-      else if (contenu) e.appendChild(contenu);
-      cadre.appendChild(e);
-      return e;
-    }
-    var fil = page.querySelectorAll('p.fil a');
-    var h1 = page.querySelector('h1.titre-partie');
-    var chapitre = h1 && h1.querySelector('.sur-titre a');
-    var niveau = fil.length > 2 ? fil[2].textContent.trim() : '';
-    // marque : logo et nom du site
-    var marque = el('div', 'carton-marque');
-    marque.innerHTML = LOGO_ANIME;
-    marque.appendChild(document.createTextNode('Faire des maths'));
-    // repères : niveau et chapitre, en pastilles ; partie en dessous
-    var reperes = el('p', 'carton-reperes');
-    function pastille(t, classe) {
-      if (!t) return;
-      var s = document.createElement('span');
-      s.className = 'pastille' + (classe ? ' ' + classe : '');
-      s.textContent = t;
-      reperes.appendChild(s);
-    }
-    pastille(niveau, 'niveau');
-    if (chapitre) pastille(chapitre.textContent.trim());
-    else if (h1) pastille(copieTitre(h1, '.sur-titre').textContent.trim());   // page d'exercices
-    if (h1 && chapitre) {
-      var num = h1.querySelector('.num');
-      var partie = copieTitre(h1, '.sur-titre, .num');
-      if (num) partie.insertBefore(document.createTextNode('Partie ' + num.textContent.trim() + ' · '), partie.firstChild);
-      el('p', 'carton-partie', partie);
-    }
-    // méthode : numéro en petit (« Méthode 3 »), titre en grand, filet aux couleurs du logo
-    var h3 = bloc && bloc.querySelector('h3');
-    if (h3) {
-      var parts = scinder(copieTitre(h3));
-      if (parts.numero) el('p', 'carton-numero', parts.numero);
-      el('p', 'carton-titre', parts.titre);
-      el('div', 'carton-filet');
-    }
-    el('p', 'carton-adresse', 'faire-des-maths.fr');
-    carton.appendChild(cadre);
-    carton.onclick = function () { effacerTitre(false); };
+    carton.className = 'presentateur-reperes';
+    carton.innerHTML = svgReperes(window.innerWidth, window.innerHeight);
+    carton.onclick = function () { effacerTitre(true); };
     document.body.appendChild(carton);
-    // titre long (jusqu'à 85 signes en terminale) : réduit jusqu'à ce que tout le carton tienne à l'écran
-    var titre = cadre.querySelector('.carton-titre');
-    if (titre) {
-      var taille = parseFloat(getComputedStyle(titre).fontSize), place = window.innerHeight * 0.94;
-      while (cadre.offsetHeight > place && taille > 20) {
-        taille *= 0.92;
-        titre.style.fontSize = taille + 'px';
-      }
-    }
     xSouris = ySouris = null;
     discret(true);
     dernierBloc = bloc;
-    minuterie = setTimeout(function () { effacerTitre(false); }, reglage.titre * 1000);
+    minuterie = setTimeout(function () { effacerTitre(true); }, reglage.titre * 1000);
   }
 
   /* Carton de fin (barre d'espace ou bouton « Fin ») : apparaît en fondu et reste jusqu'à un clic,
@@ -906,8 +883,8 @@
   var ligneTitre = ligne();
   ligneTitre.hidden = true;
   (function () {
-    boutonTitreCree = bouton(ligneTitre, 'Titre vidéo', 'Afficher le titre de la méthode en plein écran, '
-      + 'le temps de lancer l’enregistrement, puis l’effacer en fondu (T)', lancerTitre);
+    boutonTitreCree = bouton(ligneTitre, 'Repères vidéo', 'Afficher les repères du post-traitement par-dessus '
+      + 'la méthode, le temps de lancer l’enregistrement, puis les effacer (T)', lancerTitre);
     var etiquetteTitre = document.createElement('label');
     var champTitre = document.createElement('input');
     champTitre.type = 'number';
@@ -915,7 +892,7 @@
     champTitre.min = TITRE_MIN;
     champTitre.max = TITRE_MAX;
     champTitre.value = reglage.titre;
-    champTitre.title = 'Durée du titre à l’écran, en secondes';
+    champTitre.title = 'Durée des repères à l’écran, en secondes';
     champTitre.onchange = function () {
       reglage.titre = borneTitre(champTitre.value);
       champTitre.value = reglage.titre;
@@ -933,7 +910,7 @@
   aide.hidden = true;
   [['P', 'entrer dans le mode présentateur ou le quitter'], ['M', 'afficher ou masquer ce menu']]
     .concat(pageExercices ? [] : [['← →', 'partie précédente, partie suivante']])
-    .concat([['T', 'titre vidéo, puis fondu'], ['Espace', 'carton de fin (encore : l’effacer)']])
+    .concat([['T', 'repères vidéo, puis la page seule'], ['Espace', 'carton de fin (encore : l’effacer)']])
     .concat([['Échap', 'sortir du plein écran, puis du mode']])
     .forEach(function (r) {
       var li = document.createElement('li'), k = document.createElement('kbd');
